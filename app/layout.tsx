@@ -33,6 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Link href="/autocar" className="hover:text-amber">Autocar</Link>
                   <Link href="/vtc" className="hover:text-amber">VTC</Link>
                   <Link href="/colis" className="hover:text-amber">Colis</Link>
+                  <Link href="/fret" className="hover:text-amber">Fret</Link>
                   <Link href="/compte" className="hover:text-amber">Mon compte</Link>
                   <Link href="/wallet" className="hover:text-amber">Wallet</Link>
                   <form action={signOut}>

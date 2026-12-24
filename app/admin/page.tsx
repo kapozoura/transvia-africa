@@ -1,17 +1,18 @@
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABELS } from "@/lib/roles";
-import { decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
+import { approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const supabase = createClient();
-  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }] = await Promise.all([
+  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }] = await Promise.all([
     supabase.from("identity_checks").select("profile_id, doc_type, doc_number, submitted_at, profiles(full_name)").eq("status", "en_attente"),
     supabase.from("profile_roles").select("profile_id, role, documents, requested_at, profiles(full_name, id_verified)").eq("status", "en_attente"),
     supabase.from("bus_vehicles").select("id, plate, model, seats, bus_companies(name)").eq("approved", false),
     supabase.from("vtc_vehicles").select("id, plate, model, category").eq("approved", false),
     supabase.from("colis_claims").select("id, kind, description, colis_parcels(ref, declared_value_fcfa)").eq("status", "ouverte"),
+    supabase.from("fret_trucks").select("id, plate, model, truck_type, payload_kg").eq("approved", false),
   ]);
   const name = (p: unknown) => (Array.isArray(p) ? p[0]?.full_name : (p as { full_name?: string } | null)?.full_name) ?? "—";
 
@@ -90,6 +91,16 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             </form>
           );
         })}
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-bold">Camions Fret à approuver ({trucks?.length ?? 0})</h2>
+        {(trucks ?? []).map((t) => (
+          <form key={t.id} action={approveTruck} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
+            <input type="hidden" name="truck" value={t.id} />
+            <p className="font-semibold">{t.plate} — {t.model} ({t.truck_type}, {t.payload_kg} kg)</p>
+            <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
+          </form>
+        ))}
       </section>
     </div>
   );

@@ -34,3 +34,8 @@ Tarif 600 + 250 FCFA/km (min 1 000), 6 catégories, paiement Wallet en séquestr
 Migration `supabase/migrations/0005_colis.sql` (tests : `supabase/testing/05_colis_test.sql`).
 Pages : `/colis` (envoi, mes colis, réclamations), `/colis/envoyer/[id]`, `/colis/gare` (compagnie et chauffeur : réception, remise), `/suivi` (public, sans compte). Réclamations traitées dans `/admin`.
 Un colis (30 kg max) voyage dans un départ Autocar réel : paiement Wallet, valeur déclarée, code de retrait à 6 chiffres, commission compagnie 12 %.
+
+## Lot 6 — Fret
+Migration `supabase/migrations/0006_fret.sql` (tests : `supabase/testing/06_fret_test.sql`).
+Pages : `/fret` (demande, paiement, mes expéditions, code de livraison), `/fret/chauffeur` (camions, missions, enlèvement avec pesée, livraison par code), `/suivi` (TVC et TVF). Camions approuvés dans `/admin`.
+Fret (500 kg et plus) strictement séparé de Colis : tables, tarif, commission (8 %) et suivi propres.

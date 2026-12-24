@@ -61,3 +61,12 @@ export async function decideClaim(formData: FormData) {
   if (error) done("error", error.message);
   done("ok", "Décision sur la réclamation enregistrée.");
 }
+
+export async function approveTruck(formData: FormData) {
+  const { error } = await createClient().rpc("fret_approve_truck", {
+    p_truck: String(formData.get("truck")), p_approved: formData.get("approve") === "yes",
+  });
+  revalidatePath("/admin");
+  if (error) done("error", error.message);
+  done("ok", "Décision sur le camion enregistrée.");
+}

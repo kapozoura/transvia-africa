@@ -72,3 +72,13 @@ export const COLIS_TIER_LABELS: Record<string, string> = {
 };
 export const COLIS_SIZE_LABELS: Record<string, string> = { petit: "Petit (≤ 5 kg)", moyen: "Moyen (≤ 15 kg)", grand: "Grand (≤ 30 kg)" };
 export const COLIS_CLAIM_LABELS: Record<string, string> = { retard: "Retard", perdu: "Colis perdu", endommage: "Endommagé", altere: "Ouvert / altéré" };
+
+export const FRET_TRUCK_LABELS: Record<string, string> = {
+  plateau: "Plateau / benne", semi: "Semi-remorque", citerne: "Citerne", grue: "Camion-grue", curage: "Curage / assainissement", porte_char: "Porte-char",
+};
+export const FRET_CARGO_LABELS: Record<string, string> = {
+  denrees: "Denrées alimentaires", btp: "Matériaux BTP", generales: "Marchandises générales", vehicules: "Véhicules",
+};
+export const FRET_STATUS_LABELS: Record<string, string> = {
+  disponible: "En attente d'un chauffeur", acceptee: "Chauffeur trouvé : enlèvement à venir", en_cours: "En route", livree: "Livrée", annulee: "Annulée (remboursée)",
+};
