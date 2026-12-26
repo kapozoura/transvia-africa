@@ -94,3 +94,15 @@ export const RENTAL_STATUS_LABELS: Record<string, string> = {
 // Date du jour (+ n jours) à Abidjan (GMT), au format des champs « date ».
 export const dayPlus = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 export const fmtDay = (d: string) => d.split("-").reverse().join("/");
+
+export const TP_MODE_LABELS: Record<string, string> = { bus: "Bus", bateau: "Bateau-bus", minibus: "Minibus / gbaka", metro: "Métro", tramway: "Tramway" };
+export const TP_KIND_LABELS: Record<string, string> = { ticket: "Ticket", jour: "Pass journée", semaine: "Pass 7 jours", mois: "Pass 30 jours" };
+export const TP_PASS_STATUS_LABELS: Record<string, string> = { valide: "Valable", utilise: "Utilisé", rembourse: "Remboursé", expire: "Expiré" };
+export const TP_LINE_STATUS_LABELS: Record<string, string> = { en_validation: "En validation Transvia", publiee: "Publiée", refusee: "Refusée" };
+export const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { timeZone: "Africa/Abidjan", hour: "2-digit", minute: "2-digit" });
+// « dans 6 min », sinon l'heure, précédée du jour si ce n'est pas aujourd'hui.
+export const fmtNext = (iso: string) => {
+  const min = Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 60000));
+  if (min < 60) return min === 0 ? "maintenant" : `dans ${min} min`;
+  return iso.slice(0, 10) === dayPlus(0) ? fmtTime(iso) : `${new Date(iso).toLocaleDateString("fr-FR", { timeZone: "Africa/Abidjan", weekday: "short" })} ${fmtTime(iso)}`;
+};

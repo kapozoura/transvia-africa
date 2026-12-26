@@ -35,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Link href="/colis" className="hover:text-amber">Colis</Link>
                   <Link href="/fret" className="hover:text-amber">Fret</Link>
                   <Link href="/location" className="hover:text-amber">Location</Link>
+                  <Link href="/transports" className="hover:text-amber">Transports</Link>
                   <Link href="/compte" className="hover:text-amber">Mon compte</Link>
                   <Link href="/wallet" className="hover:text-amber">Wallet</Link>
                   <form action={signOut}>
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 </>
               ) : (
                 <>
+                  <Link href="/transports" className="hover:text-amber">Transports</Link>
                   <Link href="/auth/login" className="hover:text-amber">Connexion</Link>
                   <Link href="/auth/signup" className="rounded bg-amber px-3 py-1 font-bold text-navy">Créer un compte</Link>
                 </>

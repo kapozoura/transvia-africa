@@ -1,12 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
-import { RENTAL_KIND_LABELS, ROLE_LABELS, fcfa, fmtDay } from "@/lib/roles";
-import { decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
+import { RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, fcfa, fmtDay } from "@/lib/roles";
+import { decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const supabase = createClient();
-  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }] = await Promise.all([
+  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }] = await Promise.all([
     supabase.from("identity_checks").select("profile_id, doc_type, doc_number, submitted_at, profiles(full_name)").eq("status", "en_attente"),
     supabase.from("profile_roles").select("profile_id, role, documents, requested_at, profiles(full_name, id_verified)").eq("status", "en_attente"),
     supabase.from("bus_vehicles").select("id, plate, model, seats, bus_companies(name)").eq("approved", false),
@@ -15,6 +15,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
     supabase.from("fret_trucks").select("id, plate, model, truck_type, payload_kg").eq("approved", false),
     supabase.from("rental_vehicles").select("id, plate, model, kind, city, area, price_day_fcfa, deposit_fcfa, professional, profiles(full_name)").eq("status", "en_validation").order("created_at"),
     supabase.from("rental_bookings").select("id, ref, owner_id, dispute_by, dispute_note, rental_fcfa, deposit_fcfa, start_date, end_date, start_km, start_note, rental_vehicles(model, plate)").eq("status", "litige").order("updated_at"),
+    supabase.from("tp_lines").select("id, code, mode, first_time, last_time, frequency_min, fare_fcfa, tp_operators(name), tp_stops(seq, name, zone, offset_min)").eq("status", "en_validation").order("created_at"),
   ]);
   const name = (p: unknown) => (Array.isArray(p) ? p[0]?.full_name : (p as { full_name?: string } | null)?.full_name) ?? "—";
 
@@ -114,6 +115,23 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
             <div className="flex gap-2">
               <button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Publier</button>
+              <button name="decision" value="reject" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser</button>
+            </div>
+          </form>
+        ))}
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-bold">Lignes de transport public à valider ({tpLines?.length ?? 0})</h2>
+        {(tpLines ?? []).map((l) => (
+          <form key={l.id} action={decideTransportLine} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
+            <input type="hidden" name="line" value={l.id} />
+            <p className="font-semibold">{TP_MODE_LABELS[l.mode]} {l.code} — {((Array.isArray(l.tp_operators) ? l.tp_operators[0] : l.tp_operators) as { name?: string } | null)?.name}</p>
+            <p className="text-sm">{String(l.first_time).slice(0, 5)} à {String(l.last_time).slice(0, 5)}, toutes les {l.frequency_min} min · {fcfa(l.fare_fcfa)}</p>
+            <p className="text-sm text-navy/70">{((l.tp_stops ?? []) as { seq: number; name: string; zone: string; offset_min: number }[]).slice().sort((a, b) => a.seq - b.seq).map((s) => `${s.name}, ${s.zone} (${s.offset_min} min)`).join(" → ")}</p>
+            <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
+            <div className="flex flex-wrap gap-2">
+              <button name="decision" value="community" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Publier comme communautaire</button>
+              <button name="decision" value="official" className="rounded border border-green-600 px-3 py-1 text-sm font-bold text-green-700">Publier comme officielle</button>
               <button name="decision" value="reject" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser</button>
             </div>
           </form>

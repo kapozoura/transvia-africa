@@ -45,3 +45,8 @@ Migration `supabase/migrations/0007_location.sql` (tests : `supabase/testing/07_
 Pages : `/location` (recherche par dates et demande), `/location/mes-locations` (locataire), `/location/loueur` (annonces, demandes, remise, retour). Annonces validées et litiges tranchés dans `/admin`.
 Location et caution en séquestre Wallet, remise contre le code du locataire, commission 10 % sur la location (jamais sur la caution). Strictement séparée du Fret. Aucune assurance n'est vendue tant qu'aucun assureur n'est contractualisé.
 Droits SQL : dans une nouvelle migration, ne révoquer que les fonctions du lot (jamais `on all functions`).
+
+## Lot 8 — Transports publics
+Migration `supabase/migrations/0008_transports_publics.sql` (tests : `supabase/testing/08_transports_test.sql`).
+Pages : `/transports` (publique : prochains passages, itinéraire direct ou avec une correspondance, alertes), `/transports/titres`, `/transports/operateur`, `/transports/controle`. Lignes validées dans `/admin` (officielle ou communautaire).
+Aucune ligne n'est livrée d'office : les horaires viennent des opérateurs et restent théoriques. Ticket (30 jours, une ligne) et pass (toutes les lignes d'un opérateur) payés par Wallet, contrôlés par un code à 8 chiffres, commission 5 %.

@@ -89,3 +89,13 @@ export async function decideRentalDispute(formData: FormData) {
   if (error) done("error", error.message);
   done("ok", "Litige de location tranché : les fonds ont été répartis.");
 }
+
+export async function decideTransportLine(formData: FormData) {
+  const decision = String(formData.get("decision"));
+  const { error } = await createClient().rpc("tp_decide_line", {
+    p_line: String(formData.get("line")), p_accept: decision !== "reject", p_official: decision === "official", p_reason: String(formData.get("reason") ?? "") || null,
+  });
+  revalidatePath("/admin");
+  if (error) done("error", error.message);
+  done("ok", "Décision sur la ligne de transport enregistrée.");
+}

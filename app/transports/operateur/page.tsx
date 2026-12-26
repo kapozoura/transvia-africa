@@ -1,0 +1,137 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { TP_KIND_LABELS, TP_LINE_STATUS_LABELS, TP_MODE_LABELS, VTC_ZONES, fcfa } from "@/lib/roles";
+import { addController, liftAlert, publishAlert, removeController, saveOperator, submitLine, updateLine } from "../actions";
+
+export const dynamic = "force-dynamic";
+
+type Stop = { seq: number; name: string; zone: string; offset_min: number };
+
+export default async function OperateurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  await supabase.rpc("tp_sweep");
+  const uid = user!.id;
+  const [{ data: role }, { data: op }, { data: lineRows }, { data: passes }, { data: controllers }] = await Promise.all([
+    supabase.from("profile_roles").select("status").eq("profile_id", uid).eq("role", "operateur_tp").eq("status", "actif").limit(1),
+    supabase.from("tp_operators").select("name, day_fcfa, week_fcfa, month_fcfa").eq("profile_id", uid).maybeSingle(),
+    supabase.from("tp_lines").select("id, code, mode, official, first_time, last_time, frequency_min, weekend, fare_fcfa, status, reason, active, tp_stops(seq, name, zone, offset_min), tp_alerts(id, disruption, message)").eq("operator_id", uid).order("code"),
+    supabase.from("tp_passes").select("kind, status, settled, price_fcfa, net_fcfa").eq("operator_id", uid).order("created_at", { ascending: false }).limit(1000),
+    supabase.from("tp_controllers").select("profile_id, full_name").eq("operator_id", uid).order("created_at"),
+  ]);
+  const hasRole = (role ?? []).length > 0;
+  const lines = lineRows ?? [];
+  const sold = (passes ?? []).filter((p) => p.status !== "rembourse");
+  const net = sold.reduce((s, p) => s + p.net_fcfa, 0);
+  const waiting = sold.filter((p) => !p.settled).reduce((s, p) => s + p.price_fcfa, 0);
+  const field = "rounded border px-2 py-1";
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-extrabold">Espace opérateur</h1>
+        <div className="flex gap-3 text-sm font-semibold"><Link href="/transports" className="underline">Horaires</Link><Link href="/transports/controle" className="underline">Contrôle</Link></div>
+      </div>
+      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
+      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
+      {!hasRole ? (
+        <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">Le rôle « Opérateur de transport public » n&apos;est pas actif. Demandez-le depuis <Link href="/compte" className="underline">Mon compte</Link> ; l&apos;équipe Transvia le valide après vérification.</p>
+      ) : (
+        <>
+          <form action={saveOperator} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
+            <h2 className="font-bold">Mon réseau</h2>
+            <label className="block text-sm">Nom affiché aux voyageurs<input name="name" required minLength={2} defaultValue={op?.name ?? ""} className={`${field} mt-1 block w-full`} /></label>
+            <div className="flex flex-wrap gap-3 text-sm">
+              {([["day", "Pass journée", op?.day_fcfa], ["week", "Pass 7 jours", op?.week_fcfa], ["month", "Pass 30 jours", op?.month_fcfa]] as [string, string, number | null | undefined][]).map(([k, l, v]) => (
+                <label key={k}>{l} (FCFA)<input name={k} type="number" min={100} max={200000} defaultValue={v ?? ""} className={`${field} mt-1 block w-32`} /></label>
+              ))}
+            </div>
+            <p className="text-xs text-navy/60">Laissez un prix vide si vous ne proposez pas ce pass.</p>
+            <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Enregistrer</button>
+          </form>
+
+          {op && (
+            <>
+              <section className="rounded-xl bg-white p-4 text-sm shadow-sm">
+                <h2 className="text-base font-bold">Ventes</h2>
+                <p>{sold.length} titre{sold.length > 1 ? "s" : ""} vendu{sold.length > 1 ? "s" : ""} · <b>{fcfa(net)}</b> versés sur votre Wallet (commission de 5 % déduite) · {fcfa(waiting)} en attente d&apos;utilisation</p>
+                {sold.length > 0 && <p className="text-navy/70">{Object.keys(TP_KIND_LABELS).map((k) => [k, sold.filter((p) => p.kind === k).length] as const).filter(([, n]) => n > 0).map(([k, n]) => `${TP_KIND_LABELS[k]} : ${n}`).join(" · ")}</p>}
+              </section>
+
+              {lines.length > 0 && <h2 className="font-bold">Mes lignes ({lines.length})</h2>}
+              {lines.map((l) => (
+                <section key={l.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
+                  <p className="font-bold">{TP_MODE_LABELS[l.mode]} {l.code} <span className="text-sm font-normal">· {TP_LINE_STATUS_LABELS[l.status]}{l.status === "publiee" ? (l.official ? ", officielle" : ", communautaire") : ""}{!l.active ? " · hors service" : ""}</span></p>
+                  <p className="text-sm text-navy/70">{((l.tp_stops ?? []) as Stop[]).slice().sort((a, b) => a.seq - b.seq).map((s) => `${s.name} (${s.offset_min} min)`).join(" → ")}</p>
+                  {l.reason && <p className="text-sm text-red-700">Motif : {l.reason}. Corrigez puis renvoyez la ligne ci-dessous avec le même numéro.</p>}
+                  {l.status !== "refusee" && (
+                    <form action={updateLine} className="flex flex-wrap items-end gap-3 text-sm">
+                      <input type="hidden" name="line" value={l.id} />
+                      <label>Premier départ<input name="first" type="time" required defaultValue={String(l.first_time).slice(0, 5)} className={`${field} mt-1 block`} /></label>
+                      <label>Dernier départ<input name="last" type="time" required defaultValue={String(l.last_time).slice(0, 5)} className={`${field} mt-1 block`} /></label>
+                      <label>Toutes les (min)<input name="freq" type="number" required min={2} max={180} defaultValue={l.frequency_min} className={`${field} mt-1 block w-24`} /></label>
+                      <label>Ticket (FCFA)<input name="fare" type="number" required min={50} max={20000} defaultValue={l.fare_fcfa} className={`${field} mt-1 block w-28`} /></label>
+                      <label className="py-1"><input name="weekend" type="checkbox" defaultChecked={l.weekend} className="mr-1" />Week-end</label>
+                      <label className="py-1"><input name="active" type="checkbox" defaultChecked={l.active} className="mr-1" />En service</label>
+                      <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Enregistrer</button>
+                    </form>
+                  )}
+                  {((l.tp_alerts ?? []) as { id: string; disruption: boolean; message: string }[]).map((a) => (
+                    <form key={a.id} action={liftAlert} className="flex flex-wrap items-center justify-between gap-2 rounded bg-amber/20 p-2 text-sm">
+                      <input type="hidden" name="alert" value={a.id} /><span>{a.disruption ? "Perturbation" : "Information"} : {a.message}</span>
+                      <button className="rounded border border-navy px-2 py-1 font-bold" type="submit">Lever l&apos;alerte</button>
+                    </form>
+                  ))}
+                  {l.status === "publiee" && (
+                    <form action={publishAlert} className="flex flex-wrap gap-2 text-sm">
+                      <input type="hidden" name="line" value={l.id} />
+                      <select name="level" aria-label="Type d'alerte" className={field}><option value="perturbation">Perturbation</option><option value="information">Information</option></select>
+                      <input name="message" required minLength={5} maxLength={300} placeholder="Message aux voyageurs" aria-label="Message aux voyageurs" className={`${field} min-w-0 flex-1`} />
+                      <button className="rounded border border-navy px-3 py-1 font-bold" type="submit">Publier l&apos;alerte</button>
+                    </form>
+                  )}
+                </section>
+              ))}
+
+              <form action={submitLine} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
+                <h2 className="font-bold">Ajouter une ligne</h2>
+                <div className="flex flex-wrap items-end gap-3 text-sm">
+                  <label>Numéro<input name="code" required maxLength={12} className={`${field} mt-1 block w-24`} /></label>
+                  <label>Type<select name="mode" className={`${field} mt-1 block`}>{Object.entries(TP_MODE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                  <label>Premier départ<input name="first" type="time" required defaultValue="05:30" className={`${field} mt-1 block`} /></label>
+                  <label>Dernier départ<input name="last" type="time" required defaultValue="21:00" className={`${field} mt-1 block`} /></label>
+                  <label>Toutes les (min)<input name="freq" type="number" required min={2} max={180} className={`${field} mt-1 block w-24`} /></label>
+                  <label>Ticket (FCFA)<input name="fare" type="number" required min={50} max={20000} className={`${field} mt-1 block w-28`} /></label>
+                  <label className="py-1"><input name="weekend" type="checkbox" defaultChecked className="mr-1" />Circule le week-end</label>
+                </div>
+                <p className="text-sm">Arrêts dans l&apos;ordre, avec le temps de trajet depuis le premier (0 pour le premier). Laissez vides les lignes inutiles. Le retour suit le même parcours.</p>
+                <div className="space-y-2">
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <div key={i} className="flex gap-2 text-sm">
+                      <input name="stop_name" required={i < 2} placeholder={`Arrêt ${i + 1}`} aria-label={`Nom de l'arrêt ${i + 1}`} className={`${field} min-w-0 flex-1`} />
+                      <select name="stop_zone" aria-label={`Quartier de l'arrêt ${i + 1}`} className={field}>{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select>
+                      <input name="stop_min" type="number" min={0} max={300} required={i < 2} defaultValue={i === 0 ? 0 : undefined} placeholder="min" aria-label={`Minutes depuis le départ, arrêt ${i + 1}`} className={`${field} w-20`} />
+                    </div>
+                  ))}
+                </div>
+                <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Envoyer à la validation</button>
+              </form>
+
+              <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
+                <h2 className="text-base font-bold">Contrôleurs</h2>
+                {(controllers ?? []).map((c) => (
+                  <form key={c.profile_id} action={removeController} className="flex items-center justify-between gap-2"><input type="hidden" name="profile" value={c.profile_id} /><span>{c.full_name}</span><button className="rounded border border-red-600 px-2 py-1 font-bold text-red-700" type="submit">Retirer</button></form>
+                ))}
+                <form action={addController} className="flex flex-wrap gap-2">
+                  <input name="email" type="email" required placeholder="E-mail du compte Transvia" aria-label="E-mail du contrôleur" className={`${field} min-w-0 flex-1`} />
+                  <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Ajouter</button>
+                </form>
+              </section>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
