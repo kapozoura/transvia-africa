@@ -50,3 +50,7 @@ Droits SQL : dans une nouvelle migration, ne révoquer que les fonctions du lot 
 Migration `supabase/migrations/0008_transports_publics.sql` (tests : `supabase/testing/08_transports_test.sql`).
 Pages : `/transports` (publique : prochains passages, itinéraire direct ou avec une correspondance, alertes), `/transports/titres`, `/transports/operateur`, `/transports/controle`. Lignes validées dans `/admin` (officielle ou communautaire).
 Aucune ligne n'est livrée d'office : les horaires viennent des opérateurs et restent théoriques. Ticket (30 jours, une ligne) et pass (toutes les lignes d'un opérateur) payés par Wallet, contrôlés par un code à 8 chiffres, commission 5 %.
+
+## Lot 9 — Documents
+Migration `supabase/migrations/0009_documents.sql` (tests : `supabase/testing/09_documents_test.sql`).
+Photos ou PDF (10 Mo) dans un espace de stockage privé, visibles par leur propriétaire et par les modérateurs (admin, fondateur) ; chaque ouverture par l'équipe est journalisée. Aucune identité, aucun rôle et aucun véhicule ne peut être validé sans ses fichiers (`doc_guard`). Lecture par `/documents/[id]` (lien d'une minute).

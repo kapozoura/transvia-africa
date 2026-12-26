@@ -41,7 +41,7 @@ export async function addVehicle(formData: FormData) {
   const { error } = await createClient().rpc("bus_add_vehicle", { p_plate: str(formData, "plate"), p_model: str(formData, "model"), p_seats: Number(formData.get("seats")) });
   revalidatePath("/autocar/compagnie");
   if (error) done("/autocar/compagnie", "error", frError(error));
-  done("/autocar/compagnie", "ok", "Véhicule ajouté : il doit être approuvé par Transvia avant d'être affecté à un départ.");
+  done("/autocar/compagnie", "ok", "Autocar ajouté. Ajoutez maintenant ses papiers : Transvia ne peut pas l'approuver sans eux.");
 }
 export async function addDriver(formData: FormData) {
   const { error } = await createClient().rpc("bus_add_driver", { p_email: str(formData, "email") });

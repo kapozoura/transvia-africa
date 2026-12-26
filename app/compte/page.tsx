@@ -1,3 +1,5 @@
+import DocumentUpload from "@/components/DocumentUpload";
+import { DOC_COLUMNS, ID_BACK, ID_FRONT, findDoc, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABELS, ROLE_STATUS_LABELS } from "@/lib/roles";
 import { requestRole, submitIdentity, updateProfile } from "./actions";
@@ -9,12 +11,15 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const [{ data: profile }, { data: identity }, { data: roles }, { data: catalog }] = await Promise.all([
+  const [{ data: profile }, { data: identity }, { data: roles }, { data: catalog }, { data: docRows }] = await Promise.all([
     supabase.from("profiles").select("full_name, phone, city, id_verified, staff_role").eq("id", user!.id).single(),
     supabase.from("identity_checks").select("doc_type, status, reason").eq("profile_id", user!.id).maybeSingle(),
     supabase.from("profile_roles").select("role, status, reason").eq("profile_id", user!.id),
     supabase.from("role_catalog").select("role, required_docs").order("sort_order"),
+    supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).is("replaced_at", null),
   ]);
+  const docs = (docRows ?? []) as Doc[];
+  const front = findDoc(docs, "identite", "", ID_FRONT);
   const mine = new Map((roles ?? []).map((r) => [r.role as string, r]));
 
   return (
@@ -47,6 +52,11 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
         ) : (
           <>
             {identity?.status === "refuse" && <p className="mt-1 text-sm font-semibold text-red-700">Refusée : {identity.reason}</p>}
+            <p className="mt-1 text-sm">Ajoutez une photo nette de votre pièce, puis indiquez son numéro. Seule l&apos;équipe qui valide les comptes peut la voir.</p>
+            <div className="mt-2">
+              <DocumentUpload subject="identite" label={ID_FRONT} doc={front} />
+              <DocumentUpload subject="identite" label={ID_BACK} doc={findDoc(docs, "identite", "", ID_BACK)} />
+            </div>
             <form action={submitIdentity} className="mt-2 flex flex-wrap gap-2">
               <select name="doc_type" className="rounded border px-2 py-2">
                 <option>CNI</option>
@@ -54,7 +64,8 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
                 <option>Attestation d&apos;identité</option>
               </select>
               <input name="doc_number" required minLength={5} placeholder="Numéro de la pièce" className="rounded border px-3 py-2" />
-              <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Envoyer</button>
+              <button disabled={!front} className="rounded bg-navy px-4 py-2 font-bold text-white disabled:opacity-40" type="submit">Envoyer</button>
+              {!front && <span className="self-center text-xs text-navy/60">Ajoutez d&apos;abord le recto.</span>}
             </form>
           </>
         )}
@@ -72,19 +83,19 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
                 {r && <span className="text-xs font-bold">{ROLE_STATUS_LABELS[r.status as string]}</span>}
               </div>
               {r?.reason && <p className="mt-1 text-xs text-red-700">Motif : {r.reason}</p>}
-              {canAsk && (
-                <form action={requestRole} className="mt-2 space-y-1">
-                  <input type="hidden" name="role" value={c.role as string} />
-                  <p className="text-xs text-navy/70">Pièces à déclarer :</p>
-                  {(c.required_docs as string[]).map((d) => (
-                    <label key={d} className="block text-sm">
-                      <input type="checkbox" name="documents" value={d} className="mr-2" />
-                      {d}
-                    </label>
-                  ))}
-                  <button className="mt-2 rounded bg-amber px-3 py-1 text-sm font-bold text-navy" type="submit">Demander ce rôle</button>
-                </form>
-              )}
+              <details className="mt-2">
+                <summary className="cursor-pointer text-sm font-semibold underline">{canAsk ? "Demander ce rôle" : "Mes pièces"}</summary>
+                {(c.required_docs as string[]).map((d) => (
+                  <DocumentUpload key={d} subject="role" subjectRef={c.role as string} label={d} doc={findDoc(docs, "role", c.role as string, d)} locked={r?.status === "suspendu"} />
+                ))}
+                {canAsk && (
+                  <form action={requestRole} className="mt-2">
+                    <input type="hidden" name="role" value={c.role as string} />
+                    <button disabled={(c.required_docs as string[]).some((d) => !findDoc(docs, "role", c.role as string, d))} className="rounded bg-amber px-3 py-1 text-sm font-bold text-navy disabled:opacity-40" type="submit">Envoyer ma demande</button>
+                    {(c.required_docs as string[]).some((d) => !findDoc(docs, "role", c.role as string, d)) && <span className="ml-2 text-xs text-navy/60">Ajoutez d&apos;abord toutes les pièces.</span>}
+                  </form>
+                )}
+              </details>
             </div>
           );
         })}

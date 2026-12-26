@@ -37,7 +37,7 @@ export async function addTruck(formData: FormData) {
   });
   revalidatePath("/fret/chauffeur");
   if (error) done("/fret/chauffeur", "error", frError(error));
-  done("/fret/chauffeur", "ok", "Camion ajouté : il doit être approuvé par Transvia avant d'accepter des missions.");
+  done("/fret/chauffeur", "ok", "Camion ajouté. Ajoutez maintenant ses papiers : Transvia ne peut pas l'approuver sans eux.");
 }
 export async function acceptMission(formData: FormData) {
   const { error } = await createClient().rpc("fret_accept", { p_mission: str(formData, "mission"), p_truck: str(formData, "truck") });

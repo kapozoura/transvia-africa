@@ -1,4 +1,6 @@
 import Link from "next/link";
+import VehicleDocuments from "@/components/VehicleDocuments";
+import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import { BUS_DEPARTURE_LABELS, CITIES, fcfa, fmtDate } from "@/lib/roles";
 import { addDriver, addVehicle, assignDriver, cancelDeparture, publishDeparture, registerCompany } from "../actions";
@@ -25,6 +27,8 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
   // Noms des chauffeurs rattachés (via la liste des profils lisibles par la compagnie : on affiche l'identifiant court si inconnu).
   const driverIds = (drivers ?? []).map((d) => d.profile_id as string);
 
+  const { data: docRows } = await supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).eq("subject", "vehicule").is("replaced_at", null);
+  const docs = (docRows ?? []) as Doc[];
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
@@ -53,7 +57,10 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
           <section className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
             <h2 className="font-bold">Autocars</h2>
             {(vehicles ?? []).map((v) => (
-              <p key={v.id} className="text-sm">{v.plate} — {v.model} ({v.seats} places) · <b>{v.approved ? "Approuvé" : "En attente d'approbation Transvia"}</b></p>
+              <div key={v.id} className="space-y-1">
+              <p className="text-sm">{v.plate} — {v.model} ({v.seats} places) · <b>{v.approved ? "Approuvé" : "En attente d'approbation Transvia"}</b></p>
+              <VehicleDocuments vehicleId={v.id} docs={docs} />
+              </div>
             ))}
             <form action={addVehicle} className="flex flex-wrap gap-2">
               <input name="plate" required placeholder="Plaque (CI 1234 AB)" className="rounded border px-2 py-1" />

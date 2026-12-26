@@ -1,4 +1,6 @@
 import Link from "next/link";
+import VehicleDocuments from "@/components/VehicleDocuments";
+import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import { FRET_CARGO_LABELS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS, fcfa } from "@/lib/roles";
@@ -23,6 +25,8 @@ export default async function FretDriverPage({ searchParams }: { searchParams: {
   const hasRole = (role ?? []).length > 0;
   const approved = (trucks ?? []).filter((t) => t.approved);
   const open = hasRole && approved.length > 0 ? (((await supabase.rpc("fret_open_missions")).data ?? []) as Open[]) : [];
+  const { data: docRows } = await supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).eq("subject", "vehicule").is("replaced_at", null);
+  const docs = (docRows ?? []) as Doc[];
   return (
     <div className="space-y-5">
       {hasRole && <AutoRefresh seconds={20} />}
@@ -39,7 +43,10 @@ export default async function FretDriverPage({ searchParams }: { searchParams: {
           <section className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
             <h2 className="font-bold">Mes camions</h2>
             {(trucks ?? []).map((t) => (
-              <p key={t.id} className="text-sm">{t.plate} — {t.model} · {FRET_TRUCK_LABELS[t.truck_type]} · {t.volume_m3} m³ · {t.payload_kg} kg · <b>{t.approved ? "Approuvé" : "En attente d'approbation Transvia"}</b></p>
+              <div key={t.id} className="space-y-1">
+              <p className="text-sm">{t.plate} — {t.model} · {FRET_TRUCK_LABELS[t.truck_type]} · {t.volume_m3} m³ · {t.payload_kg} kg · <b>{t.approved ? "Approuvé" : "En attente d'approbation Transvia"}</b></p>
+              <VehicleDocuments vehicleId={t.id} docs={docs} />
+              </div>
             ))}
             <form action={addTruck} className="flex flex-wrap gap-2">
               <input name="plate" required placeholder="Plaque" className="rounded border px-2 py-1" />

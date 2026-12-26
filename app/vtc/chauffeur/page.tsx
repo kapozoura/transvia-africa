@@ -1,4 +1,6 @@
 import Link from "next/link";
+import VehicleDocuments from "@/components/VehicleDocuments";
+import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import { VTC_CATEGORY_LABELS, VTC_STATUS_LABELS, VTC_ZONES, fcfa } from "@/lib/roles";
@@ -28,6 +30,8 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
   const stat = (Array.isArray(rating) ? rating[0] : rating) as { avg_rating: number | null; rides: number } | null;
   const approved = (vehicles ?? []).filter((v) => v.approved);
 
+  const { data: docRows } = await supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).eq("subject", "vehicule").is("replaced_at", null);
+  const docs = (docRows ?? []) as Doc[];
   return (
     <div className="space-y-5">
       {online && <AutoRefresh seconds={6} />}
@@ -49,7 +53,10 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
           <section className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
             <h2 className="font-bold">Mes véhicules</h2>
             {(vehicles ?? []).map((v) => (
-              <p key={v.id} className="text-sm">{v.plate} — {v.model} · {VTC_CATEGORY_LABELS[v.category]} · <b>{v.approved ? "Approuvé" : "En attente d'approbation Transvia"}</b></p>
+              <div key={v.id} className="space-y-1">
+              <p className="text-sm">{v.plate} — {v.model} · {VTC_CATEGORY_LABELS[v.category]} · <b>{v.approved ? "Approuvé" : "En attente d'approbation Transvia"}</b></p>
+              <VehicleDocuments vehicleId={v.id} docs={docs} />
+              </div>
             ))}
             <form action={addVtcVehicle} className="flex flex-wrap gap-2">
               <input name="plate" required placeholder="Plaque" className="rounded border px-2 py-1" />

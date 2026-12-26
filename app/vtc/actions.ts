@@ -38,7 +38,7 @@ export async function addVtcVehicle(formData: FormData) {
   });
   revalidatePath("/vtc/chauffeur");
   if (error) done("/vtc/chauffeur", "error", frError(error));
-  done("/vtc/chauffeur", "ok", "Véhicule ajouté : il doit être approuvé par Transvia avant de passer en ligne.");
+  done("/vtc/chauffeur", "ok", "Véhicule ajouté. Ajoutez maintenant ses papiers : Transvia ne peut pas l'approuver sans eux.");
 }
 export async function goOnline(formData: FormData) {
   const online = formData.get("online") === "yes";

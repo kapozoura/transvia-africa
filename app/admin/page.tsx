@@ -1,3 +1,5 @@
+import DocumentLinks from "@/components/DocumentLinks";
+import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import { RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, fcfa, fmtDay } from "@/lib/roles";
 import { decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
@@ -18,8 +20,18 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
     supabase.from("tp_lines").select("id, code, mode, first_time, last_time, frequency_min, fare_fcfa, tp_operators(name), tp_stops(seq, name, zone, offset_min)").eq("status", "en_validation").order("created_at"),
   ]);
   const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }] = results;
+  // Fichiers des seuls dossiers en attente.
+  const people = [...(ids ?? []), ...(roles ?? [])].map((x) => x.profile_id as string);
+  const cars = [...(vehicles ?? []), ...(vtcVehicles ?? []), ...(trucks ?? []), ...(rentals ?? [])].map((x) => x.id as string);
+  const [personDocs, carDocs] = await Promise.all([
+    people.length ? supabase.from("documents").select(DOC_COLUMNS).in("owner_id", people).in("subject", ["identite", "role"]).is("replaced_at", null) : null,
+    cars.length ? supabase.from("documents").select(DOC_COLUMNS).eq("subject", "vehicule").in("subject_ref", cars).is("replaced_at", null) : null,
+  ]);
+  const docs = [...(personDocs?.data ?? []), ...(carDocs?.data ?? [])] as Doc[];
+  const ofPerson = (owner: string, subject: string, ref: string) => docs.filter((d) => d.owner_id === owner && d.subject === subject && d.subject_ref === ref);
+  const ofCar = (id: string) => docs.filter((d) => d.subject === "vehicule" && d.subject_ref === id);
   // Une liste vide et une liste en échec ne doivent jamais se ressembler.
-  const failed = results.flatMap((r) => (r.error ? [r.error.message] : []));
+  const failed = [...results, personDocs, carDocs].flatMap((r) => (r?.error ? [r.error.message] : []));
   const name = (p: unknown) => (Array.isArray(p) ? p[0]?.full_name : (p as { full_name?: string } | null)?.full_name) ?? "—";
 
   return (
@@ -36,6 +48,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
           <form key={i.profile_id} action={decideIdentity} className="rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="profile" value={i.profile_id} />
             <p className="font-semibold">{name(i.profiles)} — {i.doc_type} {i.doc_number}</p>
+            <DocumentLinks docs={ofPerson(i.profile_id, "identite", "")} />
             <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
             <div className="mt-2 flex gap-2">
               <button name="decision" value="verifie" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Valider</button>
@@ -52,7 +65,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="profile" value={r.profile_id} />
             <input type="hidden" name="role" value={r.role} />
             <p className="font-semibold">{name(r.profiles)} — {ROLE_LABELS[r.role] ?? r.role}</p>
-            <p className="text-xs text-navy/70">Pièces : {(r.documents ?? []).join(", ")}</p>
+            <DocumentLinks docs={ofPerson(r.profile_id, "role", r.role)} />
             <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
             <div className="mt-2 flex gap-2">
               <button name="decision" value="actif" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Activer</button>
@@ -67,6 +80,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
           <form key={v.id} action={approveVehicle} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="vehicle" value={v.id} />
             <p className="font-semibold">{v.plate} — {v.model} ({v.seats} places) — {(Array.isArray(v.bus_companies) ? v.bus_companies[0]?.name : (v.bus_companies as { name?: string } | null)?.name) ?? "—"}</p>
+            <DocumentLinks docs={ofCar(v.id)} />
             <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
         ))}
@@ -77,6 +91,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
           <form key={v.id} action={approveVtcVehicle} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="vehicle" value={v.id} />
             <p className="font-semibold">{v.plate} — {v.model} ({v.category})</p>
+            <DocumentLinks docs={ofCar(v.id)} />
             <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
         ))}
@@ -106,6 +121,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
           <form key={t.id} action={approveTruck} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="truck" value={t.id} />
             <p className="font-semibold">{t.plate} — {t.model} ({t.truck_type}, {t.payload_kg} kg)</p>
+            <DocumentLinks docs={ofCar(t.id)} />
             <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
         ))}
@@ -117,6 +133,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="vehicle" value={v.id} />
             <p className="font-semibold">{v.plate} — {v.model} ({RENTAL_KIND_LABELS[v.kind]}) — {name(v.profiles)}{v.professional ? ", professionnel" : ""}</p>
             <p className="text-sm">{v.area}, {v.city} · {fcfa(v.price_day_fcfa)} par jour · caution {fcfa(v.deposit_fcfa)}</p>
+            <DocumentLinks docs={ofCar(v.id)} />
             <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
             <div className="flex gap-2">
               <button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Publier</button>

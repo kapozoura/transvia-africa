@@ -39,8 +39,7 @@ export async function updateProfile(formData: FormData) {
 
 export async function requestRole(formData: FormData) {
   const role = String(formData.get("role") ?? "");
-  const docs = formData.getAll("documents").map(String);
-  const { error } = await createClient().rpc("request_role", { p_role: role, p_documents: docs });
+  const { error } = await createClient().rpc("request_role", { p_role: role, p_documents: [] });
   revalidatePath("/compte");
   if (error) done("/compte", "error", frError(error));
   done("/compte", "ok", "Demande envoyée : l'équipe Transvia va la valider.");

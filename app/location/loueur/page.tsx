@@ -1,4 +1,6 @@
 import Link from "next/link";
+import VehicleDocuments from "@/components/VehicleDocuments";
+import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import { CITIES, RENTAL_KIND_LABELS, RENTAL_LISTING_LABELS, RENTAL_STATUS_LABELS, fcfa, fmtDay } from "@/lib/roles";
@@ -32,6 +34,8 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
   const car = (id: string) => cars.find((c) => c.id === id);
   const revenue = past.reduce((s, b) => s + b.owner_net_fcfa + b.deposit_kept_fcfa, 0);
   const field = "rounded border px-3 py-2";
+  const { data: docRows } = await supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).eq("subject", "vehicule").is("replaced_at", null);
+  const docs = (docRows ?? []) as Doc[];
   return (
     <div className="space-y-5">
       {hasRole && <AutoRefresh seconds={30} />}
@@ -99,6 +103,7 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
           <p className="font-bold">{v.model} <span className="text-sm font-normal">· {v.plate} · {RENTAL_KIND_LABELS[v.kind]} · {v.area}, {v.city}</span></p>
           <p className="text-sm font-bold">{RENTAL_LISTING_LABELS[v.status]}{v.status === "publiee" && !v.available ? " (masquée : indisponible)" : ""}</p>
           {v.reason && <p className="text-sm text-red-700">Motif : {v.reason}. Corrigez puis renvoyez l&apos;annonce ci-dessous avec la même plaque.</p>}
+          <VehicleDocuments vehicleId={v.id} docs={docs} />
           {v.status !== "refusee" && (
             <form action={updateRentalVehicle} className="flex flex-wrap items-end gap-2 text-sm">
               <input type="hidden" name="vehicle" value={v.id} />
