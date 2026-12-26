@@ -4,7 +4,7 @@ import DocumentLinks from "@/components/DocumentLinks";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import { COLIS_PLACE_LABELS, RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
-import { decideRelay, decideDocument, decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
+import { approveCarpoolVehicle, decideWomen, decideRelay, decideDocument, decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -21,12 +21,14 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
     supabase.from("rental_bookings").select("id, ref, owner_id, dispute_by, dispute_note, rental_fcfa, deposit_fcfa, start_date, end_date, start_km, start_note, rental_vehicles(model, plate)").eq("status", "litige").order("updated_at"),
     supabase.from("tp_lines").select("id, code, mode, first_time, last_time, frequency_min, fare_fcfa, tp_operators(name), tp_stops(seq, name, zone, offset_min)").eq("status", "en_validation").order("created_at"),
     supabase.from("colis_relays").select("id, name, city, zone, address, hours, phone").eq("status", "en_validation").order("created_at"),
+    supabase.from("carpool_vehicles").select("id, plate, model, color, year, seats").eq("approved", false).eq("active", true).order("created_at"),
+    supabase.from("carpool_women").select("profile_id, requested_at, profiles(full_name)").eq("status", "en_attente").order("requested_at"),
   ]);
-  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }, { data: relays }] = results;
+  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }, { data: relays }, { data: carpoolCars }, { data: women }] = results;
   const claimPhotos = new Map(await Promise.all((claims ?? []).map(async (k) => [k.id as string, ((await supabase.rpc("colis_photo_list", { p_parcel: k.parcel_id })).data ?? []) as { id: string; place: string }[]] as const)));
   // Fichiers des seuls dossiers en attente.
-  const people = [...(ids ?? []), ...(roles ?? [])].map((x) => x.profile_id as string);
-  const cars = [...(vehicles ?? []), ...(vtcVehicles ?? []), ...(trucks ?? []), ...(rentals ?? [])].map((x) => x.id as string);
+  const people = [...(ids ?? []), ...(roles ?? []), ...(women ?? [])].map((x) => x.profile_id as string);
+  const cars = [...(vehicles ?? []), ...(carpoolCars ?? []), ...(vtcVehicles ?? []), ...(trucks ?? []), ...(rentals ?? [])].map((x) => x.id as string);
   const [messages, alerts, reports] = await Promise.all([
     supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "ouverte"),
     supabase.from("sec_sos").select("id", { count: "exact", head: true }).eq("status", "ouverte"),
@@ -132,6 +134,28 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <p className="font-semibold">{v.plate} — {v.model} ({v.category})</p>
             <DocumentLinks docs={ofCar(v.id)} />
             <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
+          </form>
+        ))}
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-bold">Véhicules de covoiturage à approuver ({carpoolCars?.length ?? 0})</h2>
+        {(carpoolCars ?? []).map((v) => (
+          <form key={v.id} action={approveCarpoolVehicle} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
+            <input type="hidden" name="vehicle" value={v.id} />
+            <p className="font-semibold">{v.plate} — {v.model}, {v.color}, {v.year} ({v.seats} places)</p>
+            <DocumentLinks docs={ofCar(v.id)} />
+            <button className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white" type="submit">Approuver</button>
+          </form>
+        ))}
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-bold">Accès « entre femmes » à vérifier ({women?.length ?? 0})</h2>
+        {(women ?? []).map((w) => (
+          <form key={w.profile_id} action={decideWomen} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 text-sm shadow-sm">
+            <input type="hidden" name="profile" value={w.profile_id} />
+            <p className="font-semibold">{((Array.isArray(w.profiles) ? w.profiles[0] : w.profiles) as { full_name: string } | null)?.full_name}</p>
+            <DocumentLinks docs={ofPerson(w.profile_id, "identite", "")} />
+            <span className="flex gap-2"><button name="decision" value="ok" className="rounded bg-green-600 px-3 py-1 font-bold text-white">Accorder</button><button name="decision" value="no" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Refuser</button></span>
           </form>
         ))}
       </section>

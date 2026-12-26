@@ -13,11 +13,14 @@ export default async function AdminSecuritePage({ searchParams }: { searchParams
   const supabase = createClient();
   const [sos, incidents, lost] = await Promise.all([
     supabase.from("sec_sos").select("id, trip_label, lat, lng, accuracy_m, created_at, updated_at, profiles(full_name, phone)").eq("status", "ouverte").order("created_at"),
-    supabase.from("sec_incidents").select("id, ref, service, trip_label, by_passenger, kind, description, created_at, reporter:profiles!reporter_id(full_name, phone), target:profiles!target_id(full_name, phone)").eq("status", "ouvert").order("created_at").limit(50),
+    supabase.from("sec_incidents").select("id, ref, service, object_id, trip_label, by_passenger, kind, description, created_at, reporter:profiles!reporter_id(full_name, phone), target:profiles!target_id(full_name, phone)").eq("status", "ouvert").order("created_at").limit(50),
     supabase.from("vtc_lost_items").select("id, description, status, created_at, passenger:profiles!passenger_id(full_name, phone), driver:profiles!driver_id(full_name, phone)").in("status", ["declare", "retrouve"]).order("created_at").limit(50),
   ]);
   const failed = sos.error ?? incidents.error ?? lost.error;
   const max = await Promise.all((incidents.data ?? []).map(async (i) => Number((await supabase.rpc("sec_refund_max", { p_incident: i.id })).data ?? 0)));
+  const carpoolIds = (incidents.data ?? []).filter((i) => i.service === "covoiturage").map((i) => i.object_id as string);
+  const { data: chats } = carpoolIds.length ? await supabase.from("carpool_bookings").select("id, trip_id, passenger_id").in("id", carpoolIds) : { data: [] };
+  const chat = new Map((chats ?? []).map((c) => [c.id as string, `/covoiturage/messages/${c.trip_id}?p=${c.passenger_id}`]));
   return (
     <div className="space-y-4">
       <AutoRefresh seconds={30} />
@@ -48,6 +51,7 @@ export default async function AdminSecuritePage({ searchParams }: { searchParams
           <p>{i.by_passenger ? "Passager" : "Conducteur"} qui signale : <Who p={one(i.reporter)} /></p>
           <p>{i.by_passenger ? "Conducteur" : "Passager"} visé : <Who p={one(i.target)} /></p>
           <p className="whitespace-pre-wrap break-words rounded bg-sand p-2">{i.description}</p>
+          {chat.has(i.object_id) && <p><a href={chat.get(i.object_id)} className="font-semibold underline">Lire leurs messages</a></p>}
           {max[n] > 0 && (
             <>
               <label className="block font-semibold">Remboursement au passager (0 à {fcfa(max[n])})<input name="refund" type="number" min={0} max={max[n]} defaultValue={0} className="mt-1 block w-40 rounded border px-3 py-2 font-normal" /></label>

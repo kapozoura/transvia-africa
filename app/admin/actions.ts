@@ -59,6 +59,20 @@ export async function decideRelay(formData: FormData) {
   done("ok", "Décision sur le point relais enregistrée.");
 }
 
+export async function approveCarpoolVehicle(formData: FormData) {
+  const { error } = await createClient().rpc("carpool_vehicle_approve", { p_vehicle: String(formData.get("vehicle")), p_ok: true });
+  revalidatePath("/admin");
+  if (error) done("error", frError(error));
+  done("ok", "Véhicule de covoiturage approuvé.");
+}
+
+export async function decideWomen(formData: FormData) {
+  const { error } = await createClient().rpc("carpool_women_decide", { p_profile: String(formData.get("profile")), p_ok: formData.get("decision") === "ok" });
+  revalidatePath("/admin");
+  if (error) done("error", frError(error));
+  done("ok", "Décision enregistrée.");
+}
+
 export async function decideClaim(formData: FormData) {
   const accept = formData.get("decision") === "accept";
   const { error } = await createClient().rpc("colis_decide_claim", {
