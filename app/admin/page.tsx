@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const supabase = createClient();
-  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }] = await Promise.all([
-    supabase.from("identity_checks").select("profile_id, doc_type, doc_number, submitted_at, profiles(full_name)").eq("status", "en_attente"),
-    supabase.from("profile_roles").select("profile_id, role, documents, requested_at, profiles(full_name, id_verified)").eq("status", "en_attente"),
+  const results = await Promise.all([
+    supabase.from("identity_checks").select("profile_id, doc_type, doc_number, submitted_at, profiles!profile_id(full_name)").eq("status", "en_attente"),
+    supabase.from("profile_roles").select("profile_id, role, documents, requested_at, profiles!profile_id(full_name, id_verified)").eq("status", "en_attente"),
     supabase.from("bus_vehicles").select("id, plate, model, seats, bus_companies(name)").eq("approved", false),
     supabase.from("vtc_vehicles").select("id, plate, model, category").eq("approved", false),
     supabase.from("colis_claims").select("id, kind, description, colis_parcels(ref, declared_value_fcfa)").eq("status", "ouverte"),
@@ -17,6 +17,9 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
     supabase.from("rental_bookings").select("id, ref, owner_id, dispute_by, dispute_note, rental_fcfa, deposit_fcfa, start_date, end_date, start_km, start_note, rental_vehicles(model, plate)").eq("status", "litige").order("updated_at"),
     supabase.from("tp_lines").select("id, code, mode, first_time, last_time, frequency_min, fare_fcfa, tp_operators(name), tp_stops(seq, name, zone, offset_min)").eq("status", "en_validation").order("created_at"),
   ]);
+  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }] = results;
+  // Une liste vide et une liste en échec ne doivent jamais se ressembler.
+  const failed = results.flatMap((r) => (r.error ? [r.error.message] : []));
   const name = (p: unknown) => (Array.isArray(p) ? p[0]?.full_name : (p as { full_name?: string } | null)?.full_name) ?? "—";
 
   return (
@@ -24,6 +27,8 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
       <h1 className="text-2xl font-extrabold">Administration — validations</h1>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
+
+      {failed.length > 0 && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">Certaines listes n&apos;ont pas pu être chargées : {failed.join(" · ")}</p>}
 
       <section className="space-y-2">
         <h2 className="font-bold">Identités à vérifier ({ids?.length ?? 0})</h2>
