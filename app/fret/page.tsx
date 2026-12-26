@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import { CITIES, FRET_CARGO_LABELS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS, fcfa } from "@/lib/roles";
@@ -50,7 +51,7 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
           <select name="truck" defaultValue={truck} className="rounded border px-2 py-2">{Object.entries(FRET_TRUCK_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Calculer le prix</button>
         </div>
-        {quote ? <p className="text-sm">{quote.km} km · prix du transport : <b>{fcfa(quote.price_fcfa)}</b></p> : <p className="text-sm font-semibold text-red-700">{qErr?.message}</p>}
+        {quote ? <p className="text-sm">{quote.km} km · prix du transport : <b>{fcfa(quote.price_fcfa)}</b></p> : <p className="text-sm font-semibold text-red-700">{qErr ? frError(qErr) : ""}</p>}
       </form>
 
       {quote && (

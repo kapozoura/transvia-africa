@@ -13,7 +13,8 @@ export default function LoginPage({ searchParams }: { searchParams: { error?: st
         <input name="password" type="password" required placeholder="Mot de passe" className="w-full rounded border px-3 py-2" />
         <button className="w-full rounded bg-navy py-2 font-bold text-white" type="submit">Se connecter</button>
       </form>
-      <p className="mt-4 text-sm">Pas encore de compte ? <Link href="/auth/signup" className="font-bold underline">Créer un compte</Link></p>
+      <p className="mt-4 text-sm"><Link href="/auth/oubli" className="font-bold underline">Mot de passe oublié ?</Link></p>
+      <p className="mt-2 text-sm">Pas encore de compte ? <Link href="/auth/signup" className="font-bold underline">Créer un compte</Link></p>
     </div>
   );
 }

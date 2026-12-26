@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
 function done(key: "ok" | "error", msg: string): never {
@@ -16,7 +17,7 @@ export async function decideIdentity(formData: FormData) {
     p_reason: String(formData.get("reason") ?? "") || null,
   });
   revalidatePath("/admin");
-  if (error) done("error", error.message);
+  if (error) done("error", frError(error));
   done("ok", decision === "verifie" ? "Identité validée." : "Identité refusée.");
 }
 
@@ -29,7 +30,7 @@ export async function decideRole(formData: FormData) {
     p_reason: String(formData.get("reason") ?? "") || null,
   });
   revalidatePath("/admin");
-  if (error) done("error", error.message);
+  if (error) done("error", frError(error));
   done("ok", "Décision enregistrée.");
 }
 
@@ -38,7 +39,7 @@ export async function approveVehicle(formData: FormData) {
     p_vehicle: String(formData.get("vehicle")), p_approved: formData.get("approve") === "yes",
   });
   revalidatePath("/admin");
-  if (error) done("error", error.message);
+  if (error) done("error", frError(error));
   done("ok", "Décision sur le véhicule enregistrée.");
 }
 
@@ -47,7 +48,7 @@ export async function approveVtcVehicle(formData: FormData) {
     p_vehicle: String(formData.get("vehicle")), p_approved: formData.get("approve") === "yes",
   });
   revalidatePath("/admin");
-  if (error) done("error", error.message);
+  if (error) done("error", frError(error));
   done("ok", "Décision sur le véhicule VTC enregistrée.");
 }
 
@@ -58,7 +59,7 @@ export async function decideClaim(formData: FormData) {
     p_amount: accept ? Number(formData.get("amount")) : null, p_note: String(formData.get("note") ?? ""),
   });
   revalidatePath("/admin");
-  if (error) done("error", error.message);
+  if (error) done("error", frError(error));
   done("ok", "Décision sur la réclamation enregistrée.");
 }
 
@@ -67,7 +68,7 @@ export async function approveTruck(formData: FormData) {
     p_truck: String(formData.get("truck")), p_approved: formData.get("approve") === "yes",
   });
   revalidatePath("/admin");
-  if (error) done("error", error.message);
+  if (error) done("error", frError(error));
   done("ok", "Décision sur le camion enregistrée.");
 }
 
@@ -76,7 +77,7 @@ export async function decideRentalVehicle(formData: FormData) {
     p_vehicle: String(formData.get("vehicle")), p_accept: formData.get("decision") === "accept", p_reason: String(formData.get("reason") ?? "") || null,
   });
   revalidatePath("/admin");
-  if (error) done("error", error.message);
+  if (error) done("error", frError(error));
   done("ok", "Décision sur l'annonce de location enregistrée.");
 }
 
@@ -86,7 +87,7 @@ export async function decideRentalDispute(formData: FormData) {
     p_deposit_kept: Number(formData.get("kept")), p_note: String(formData.get("note") ?? ""),
   });
   revalidatePath("/admin");
-  if (error) done("error", error.message);
+  if (error) done("error", frError(error));
   done("ok", "Litige de location tranché : les fonds ont été répartis.");
 }
 
@@ -96,6 +97,6 @@ export async function decideTransportLine(formData: FormData) {
     p_line: String(formData.get("line")), p_accept: decision !== "reject", p_official: decision === "official", p_reason: String(formData.get("reason") ?? "") || null,
   });
   revalidatePath("/admin");
-  if (error) done("error", error.message);
+  if (error) done("error", frError(error));
   done("ok", "Décision sur la ligne de transport enregistrée.");
 }

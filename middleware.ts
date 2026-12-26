@@ -4,13 +4,18 @@ import { NextResponse, type NextRequest } from "next/server";
 // Rafraîchit la session Supabase à chaque requête et protège les espaces
 // qui exigent d'être connecté. Si Supabase n'est pas encore configuré
 // (variables d'environnement absentes), le site reste consultable.
-const PROTECTED_PREFIXES = ["/compte", "/wallet", "/admin", "/covoiturage", "/autocar", "/vtc", "/colis", "/fret", "/location", "/transports/titres", "/transports/operateur", "/transports/controle"];
+const PROTECTED_PREFIXES = ["/compte", "/wallet", "/admin", "/covoiturage", "/autocar", "/vtc", "/colis", "/fret", "/location", "/transports/titres", "/transports/operateur", "/transports/controle", "/auth/nouveau-mot-de-passe"];
 const TEAM_PREFIXES = ["/admin"];
 
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return NextResponse.next();
+
+  // Lien d'e-mail revenu sur l'accueil (adresse de retour non autorisée chez Supabase) : on termine la connexion.
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    return NextResponse.redirect(new URL(`/auth/callback${request.nextUrl.search}`, request.url));
+  }
 
   const response = NextResponse.next({ request: { headers: request.headers } });
   const supabase = createServerClient(url, key, {
@@ -34,7 +39,7 @@ export async function middleware(request: NextRequest) {
 
   if (PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(p + "/")) && !user) {
     const redirectUrl = new URL("/auth/login", request.url);
-    redirectUrl.searchParams.set("next", path);
+    redirectUrl.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(redirectUrl);
   }
 

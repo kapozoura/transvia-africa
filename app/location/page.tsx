@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { CITIES, RENTAL_KIND_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
 import { requestRental } from "./actions";
@@ -60,7 +61,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
         <button className="self-end rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Rechercher</button>
       </form>
 
-      {error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{error.message}</p>}
+      {error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{frError(error)}</p>}
       {!error && offers.length === 0 && <p className="text-sm text-navy/60">Aucun véhicule disponible à {city} du {fmtDay(start)} au {fmtDay(end)}. Essayez d&apos;autres dates ou un autre mode.</p>}
       {offers.map((o) => (
         <section key={o.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">

@@ -12,11 +12,17 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let signedIn = false;
+  let staff = false;
   if (configured()) {
+    const supabase = createClient();
     const {
       data: { user },
-    } = await createClient().auth.getUser();
+    } = await supabase.auth.getUser();
     signedIn = Boolean(user);
+    if (user) {
+      const { data } = await supabase.from("profiles").select("staff_role").eq("id", user.id).maybeSingle();
+      staff = Boolean(data?.staff_role);
+    }
   }
   return (
     <html lang="fr">
@@ -38,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Link href="/transports" className="hover:text-amber">Transports</Link>
                   <Link href="/compte" className="hover:text-amber">Mon compte</Link>
                   <Link href="/wallet" className="hover:text-amber">Wallet</Link>
+                  {staff && <Link href="/admin" className="font-bold text-amber">Admin</Link>}
                   <form action={signOut}>
                     <button className="hover:text-amber" type="submit">Déconnexion</button>
                   </form>
@@ -45,6 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ) : (
                 <>
                   <Link href="/transports" className="hover:text-amber">Transports</Link>
+                  <Link href="/suivi" className="hover:text-amber">Suivi</Link>
                   <Link href="/auth/login" className="hover:text-amber">Connexion</Link>
                   <Link href="/auth/signup" className="rounded bg-amber px-3 py-1 font-bold text-navy">Créer un compte</Link>
                 </>

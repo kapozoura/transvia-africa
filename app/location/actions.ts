@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { fcfa } from "@/lib/roles";
 
@@ -26,30 +27,30 @@ export async function requestRental(formData: FormData) {
   });
   if (error) {
     const q = new URLSearchParams({ city: str(formData, "city"), start: str(formData, "start"), end: str(formData, "end"), kind: str(formData, "kind"), driver: withDriver ? "1" : "" });
-    done(`/location?${q}`, "error", error.message);
+    done(`/location?${q}`, "error", frError(error));
   }
   done(RENTER, "ok", "Demande envoyée. Le montant est en séquestre : il vous est rendu si le loueur refuse ou ne répond pas sous 24 h.");
 }
 export async function declareReturn(formData: FormData) {
   const { error } = await createClient().rpc("rental_declare_return", { p_booking: str(formData, "booking") });
-  if (error) done(RENTER, "error", error.message);
+  if (error) done(RENTER, "error", frError(error));
   done(RENTER, "ok", "Retour déclaré. Le loueur a 48 h pour confirmer ou signaler un problème ; ensuite votre caution est rendue.");
 }
 
 // ---- Les deux parties ----
 export async function cancelRental(formData: FormData) {
   const { data, error } = await createClient().rpc("rental_cancel", { p_booking: str(formData, "booking") });
-  if (error) done(back(formData), "error", error.message);
+  if (error) done(back(formData), "error", frError(error));
   done(back(formData), "ok", `Location annulée. ${fcfa(data as number)} rendus au locataire, caution comprise.`);
 }
 export async function openDispute(formData: FormData) {
   const { error } = await createClient().rpc("rental_dispute", { p_booking: str(formData, "booking"), p_note: str(formData, "note") });
-  if (error) done(back(formData), "error", error.message);
+  if (error) done(back(formData), "error", frError(error));
   done(back(formData), "ok", "Problème signalé. Les fonds sont gelés jusqu'à la décision de l'équipe Transvia.");
 }
 export async function rateRental(formData: FormData) {
   const { error } = await createClient().rpc("rental_rate", { p_booking: str(formData, "booking"), p_stars: num(formData, "stars") });
-  if (error) done(back(formData), "error", error.message);
+  if (error) done(back(formData), "error", frError(error));
   done(back(formData), "ok", "Merci pour votre note.");
 }
 
@@ -61,30 +62,30 @@ export async function addRentalVehicle(formData: FormData) {
     p_price_day: num(formData, "price"), p_deposit: num(formData, "deposit") ?? 0, p_self_drive: formData.get("self_drive") === "on",
     p_driver_fee: formData.get("with_driver") === "on" ? num(formData, "driver_fee") ?? 0 : null,
   });
-  if (error) done(OWNER, "error", error.message);
+  if (error) done(OWNER, "error", frError(error));
   done(OWNER, "ok", "Annonce envoyée : elle sera visible après validation par Transvia.");
 }
 export async function updateRentalVehicle(formData: FormData) {
   const { error } = await createClient().rpc("rental_update_vehicle", {
     p_vehicle: str(formData, "vehicle"), p_price_day: num(formData, "price"), p_deposit: num(formData, "deposit") ?? 0, p_available: formData.get("available") === "on",
   });
-  if (error) done(OWNER, "error", error.message);
+  if (error) done(OWNER, "error", frError(error));
   done(OWNER, "ok", "Annonce mise à jour. Les locations déjà demandées gardent leur prix.");
 }
 export async function acceptRental(formData: FormData) {
   const { error } = await createClient().rpc("rental_accept", { p_booking: str(formData, "booking") });
-  if (error) done(OWNER, "error", error.message);
+  if (error) done(OWNER, "error", frError(error));
   done(OWNER, "ok", "Demande acceptée. Contactez le locataire pour convenir de la remise.");
 }
 export async function handoverRental(formData: FormData) {
   const { error } = await createClient().rpc("rental_handover", {
     p_booking: str(formData, "booking"), p_code: str(formData, "code"), p_km: num(formData, "km"), p_note: str(formData, "note"),
   });
-  if (error) done(OWNER, "error", error.message);
+  if (error) done(OWNER, "error", frError(error));
   done(OWNER, "ok", "Véhicule remis : la location commence.");
 }
 export async function confirmReturn(formData: FormData) {
   const { data, error } = await createClient().rpc("rental_confirm_return", { p_booking: str(formData, "booking"), p_km: num(formData, "km"), p_note: str(formData, "note") });
-  if (error) done(OWNER, "error", error.message);
+  if (error) done(OWNER, "error", frError(error));
   done(OWNER, "ok", `Retour confirmé. ${fcfa(data as number)} crédités sur votre Wallet (commission de 10 % déduite), caution rendue au locataire.`);
 }

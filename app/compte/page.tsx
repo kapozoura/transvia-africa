@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABELS, ROLE_STATUS_LABELS } from "@/lib/roles";
-import { requestRole, submitIdentity } from "./actions";
+import { requestRole, submitIdentity, updateProfile } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +27,15 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
         <p className="font-bold">{profile?.full_name}</p>
         <p className="text-sm text-navy/70">{[profile?.phone, profile?.city, user?.email].filter(Boolean).join(" · ")}</p>
         {profile?.staff_role && <p className="mt-1 text-xs font-bold text-amber">Équipe Transvia : {profile.staff_role}</p>}
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer font-semibold underline">Modifier mes informations</summary>
+          <form action={updateProfile} className="mt-2 grid gap-2 sm:grid-cols-3">
+            <label>Nom complet<input name="full_name" required minLength={2} defaultValue={profile?.full_name ?? ""} className="mt-1 block w-full rounded border px-3 py-2" /></label>
+            <label>Téléphone<input name="phone" type="tel" defaultValue={profile?.phone ?? ""} className="mt-1 block w-full rounded border px-3 py-2" /></label>
+            <label>Ville<input name="city" defaultValue={profile?.city ?? ""} className="mt-1 block w-full rounded border px-3 py-2" /></label>
+            <button className="rounded bg-navy px-4 py-2 font-bold text-white sm:col-span-3" type="submit">Enregistrer</button>
+          </form>
+        </details>
       </section>
 
       <section className="rounded-xl bg-white p-4 shadow-sm">

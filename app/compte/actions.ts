@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
 function done(path: string, key: "ok" | "error", msg: string): never {
@@ -15,8 +16,25 @@ export async function submitIdentity(formData: FormData) {
     p_doc_number: String(formData.get("doc_number") ?? ""),
   });
   revalidatePath("/compte");
-  if (error) done("/compte", "error", error.message);
+  if (error) done("/compte", "error", frError(error));
   done("/compte", "ok", "Pièce d'identité envoyée : elle sera examinée par l'équipe Transvia.");
+}
+
+export async function updateProfile(formData: FormData) {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/auth/login");
+  const full_name = String(formData.get("full_name") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+  const city = String(formData.get("city") ?? "").trim();
+  if (full_name.length < 2) done("/compte", "error", "Nom complet obligatoire.");
+  if (phone && !/^\+?[0-9 .-]{8,20}$/.test(phone)) done("/compte", "error", "Numéro de téléphone invalide.");
+  const { error } = await supabase.from("profiles").update({ full_name, phone: phone || null, city: city || null }).eq("id", user.id);
+  revalidatePath("/compte");
+  if (error) done("/compte", "error", frError(error));
+  done("/compte", "ok", "Vos informations sont à jour.");
 }
 
 export async function requestRole(formData: FormData) {
@@ -24,7 +42,7 @@ export async function requestRole(formData: FormData) {
   const docs = formData.getAll("documents").map(String);
   const { error } = await createClient().rpc("request_role", { p_role: role, p_documents: docs });
   revalidatePath("/compte");
-  if (error) done("/compte", "error", error.message);
+  if (error) done("/compte", "error", frError(error));
   done("/compte", "ok", "Demande envoyée : l'équipe Transvia va la valider.");
 }
 
@@ -32,6 +50,6 @@ export async function topUp(formData: FormData) {
   const amount = Number(formData.get("amount"));
   const { error } = await createClient().rpc("wallet_topup_simulated", { p_amount: amount });
   revalidatePath("/wallet");
-  if (error) done("/wallet", "error", error.message);
+  if (error) done("/wallet", "error", frError(error));
   done("/wallet", "ok", "Recharge simulée effectuée (aucun vrai paiement).");
 }
