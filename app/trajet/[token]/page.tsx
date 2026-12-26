@@ -8,6 +8,8 @@ export const metadata: Metadata = { title: "Trajet partagé — Transvia Africa"
 
 type Shared = { service: string; traveller: string; label: string; departs_at: string; status: string; driver: string | null; vehicle: string | null; delay_min: number | null; updated_at: string };
 const LABELS: Record<string, Record<string, string>> = { vtc: VTC_STATUS_LABELS, covoiturage: BOOKING_STATUS_LABELS, autocar: BUS_BOOKING_LABELS };
+// Vu par un proche : ni « par vous », ni remboursement.
+const CANCELLED = ["annulee_passager", "annulee_conducteur", "annulee_chauffeur", "annule", "annule_compagnie"];
 
 export default async function TrajetPage({ params }: { params: { token: string } }) {
   const { data } = await createClient().rpc("sec_shared", { p_token: params.token });
@@ -19,7 +21,7 @@ export default async function TrajetPage({ params }: { params: { token: string }
       <h1 className="text-2xl font-extrabold">Trajet de {t.traveller || "votre proche"}</h1>
       <section className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
         <p className="text-lg font-bold">{t.label}</p>
-        <p className="font-semibold text-amber-700">{LABELS[t.service]?.[t.status] ?? t.status}</p>
+        <p className="font-semibold text-amber-700">{CANCELLED.includes(t.status) ? "Trajet annulé" : LABELS[t.service]?.[t.status] ?? t.status}</p>
         <p className="text-sm">{t.service === "vtc" ? "Commandé" : "Départ prévu"} : {fmtDate(t.departs_at)}{(t.delay_min ?? 0) > 0 ? `, retard annoncé de ${t.delay_min} min` : ""}</p>
         {t.driver && <p className="text-sm">Chauffeur : <b>{t.driver}</b></p>}
         {t.vehicle && <p className="text-sm">Véhicule : <b>{t.vehicle}</b></p>}
