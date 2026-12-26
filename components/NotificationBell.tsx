@@ -31,6 +31,7 @@ export default function NotificationBell({ initial, latest }: { initial: number;
       if (!newest || newest.id <= last.current) return;
       last.current = newest.id;
       setToast(newest);
+      router.refresh(); // la page ouverte montre aussitôt le nouvel état
       if (document.hidden && "Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
         const registration = await navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).catch(() => null);
         await registration?.showNotification(newest.title, { body: newest.body, tag: String(newest.id), data: { link: "/notifications" } });
@@ -40,7 +41,7 @@ export default function NotificationBell({ initial, latest }: { initial: number;
     const timer = setInterval(() => void check(), EVERY);
     document.addEventListener("visibilitychange", visible);
     return () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", visible); };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!toast) return;
@@ -56,7 +57,7 @@ export default function NotificationBell({ initial, latest }: { initial: number;
       <div role="status" className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md">
         {toast && (
           <div className="flex items-start justify-between gap-3 rounded-xl bg-navy p-4 text-white shadow-lg ring-1 ring-white/20">
-            <button type="button" className="min-w-0 text-left" onClick={() => { setToast(null); router.push("/notifications"); router.refresh(); }}>
+            <button type="button" className="min-w-0 text-left" onClick={() => { setToast(null); router.push("/notifications"); }}>
               <span className="block font-bold">{toast.title}</span>
               <span className="block break-words text-sm text-white/80">{toast.body}</span>
             </button>
