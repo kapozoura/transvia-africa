@@ -29,10 +29,11 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
   // Fichiers des seuls dossiers en attente.
   const people = [...(ids ?? []), ...(roles ?? []), ...(women ?? [])].map((x) => x.profile_id as string);
   const cars = [...(vehicles ?? []), ...(carpoolCars ?? []), ...(vtcVehicles ?? []), ...(trucks ?? []), ...(rentals ?? [])].map((x) => x.id as string);
-  const [messages, alerts, reports] = await Promise.all([
+  const [messages, alerts, reports, fretClaims] = await Promise.all([
     supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "ouverte"),
     supabase.from("sec_sos").select("id", { count: "exact", head: true }).eq("status", "ouverte"),
     supabase.from("sec_incidents").select("id", { count: "exact", head: true }).eq("status", "ouvert"),
+    supabase.from("fret_claims").select("id", { count: "exact", head: true }).eq("status", "ouvert"),
   ]);
   const [renewed, expiring, personDocs, carDocs] = await Promise.all([
     supabase.from("documents").select("id, subject, subject_ref, label, expires_on, profiles(full_name)").eq("review", "a_verifier").is("replaced_at", null).order("created_at"),
@@ -44,7 +45,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
   const ofPerson = (owner: string, subject: string, ref: string) => docs.filter((d) => d.owner_id === owner && d.subject === subject && d.subject_ref === ref);
   const ofCar = (id: string) => docs.filter((d) => d.subject === "vehicule" && d.subject_ref === id);
   // Une liste vide et une liste en échec ne doivent jamais se ressembler.
-  const failed = [...results, messages, alerts, reports, renewed, expiring, personDocs, carDocs].flatMap((r) => (r?.error ? [r.error.message] : []));
+  const failed = [...results, messages, alerts, reports, fretClaims, renewed, expiring, personDocs, carDocs].flatMap((r) => (r?.error ? [r.error.message] : []));
   const name = (p: unknown) => (Array.isArray(p) ? p[0]?.full_name : (p as { full_name?: string } | null)?.full_name) ?? "—";
 
   return (
@@ -52,6 +53,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
       <AdminNav current="/admin" />
       <h1 className="text-2xl font-extrabold">Administration — validations</h1>
       {((alerts.count ?? 0) > 0 || (reports.count ?? 0) > 0) && <Link href="/admin/securite" className="block rounded-xl bg-red-50 p-4 font-semibold text-red-700">{alerts.count ?? 0} alerte(s) SOS et {reports.count ?? 0} signalement(s) à traiter</Link>}
+      {(fretClaims.count ?? 0) > 0 && <Link href="/admin/fret" className="block rounded-xl bg-white p-4 font-semibold shadow-sm">Litiges Fret : {fretClaims.count} à traiter</Link>}
       {(messages.count ?? 0) > 0 && <Link href="/admin/messages" className="block rounded-xl bg-white p-4 font-semibold shadow-sm">Messages des utilisateurs : {messages.count} à traiter</Link>}
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}

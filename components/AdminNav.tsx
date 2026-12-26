@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const PAGES = [["/admin", "Validations"], ["/admin/securite", "Sécurité"], ["/admin/utilisateurs", "Utilisateurs"], ["/admin/messages", "Messages"], ["/admin/journal", "Journal"]];
+const PAGES = [["/admin", "Validations"], ["/admin/securite", "Sécurité"], ["/admin/fret", "Litiges Fret"], ["/admin/utilisateurs", "Utilisateurs"], ["/admin/messages", "Messages"], ["/admin/journal", "Journal"]];
 
 export default function AdminNav({ current }: { current: string }) {
   return (

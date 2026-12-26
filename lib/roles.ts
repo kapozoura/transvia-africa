@@ -8,6 +8,8 @@ export const ROLE_LABELS: Record<string, string> = {
   compagnie: "Compagnie de transport",
   coursier: "Coursier (moto ou camionnette)",
   point_relais: "Point relais",
+  flotte_fret: "Entreprise de transport Fret (flotte)",
+  chauffeur_fret_salarie: "Chauffeur Fret salarié",
 };
 
 export const ROLE_STATUS_LABELS: Record<string, string> = {
@@ -91,8 +93,13 @@ export const FRET_CARGO_LABELS: Record<string, string> = {
   denrees: "Denrées alimentaires", btp: "Matériaux BTP", generales: "Marchandises générales", vehicules: "Véhicules",
 };
 export const FRET_STATUS_LABELS: Record<string, string> = {
-  disponible: "En attente d'un chauffeur", acceptee: "Chauffeur trouvé : enlèvement à venir", en_cours: "En route", livree: "Livrée", annulee: "Annulée (remboursée)",
+  disponible: "En attente d'un chauffeur", acceptee: "Transporteur trouvé : enlèvement à venir", en_cours: "En route", livree: "Livrée", annulee: "Annulée",
 };
+export const FRET_PHOTO_LABELS: Record<string, string> = { disponible: "avant l'enlèvement", acceptee: "à l'enlèvement", en_cours: "en route", livree: "après la livraison", annulee: "après annulation" };
+export const FRET_CLAIM_LABELS: Record<string, string> = {
+  absent: "Personne absente au rendez-vous", retard: "Retard important", dommage: "Marchandise abîmée", perte: "Marchandise manquante", refus: "Livraison refusée ou code introuvable", poids: "Poids ou marchandise différents", comportement: "Comportement", autre: "Autre problème",
+};
+export const FRET_CLAIM_STATUS: Record<string, string> = { ouvert: "En cours d'examen", accepte: "Accepté", rejete: "Non retenu" };
 
 
 export const RENTAL_KIND_LABELS: Record<string, string> = { voiture: "Voiture", utilitaire: "Utilitaire", camion: "Camion" };
