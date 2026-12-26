@@ -3,7 +3,7 @@ import Link from "next/link";
 import ShareLink from "@/components/ShareLink";
 import SosPanel from "@/components/SosPanel";
 import { createClient } from "@/lib/supabase/server";
-import { fmtDate } from "@/lib/roles";
+import { fmtDate, routeText } from "@/lib/roles";
 import { addContact, removeContact, shareTrip, stopSharing } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: { o
   } = await supabase.auth.getUser();
   const uid = user!.id;
   const [{ data: rides }, { data: carpools }, { data: buses }, { data: contacts }, { data: shares }, { data: sos }] = await Promise.all([
-    supabase.from("vtc_rides").select("id, pickup, dropoff, created_at").or(`passenger_id.eq.${uid},driver_id.eq.${uid}`).in("status", ["acceptee", "arrivee", "en_cours"]),
+    supabase.from("vtc_rides").select("id, pickup, dropoff, stops, created_at, scheduled_at").or(`passenger_id.eq.${uid},driver_id.eq.${uid}`).in("status", ["acceptee", "arrivee", "en_cours"]),
     supabase.from("carpool_bookings").select("id, carpool_trips(origin, destination, departs_at)").eq("passenger_id", uid).eq("status", "confirmee"),
     supabase.from("bus_bookings").select("id, bus_departures(origin, destination, departs_at)").eq("passenger_id", uid).in("status", ["confirme", "embarque"]),
     supabase.from("sec_contacts").select("id, name, phone").order("created_at"),
@@ -33,7 +33,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: { o
       return t ? [{ service, id: b.id, label: `${name} ${t.origin} → ${t.destination}`, at: t.departs_at }] : [];
     });
   const trips = [
-    ...(rides ?? []).map((r) => ({ service: "vtc", id: r.id as string, label: `VTC ${r.pickup} → ${r.dropoff}`, at: r.created_at as string })),
+    ...(rides ?? []).map((r) => ({ service: "vtc", id: r.id as string, label: `VTC ${routeText(r)}`, at: (r.scheduled_at ?? r.created_at) as string })),
     ...legs(carpools, "carpool_trips", "covoiturage", "Covoiturage"), ...legs(buses, "bus_departures", "autocar", "Autocar"),
   ].filter((t) => Date.parse(t.at) > Date.now() - 24 * 3600 * 1000).sort((a, b) => a.at.localeCompare(b.at));
   const current = trips.find((t) => Date.parse(t.at) <= Date.now() + 3600 * 1000); // trajet en cours ou imminent, joint au SOS

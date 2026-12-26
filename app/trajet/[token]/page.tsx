@@ -22,7 +22,7 @@ export default async function TrajetPage({ params }: { params: { token: string }
       <section className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
         <p className="text-lg font-bold">{t.label}</p>
         <p className="font-semibold text-amber-700">{CANCELLED.includes(t.status) ? "Trajet annulé" : LABELS[t.service]?.[t.status] ?? t.status}</p>
-        <p className="text-sm">{t.service === "vtc" ? "Commandé" : "Départ prévu"} : {fmtDate(t.departs_at)}{(t.delay_min ?? 0) > 0 ? `, retard annoncé de ${t.delay_min} min` : ""}</p>
+        <p className="text-sm">{t.service === "vtc" ? "Course du" : "Départ prévu"} : {fmtDate(t.departs_at)}{(t.delay_min ?? 0) > 0 ? `, retard annoncé de ${t.delay_min} min` : ""}</p>
         {t.driver && <p className="text-sm">Chauffeur : <b>{t.driver}</b></p>}
         {t.vehicle && <p className="text-sm">Véhicule : <b>{t.vehicle}</b></p>}
         <p className="text-xs text-navy/60">Mis à jour : {fmtDate(t.updated_at)}. Cette page montre les étapes du trajet, pas la position en direct.</p>

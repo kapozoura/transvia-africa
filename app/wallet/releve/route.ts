@@ -1,11 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cell, csvHeaders } from "@/lib/csv";
 import { WALLET_KINDS } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-
-// Guillemets doublés, et apostrophe devant un texte que le tableur prendrait pour une formule.
-const cell = (v: string) => `"${(/^[=+\-@\t]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
 
 export async function GET(request: NextRequest) {
   const supabase = createClient();
@@ -27,6 +25,6 @@ export async function GET(request: NextRequest) {
   }
   const lines = rows.map((r) => [r.id, cell(r.created_at.slice(0, 16).replace("T", " ")), cell(WALLET_KINDS[r.kind] ?? r.kind), cell(r.label), r.amount_fcfa, r.balance_after].join(";"));
   return new NextResponse(`\uFEFF${["Numéro;Date (Abidjan);Opération;Détail;Montant FCFA;Solde FCFA", ...lines].join("\r\n")}\r\n`, {
-    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="releve-transvia-${month}.csv"`, "Cache-Control": "private, no-store" },
+    headers: csvHeaders(`releve-transvia-${month}.csv`),
   });
 }

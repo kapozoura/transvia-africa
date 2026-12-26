@@ -1,7 +1,7 @@
 import AdminNav from "@/components/AdminNav";
 import AutoRefresh from "@/components/AutoRefresh";
 import { createClient } from "@/lib/supabase/server";
-import { INCIDENT_KINDS, fcfa, fmtDate } from "@/lib/roles";
+import { INCIDENT_KINDS, VTC_LOST_LABELS, fcfa, fmtDate } from "@/lib/roles";
 import { closeSos, decideIncident } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -11,11 +11,12 @@ const Who = ({ p }: { p: Person | null }) => <><b>{p?.full_name || "Sans nom"}</
 
 export default async function AdminSecuritePage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const supabase = createClient();
-  const [sos, incidents] = await Promise.all([
+  const [sos, incidents, lost] = await Promise.all([
     supabase.from("sec_sos").select("id, trip_label, lat, lng, accuracy_m, created_at, updated_at, profiles(full_name, phone)").eq("status", "ouverte").order("created_at"),
     supabase.from("sec_incidents").select("id, ref, service, trip_label, by_passenger, kind, description, created_at, reporter:profiles!reporter_id(full_name, phone), target:profiles!target_id(full_name, phone)").eq("status", "ouvert").order("created_at").limit(50),
+    supabase.from("vtc_lost_items").select("id, description, status, created_at, passenger:profiles!passenger_id(full_name, phone), driver:profiles!driver_id(full_name, phone)").in("status", ["declare", "retrouve"]).order("created_at").limit(50),
   ]);
-  const failed = sos.error ?? incidents.error;
+  const failed = sos.error ?? incidents.error ?? lost.error;
   const max = await Promise.all((incidents.data ?? []).map(async (i) => Number((await supabase.rpc("sec_refund_max", { p_incident: i.id })).data ?? 0)));
   return (
     <div className="space-y-4">
@@ -59,6 +60,13 @@ export default async function AdminSecuritePage({ searchParams }: { searchParams
             <button name="decision" value="reject" className="rounded bg-red-600 px-4 py-2 font-bold text-white">Ne pas retenir</button>
           </div>
         </form>
+      ))}
+      <h2 className="font-bold">Objets perdus en VTC, pas encore rendus ({lost.data?.length ?? 0})</h2>
+      {(lost.data ?? []).map((o) => (
+        <section key={o.id} className="space-y-1 rounded-xl bg-white p-4 text-sm shadow-sm">
+          <p><b>{o.description}</b> · {VTC_LOST_LABELS[o.status]} · déclaré {fmtDate(o.created_at)}</p>
+          <p>Passager : <Who p={one(o.passenger)} /> · Chauffeur : <Who p={one(o.driver)} /></p>
+        </section>
       ))}
       <p className="text-xs text-navy/60">Deux signalements confirmés contre un conducteur en 6 mois suspendent son rôle automatiquement. Vous pouvez le réactiver depuis Utilisateurs.</p>
     </div>

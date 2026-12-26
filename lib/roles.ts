@@ -56,8 +56,13 @@ export const VTC_CATEGORY_LABELS: Record<string, string> = {
 export const VTC_STATUS_LABELS: Record<string, string> = {
   demande: "Recherche d'un chauffeur…", acceptee: "Chauffeur en route", arrivee: "Chauffeur arrivé",
   en_cours: "Course en cours", terminee: "Terminée", annulee_passager: "Annulée par vous",
-  annulee_chauffeur: "Annulée par le chauffeur (remboursé)", expiree: "Aucun chauffeur (remboursé)",
+  annulee_chauffeur: "Annulée par le chauffeur (remboursé)", expiree: "Aucun chauffeur (remboursé)", programmee: "Chauffeur réservé",
 };
+export const VTC_LOST_LABELS: Record<string, string> = { declare: "En attente de réponse du chauffeur", retrouve: "Retrouvé", non_trouve: "Pas trouvé", rendu: "Rendu" };
+export const VTC_MAINT_LABELS: Record<string, string> = {
+  entretien: "Entretien périodique", vidange: "Vidange", pneus: "Pneus", freins: "Freins", controle_technique: "Visite technique", reparation: "Réparation", autre: "Autre",
+};
+export const routeText = (r: { pickup: string; stops?: string[] | null; dropoff: string }) => [r.pickup, ...(r.stops ?? []), r.dropoff].join(" → ");
 export const VTC_ZONES = ["Plateau", "Adjamé", "Cocody", "Riviera", "Angré", "Marcory", "Treichville", "Koumassi", "Port-Bouët", "Yopougon", "Abobo", "Bingerville"];
 
 export const COLIS_STATUS_LABELS: Record<string, string> = {
