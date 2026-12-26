@@ -70,3 +70,22 @@ export async function approveTruck(formData: FormData) {
   if (error) done("error", error.message);
   done("ok", "Décision sur le camion enregistrée.");
 }
+
+export async function decideRentalVehicle(formData: FormData) {
+  const { error } = await createClient().rpc("rental_decide_vehicle", {
+    p_vehicle: String(formData.get("vehicle")), p_accept: formData.get("decision") === "accept", p_reason: String(formData.get("reason") ?? "") || null,
+  });
+  revalidatePath("/admin");
+  if (error) done("error", error.message);
+  done("ok", "Décision sur l'annonce de location enregistrée.");
+}
+
+export async function decideRentalDispute(formData: FormData) {
+  const { error } = await createClient().rpc("rental_decide_dispute", {
+    p_booking: String(formData.get("booking")), p_rental_refund: Number(formData.get("refund")),
+    p_deposit_kept: Number(formData.get("kept")), p_note: String(formData.get("note") ?? ""),
+  });
+  revalidatePath("/admin");
+  if (error) done("error", error.message);
+  done("ok", "Litige de location tranché : les fonds ont été répartis.");
+}

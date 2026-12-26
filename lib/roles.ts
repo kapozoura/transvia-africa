@@ -82,3 +82,15 @@ export const FRET_CARGO_LABELS: Record<string, string> = {
 export const FRET_STATUS_LABELS: Record<string, string> = {
   disponible: "En attente d'un chauffeur", acceptee: "Chauffeur trouvé : enlèvement à venir", en_cours: "En route", livree: "Livrée", annulee: "Annulée (remboursée)",
 };
+
+
+export const RENTAL_KIND_LABELS: Record<string, string> = { voiture: "Voiture", utilitaire: "Utilitaire", camion: "Camion" };
+export const RENTAL_LISTING_LABELS: Record<string, string> = { en_validation: "En validation Transvia", publiee: "Publiée", refusee: "Refusée" };
+export const RENTAL_STATUS_LABELS: Record<string, string> = {
+  demandee: "Demande envoyée : réponse du loueur sous 24 h", acceptee: "Acceptée : véhicule à remettre", en_cours: "En cours",
+  litige: "Litige : fonds gelés, décision Transvia en attente", terminee: "Terminée", refusee: "Refusée (remboursée)",
+  annulee: "Annulée", expiree: "Sans réponse du loueur (remboursée)",
+};
+// Date du jour (+ n jours) à Abidjan (GMT), au format des champs « date ».
+export const dayPlus = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+export const fmtDay = (d: string) => d.split("-").reverse().join("/");

@@ -39,3 +39,9 @@ Un colis (30 kg max) voyage dans un départ Autocar réel : paiement Wallet, val
 Migration `supabase/migrations/0006_fret.sql` (tests : `supabase/testing/06_fret_test.sql`).
 Pages : `/fret` (demande, paiement, mes expéditions, code de livraison), `/fret/chauffeur` (camions, missions, enlèvement avec pesée, livraison par code), `/suivi` (TVC et TVF). Camions approuvés dans `/admin`.
 Fret (500 kg et plus) strictement séparé de Colis : tables, tarif, commission (8 %) et suivi propres.
+
+## Lot 7 — Location
+Migration `supabase/migrations/0007_location.sql` (tests : `supabase/testing/07_location_test.sql`).
+Pages : `/location` (recherche par dates et demande), `/location/mes-locations` (locataire), `/location/loueur` (annonces, demandes, remise, retour). Annonces validées et litiges tranchés dans `/admin`.
+Location et caution en séquestre Wallet, remise contre le code du locataire, commission 10 % sur la location (jamais sur la caution). Strictement séparée du Fret. Aucune assurance n'est vendue tant qu'aucun assureur n'est contractualisé.
+Droits SQL : dans une nouvelle migration, ne révoquer que les fonctions du lot (jamais `on all functions`).

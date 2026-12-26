@@ -1,18 +1,20 @@
 import { createClient } from "@/lib/supabase/server";
-import { ROLE_LABELS } from "@/lib/roles";
-import { approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
+import { RENTAL_KIND_LABELS, ROLE_LABELS, fcfa, fmtDay } from "@/lib/roles";
+import { decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const supabase = createClient();
-  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }] = await Promise.all([
+  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }] = await Promise.all([
     supabase.from("identity_checks").select("profile_id, doc_type, doc_number, submitted_at, profiles(full_name)").eq("status", "en_attente"),
     supabase.from("profile_roles").select("profile_id, role, documents, requested_at, profiles(full_name, id_verified)").eq("status", "en_attente"),
     supabase.from("bus_vehicles").select("id, plate, model, seats, bus_companies(name)").eq("approved", false),
     supabase.from("vtc_vehicles").select("id, plate, model, category").eq("approved", false),
     supabase.from("colis_claims").select("id, kind, description, colis_parcels(ref, declared_value_fcfa)").eq("status", "ouverte"),
     supabase.from("fret_trucks").select("id, plate, model, truck_type, payload_kg").eq("approved", false),
+    supabase.from("rental_vehicles").select("id, plate, model, kind, city, area, price_day_fcfa, deposit_fcfa, professional, profiles(full_name)").eq("status", "en_validation").order("created_at"),
+    supabase.from("rental_bookings").select("id, ref, owner_id, dispute_by, dispute_note, rental_fcfa, deposit_fcfa, start_date, end_date, start_km, start_note, rental_vehicles(model, plate)").eq("status", "litige").order("updated_at"),
   ]);
   const name = (p: unknown) => (Array.isArray(p) ? p[0]?.full_name : (p as { full_name?: string } | null)?.full_name) ?? "—";
 
@@ -101,6 +103,41 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
         ))}
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-bold">Annonces de location à valider ({rentals?.length ?? 0})</h2>
+        {(rentals ?? []).map((v) => (
+          <form key={v.id} action={decideRentalVehicle} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
+            <input type="hidden" name="vehicle" value={v.id} />
+            <p className="font-semibold">{v.plate} — {v.model} ({RENTAL_KIND_LABELS[v.kind]}) — {name(v.profiles)}{v.professional ? ", professionnel" : ""}</p>
+            <p className="text-sm">{v.area}, {v.city} · {fcfa(v.price_day_fcfa)} par jour · caution {fcfa(v.deposit_fcfa)}</p>
+            <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
+            <div className="flex gap-2">
+              <button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Publier</button>
+              <button name="decision" value="reject" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser</button>
+            </div>
+          </form>
+        ))}
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-bold">Litiges de location ({disputes?.length ?? 0})</h2>
+        {(disputes ?? []).map((b) => {
+          const v = (Array.isArray(b.rental_vehicles) ? b.rental_vehicles[0] : b.rental_vehicles) as { model: string; plate: string } | null;
+          return (
+            <form key={b.id} action={decideRentalDispute} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
+              <input type="hidden" name="booking" value={b.id} />
+              <p className="font-semibold">{b.ref} — {v?.model} ({v?.plate}), du {fmtDay(b.start_date)} au {fmtDay(b.end_date)}</p>
+              <p className="text-sm">{b.dispute_by ? (b.dispute_by === b.owner_id ? "Le loueur signale : " : "Le locataire signale : ") : ""}{b.dispute_note}</p>
+              {b.start_km !== null && <p className="text-sm">État au départ : {b.start_km} km{b.start_note ? ` · ${b.start_note}` : ""}</p>}
+              <div className="flex flex-wrap gap-3 text-sm">
+                <label>Location rendue au locataire (max {fcfa(b.rental_fcfa)})<input name="refund" type="number" required min={0} max={b.rental_fcfa} className="mt-1 block w-40 rounded border px-2 py-1" /></label>
+                <label>Caution versée au loueur (max {fcfa(b.deposit_fcfa)})<input name="kept" type="number" required min={0} max={b.deposit_fcfa} className="mt-1 block w-40 rounded border px-2 py-1" /></label>
+              </div>
+              <input name="note" required placeholder="Motif de la décision (visible par les deux parties)" className="w-full rounded border px-2 py-1 text-sm" />
+              <button className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white" type="submit">Trancher et répartir les fonds</button>
+            </form>
+          );
+        })}
       </section>
     </div>
   );

@@ -22,11 +22,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="fr">
       <body>
         <header className="bg-navy text-white">
-          <nav className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 text-sm">
+          <nav className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-y-2 px-4 py-3 text-sm">
             <Link href="/" className="font-extrabold tracking-wide">
               TRANSVIA <span className="text-amber">AFRICA</span>
             </Link>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               {signedIn ? (
                 <>
                   <Link href="/covoiturage" className="hover:text-amber">Covoiturage</Link>
@@ -34,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Link href="/vtc" className="hover:text-amber">VTC</Link>
                   <Link href="/colis" className="hover:text-amber">Colis</Link>
                   <Link href="/fret" className="hover:text-amber">Fret</Link>
+                  <Link href="/location" className="hover:text-amber">Location</Link>
                   <Link href="/compte" className="hover:text-amber">Mon compte</Link>
                   <Link href="/wallet" className="hover:text-amber">Wallet</Link>
                   <form action={signOut}>
