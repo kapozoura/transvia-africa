@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let signedIn = false;
   let staff = false;
+  let answers = 0;
   if (configured()) {
     const supabase = createClient();
     const {
@@ -21,7 +22,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     } = await supabase.auth.getUser();
     signedIn = Boolean(user);
     if (user) {
-      const { data } = await supabase.from("profiles").select("staff_role").eq("id", user.id).maybeSingle();
+      const [{ data }, { count }] = await Promise.all([
+        supabase.from("profiles").select("staff_role").eq("id", user.id).maybeSingle(),
+        supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("profile_id", user.id).eq("seen", false),
+      ]);
+      answers = count ?? 0;
       staff = Boolean(data?.staff_role);
     }
   }
@@ -45,6 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Link href="/transports" className="hover:text-amber">Transports</Link>
                   <Link href="/compte" className="hover:text-amber">Mon compte</Link>
                   <Link href="/wallet" className="hover:text-amber">Wallet</Link>
+                  <Link href="/aide" className="hover:text-amber">Aide</Link>
                   {staff && <Link href="/admin" className="font-bold text-amber">Admin</Link>}
                   <form action={signOut}>
                     <button className="hover:text-amber" type="submit">Déconnexion</button>
@@ -54,6 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <>
                   <Link href="/transports" className="hover:text-amber">Transports</Link>
                   <Link href="/suivi" className="hover:text-amber">Suivi</Link>
+                  <Link href="/aide" className="hover:text-amber">Aide</Link>
                   <Link href="/auth/login" className="hover:text-amber">Connexion</Link>
                   <Link href="/auth/signup" className="rounded bg-amber px-3 py-1 font-bold text-navy">Créer un compte</Link>
                 </>
@@ -62,9 +69,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </header>
         <main className="mx-auto max-w-4xl px-4 py-6">
+          {answers > 0 && <p role="status" className="mb-5 rounded-xl bg-amber/20 p-4 text-sm font-semibold">L&apos;équipe Transvia a répondu à votre message. <Link href="/aide" className="underline">Lire la réponse</Link></p>}
           {signedIn && <DocumentAlerts />}
           {children}
         </main>
+        <footer className="mx-auto flex max-w-4xl flex-wrap gap-x-5 gap-y-2 border-t border-navy/10 px-4 py-6 text-sm">
+          <Link href="/aide" className="underline">Aide et contact</Link>
+          <Link href="/conditions" className="underline">Conditions d&apos;utilisation</Link>
+          <Link href="/confidentialite" className="underline">Confidentialité</Link>
+          <Link href="/mentions-legales" className="underline">Mentions légales</Link>
+          <span className="text-navy/60">Version de test : aucun paiement réel</span>
+        </footer>
       </body>
     </html>
   );

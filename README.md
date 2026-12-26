@@ -58,3 +58,7 @@ Photos ou PDF (10 Mo) dans un espace de stockage privé, visibles par leur propr
 ## Lot 10 — Dates de fin de validité
 Migration `supabase/migrations/0010_expirations.sql` (tests : `supabase/testing/10_expirations_test.sql`).
 Date obligatoire pour assurances, permis, visite technique, licence et autorisation. Rappel sur le site 30 jours avant ; un document expiré ou refusé bloque les nouvelles activités, sans couper ce qui est déjà engagé. Un document renouvelé est contrôlé dans `/admin`, l'activité continue en attendant.
+
+## Lot 11 — Aide et pages légales
+Migration `supabase/migrations/0011_aide.sql` (tests : `supabase/testing/11_aide_test.sql`).
+Pages : `/aide` (questions fréquentes, messagerie, ouverte aux visiteurs), `/admin/messages`, `/conditions`, `/confidentialite`, `/mentions-legales`. Les textes légaux sont des PROJETS à faire valider ; à chaque modification, changer `TERMS_VERSION` dans `lib/roles.ts`.

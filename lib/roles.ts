@@ -106,3 +106,11 @@ export const fmtNext = (iso: string) => {
   if (min < 60) return min === 0 ? "maintenant" : `dans ${min} min`;
   return iso.slice(0, 10) === dayPlus(0) ? fmtTime(iso) : `${new Date(iso).toLocaleDateString("fr-FR", { timeZone: "Africa/Abidjan", weekday: "short" })} ${fmtTime(iso)}`;
 };
+
+// Version des conditions acceptée à l'inscription : à changer à chaque modification des textes.
+export const TERMS_VERSION = "projet-2026-12-26";
+export const SUPPORT_CATEGORIES: Record<string, string> = {
+  compte: "Mon compte ou ma connexion", paiement: "Paiement et Wallet", reservation: "Une réservation, un colis, une course",
+  securite: "Sécurité ou comportement", documents: "Mes documents", autre: "Autre question",
+};
+export const SUPPORT_STATUS: Record<string, string> = { ouverte: "En attente de notre réponse", repondue: "Réponse reçue", fermee: "Terminée" };

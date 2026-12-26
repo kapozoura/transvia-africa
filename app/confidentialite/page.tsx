@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import LegalPage, { LegalSection, Todo } from "@/components/Legal";
+
+export const metadata: Metadata = { title: "Confidentialité — Transvia Africa", robots: { index: false } };
+
+export default function ConfidentialitePage() {
+  return (
+    <LegalPage title="Politique de confidentialité">
+      <p>Cette page explique quelles informations Transvia Africa utilise et pourquoi. En Côte d&apos;Ivoire, la protection des données personnelles relève de la loi n° 2013-450 du 19 juin 2013 et de l&apos;ARTCI. Déclaration auprès de l&apos;ARTCI : <Todo>numéro</Todo></p>
+      <LegalSection title="Les informations que nous utilisons">
+        <ul>
+          <li><b>Votre compte</b> : nom, e-mail, téléphone, ville.</li>
+          <li><b>Votre identité</b>, si vous louez un véhicule ou demandez un rôle : type, numéro et photo de la pièce.</li>
+          <li><b>Vos documents professionnels</b> : permis, assurance, papiers du véhicule, licences.</li>
+          <li><b>Vos opérations</b> : trajets, courses, colis, locations, titres, notes, réclamations et mouvements du Wallet.</li>
+          <li><b>Les personnes que vous indiquez</b>, comme le nom et le téléphone du destinataire d&apos;un colis.</li>
+          <li><b>Vos messages</b> à l&apos;équipe Transvia.</li>
+        </ul>
+        <p>Le site ne lit pas la position GPS de votre téléphone et n&apos;affiche pas de publicité.</p>
+      </LegalSection>
+      <LegalSection title="Pourquoi">
+        <p>Pour fournir le service demandé, vérifier les conducteurs et les loueurs, gérer les paiements et les litiges, prévenir la fraude et respecter la loi.</p>
+      </LegalSection>
+      <LegalSection title="Qui peut les voir">
+        <ul>
+          <li><b>L&apos;autre partie</b>, seulement ce qui est utile : par exemple, le loueur et le locataire voient leurs noms et téléphones une fois la demande acceptée, et le loueur voit le numéro de permis.</li>
+          <li><b>Les membres autorisés de l&apos;équipe Transvia.</b> Vos pièces ne sont ouvertes que par les personnes chargées des validations, et chaque ouverture par l&apos;équipe est enregistrée.</li>
+          <li><b>Nos hébergeurs</b> : Vercel pour le site, Supabase pour la base et les fichiers, conservés en Irlande. Ces données sortent donc de Côte d&apos;Ivoire. <Todo>autorisation de transfert à vérifier par le juriste</Todo></li>
+          <li>Les autorités, quand la loi l&apos;exige.</li>
+        </ul>
+        <p>Nous ne vendons pas vos données.</p>
+      </LegalSection>
+      <LegalSection title="Combien de temps">
+        <p><Todo>durées à fixer par type de donnée : compte, pièces d&apos;identité, opérations financières, messages</Todo></p>
+      </LegalSection>
+      <LegalSection title="Vos droits">
+        <p>Vous pouvez demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur usage. Le nom, le téléphone et la ville se corrigent directement dans <Link href="/compte" className="font-semibold underline">Mon compte</Link>. Pour le reste, <Link href="/aide" className="font-semibold underline">écrivez-nous depuis la page Aide</Link>. Certaines informations, comme les opérations financières, peuvent devoir être conservées. Vous pouvez aussi saisir l&apos;ARTCI.</p>
+      </LegalSection>
+      <LegalSection title="Cookies">
+        <p>Le site utilise seulement les cookies nécessaires pour vous garder connecté.</p>
+      </LegalSection>
+    </LegalPage>
+  );
+}

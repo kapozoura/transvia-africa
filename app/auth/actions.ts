@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { frError, safeNext } from "@/lib/errors";
+import { TERMS_VERSION } from "@/lib/roles";
 import { createEmailClient } from "@/lib/supabase/email";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,11 +22,12 @@ export async function signUp(formData: FormData) {
   const city = String(formData.get("city") ?? "").trim();
   if (!email || !fullName) back("/auth/signup", "Nom et e-mail obligatoires.");
   if (password.length < 8) back("/auth/signup", "Mot de passe : 8 caractères minimum.");
-  // Seuls nom, téléphone et ville passent par les métadonnées : jamais de rôle.
+  if (formData.get("terms") !== "on") back("/auth/signup", "Acceptez les conditions d'utilisation pour créer un compte.");
+  // Seuls nom, téléphone, ville et version des conditions passent par les métadonnées : jamais de rôle.
   const { data, error } = await createEmailClient().auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, phone, city }, emailRedirectTo: `${origin()}/auth/lien` },
+    options: { data: { full_name: fullName, phone, city, terms_version: TERMS_VERSION }, emailRedirectTo: `${origin()}/auth/lien` },
   });
   if (error) back("/auth/signup", frError(error));
   if (!data.session) redirect("/auth/login?ok=" + encodeURIComponent("Compte créé : confirmez votre e-mail puis connectez-vous."));
