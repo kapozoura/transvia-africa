@@ -6,6 +6,8 @@ export const ROLE_LABELS: Record<string, string> = {
   loueur: "Loueur de véhicules",
   operateur_tp: "Opérateur de transport public",
   compagnie: "Compagnie de transport",
+  coursier: "Coursier (moto ou camionnette)",
+  point_relais: "Point relais",
 };
 
 export const ROLE_STATUS_LABELS: Record<string, string> = {
@@ -66,8 +68,12 @@ export const routeText = (r: { pickup: string; stops?: string[] | null; dropoff:
 export const VTC_ZONES = ["Plateau", "Adjamé", "Cocody", "Riviera", "Angré", "Marcory", "Treichville", "Koumassi", "Port-Bouët", "Yopougon", "Abobo", "Bingerville"];
 
 export const COLIS_STATUS_LABELS: Record<string, string> = {
-  enregistre: "Enregistré : à déposer en gare", depose: "Déposé en gare", en_transit: "En transit",
-  arrive: "Arrivé : prêt pour le retrait", livre: "Livré", annule: "Annulé (remboursé)",
+  enregistre: "Enregistré", depose: "Déposé en gare", en_transit: "En transit",
+  arrive: "Arrivé", livre: "Livré", annule: "Annulé (remboursé)",
+};
+// Où se trouve le colis : plus précis que l'étape.
+export const COLIS_PLACE_LABELS: Record<string, string> = {
+  expediteur: "chez l'expéditeur", relais_depart: "au point relais de départ", coursier: "avec le coursier", gare_depart: "à la gare de départ", autocar: "dans l'autocar", gare_arrivee: "à la gare d'arrivée", relais_arrivee: "au point relais d'arrivée", destinataire: "remis",
 };
 export const COLIS_SERVICE_LABELS: Record<string, string> = {
   standard: "Standard", express: "Express", fragile: "Fragile", express_fragile: "Express + Fragile",

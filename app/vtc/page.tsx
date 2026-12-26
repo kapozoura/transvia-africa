@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
+import { smsLink, waLink } from "@/lib/phone";
 import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, fcfa, fmtDate, routeText } from "@/lib/roles";
 import { cancelRide, declareLost, rateRide, requestRide, returnedLost } from "./actions";
 
@@ -16,8 +17,6 @@ type Lost = { id: string; ride_id: string; description: string; status: string; 
 type Params = { from?: string; to?: string; s1?: string; s2?: string; at?: string; ok?: string; error?: string };
 
 const OPEN = ["demande", "acceptee", "arrivee", "en_cours"];
-// Numéro ivoirien à 10 chiffres : indicatif 225 pour WhatsApp.
-const waNumber = (p: string) => (/^0\d{9}$/.test(p) ? `225${p}` : p.replace(/^\+|^00/, ""));
 
 export default async function VtcPage({ searchParams }: { searchParams: Params }) {
   const supabase = createClient();
@@ -78,8 +77,8 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
             )}
             {pin && r.status !== "demande" && r.passenger_name && card?.phone && (
               <p className="flex flex-wrap items-center gap-2 text-sm">Envoyer le code à {r.passenger_name} :
-                <a href={`https://wa.me/${waNumber(card.phone)}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" className="rounded bg-green-600 px-3 py-2 font-bold text-white">WhatsApp</a>
-                <a href={`sms:${card.phone}?body=${encodeURIComponent(message)}`} className="rounded bg-navy px-3 py-2 font-bold text-white">SMS</a>
+                <a href={waLink(card.phone, message)} target="_blank" rel="noreferrer" className="rounded bg-green-600 px-3 py-2 font-bold text-white">WhatsApp</a>
+                <a href={smsLink(card.phone, message)} className="rounded bg-navy px-3 py-2 font-bold text-white">SMS</a>
               </p>
             )}
             {r.status !== "demande" && <p className="text-sm font-semibold"><Link href="/securite" className="underline">Partager ce trajet ou SOS</Link>{!booked && <> · <Link href={`/signalements?service=vtc&id=${r.id}`} className="underline">Signaler un problème</Link></>}</p>}

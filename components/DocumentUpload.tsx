@@ -4,32 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { isBlocked, needsExpiry, type Doc } from "@/lib/documents";
 import { frError } from "@/lib/errors";
+import { EXT, lighten } from "@/lib/lighten";
 import { dayPlus, fmtDay } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/client";
 
-const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
 const MAX = 10 * 1024 * 1024;
-
-// Allège les photos de téléphone (connexions lentes) ; si l'image ne se lit pas, on garde le fichier d'origine.
-async function lighten(file: File): Promise<Blob> {
-  if (file.type === "application/pdf") return file;
-  try {
-    const image = await createImageBitmap(file);
-    const scale = Math.min(1, 2000 / Math.max(image.width, image.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(image.width * scale);
-    canvas.height = Math.round(image.height * scale);
-    const context = canvas.getContext("2d");
-    if (!context) return file;
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-    return blob && (blob.size < file.size || !EXT[file.type]) ? blob : file;
-  } catch {
-    return file;
-  }
-}
 
 export default function DocumentUpload({ subject, subjectRef = "", label, doc, locked = false }: {
   subject: "identite" | "role" | "vehicule"; subjectRef?: string; label: string; doc?: Doc; locked?: boolean;

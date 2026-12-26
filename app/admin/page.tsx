@@ -3,8 +3,8 @@ import AdminNav from "@/components/AdminNav";
 import DocumentLinks from "@/components/DocumentLinks";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
-import { decideDocument, decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
+import { COLIS_PLACE_LABELS, RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
+import { decideRelay, decideDocument, decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -15,13 +15,15 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
     supabase.from("profile_roles").select("profile_id, role, documents, requested_at, profiles!profile_id(full_name, id_verified)").eq("status", "en_attente"),
     supabase.from("bus_vehicles").select("id, plate, model, seats, bus_companies(name)").eq("approved", false),
     supabase.from("vtc_vehicles").select("id, plate, model, category").eq("approved", false),
-    supabase.from("colis_claims").select("id, kind, description, colis_parcels(ref, declared_value_fcfa)").eq("status", "ouverte"),
+    supabase.from("colis_claims").select("id, kind, description, parcel_id, colis_parcels(ref, declared_value_fcfa)").eq("status", "ouverte"),
     supabase.from("fret_trucks").select("id, plate, model, truck_type, payload_kg").eq("approved", false),
     supabase.from("rental_vehicles").select("id, plate, model, kind, city, area, price_day_fcfa, deposit_fcfa, professional, profiles(full_name)").eq("status", "en_validation").order("created_at"),
     supabase.from("rental_bookings").select("id, ref, owner_id, dispute_by, dispute_note, rental_fcfa, deposit_fcfa, start_date, end_date, start_km, start_note, rental_vehicles(model, plate)").eq("status", "litige").order("updated_at"),
     supabase.from("tp_lines").select("id, code, mode, first_time, last_time, frequency_min, fare_fcfa, tp_operators(name), tp_stops(seq, name, zone, offset_min)").eq("status", "en_validation").order("created_at"),
+    supabase.from("colis_relays").select("id, name, city, zone, address, hours, phone").eq("status", "en_validation").order("created_at"),
   ]);
-  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }] = results;
+  const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }, { data: relays }] = results;
+  const claimPhotos = new Map(await Promise.all((claims ?? []).map(async (k) => [k.id as string, ((await supabase.rpc("colis_photo_list", { p_parcel: k.parcel_id })).data ?? []) as { id: string; place: string }[]] as const)));
   // Fichiers des seuls dossiers en attente.
   const people = [...(ids ?? []), ...(roles ?? [])].map((x) => x.profile_id as string);
   const cars = [...(vehicles ?? []), ...(vtcVehicles ?? []), ...(trucks ?? []), ...(rentals ?? [])].map((x) => x.id as string);
@@ -134,6 +136,19 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
         ))}
       </section>
       <section className="space-y-2">
+        <h2 className="font-bold">Points relais à valider ({relays?.length ?? 0})</h2>
+        {(relays ?? []).map((r) => (
+          <form key={r.id} action={decideRelay} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
+            <input type="hidden" name="relay" value={r.id} />
+            <p><b>{r.name}</b> · {r.address}, {r.zone}, {r.city} · {r.hours} · <a href={`tel:${r.phone}`} className="underline">{r.phone}</a></p>
+            <div className="flex flex-wrap gap-2">
+              <input name="reason" maxLength={300} aria-label="Motif du refus" placeholder="Motif (obligatoire pour un refus)" className="min-w-0 flex-1 rounded border px-2 py-1" />
+              <button name="decision" value="ok" className="rounded bg-green-600 px-3 py-1 font-bold text-white">Valider</button><button name="decision" value="no" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Refuser</button>
+            </div>
+          </form>
+        ))}
+      </section>
+      <section className="space-y-2">
         <h2 className="font-bold">Réclamations Colis ({claims?.length ?? 0})</h2>
         {(claims ?? []).map((k) => {
           const p = (Array.isArray(k.colis_parcels) ? k.colis_parcels[0] : k.colis_parcels) as { ref: string; declared_value_fcfa: number } | null;
@@ -142,6 +157,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
               <input type="hidden" name="claim" value={k.id} />
               <p className="font-semibold">{p?.ref} — {k.kind} (valeur déclarée {p?.declared_value_fcfa} FCFA)</p>
               <p className="text-sm">{k.description}</p>
+              <p className="flex flex-wrap gap-3 text-sm"><Link href={`/suivi?ref=${p?.ref}`} className="underline">Parcours du colis</Link>{(claimPhotos.get(k.id) ?? []).map((f, i) => <a key={f.id} href={`/colis/photo/${f.id}?colis=${k.parcel_id}`} target="_blank" rel="noreferrer" className="underline">Photo {i + 1} ({COLIS_PLACE_LABELS[f.place]})</a>)}</p>
               <div className="flex flex-wrap gap-2">
                 <input name="amount" type="number" min={1} placeholder="Indemnité (FCFA)" className="w-40 rounded border px-2 py-1" />
                 <input name="note" required placeholder="Motif de la décision" className="flex-1 rounded border px-2 py-1" />

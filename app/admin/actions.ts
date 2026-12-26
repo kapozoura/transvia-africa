@@ -52,6 +52,13 @@ export async function approveVtcVehicle(formData: FormData) {
   done("ok", "Décision sur le véhicule VTC enregistrée.");
 }
 
+export async function decideRelay(formData: FormData) {
+  const { error } = await createClient().rpc("colis_relay_decide", { p_relay: String(formData.get("relay")), p_ok: formData.get("decision") === "ok", p_reason: String(formData.get("reason") ?? "") });
+  revalidatePath("/admin");
+  if (error) done("error", frError(error));
+  done("ok", "Décision sur le point relais enregistrée.");
+}
+
 export async function decideClaim(formData: FormData) {
   const accept = formData.get("decision") === "accept";
   const { error } = await createClient().rpc("colis_decide_claim", {

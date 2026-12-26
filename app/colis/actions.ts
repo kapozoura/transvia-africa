@@ -6,50 +6,64 @@ import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
 function done(path: string, key: "ok" | "error", msg: string): never {
-  redirect(`${path}?${key}=${encodeURIComponent(msg)}`);
+  redirect(`${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}`);
 }
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const num = (f: FormData, k: string) => (str(f, k) ? Number(str(f, k).replace(",", ".")) : null);
+async function call(path: string, fn: string, args: Record<string, unknown>, ok: string | ((data: unknown) => string)): Promise<never> {
+  const { data, error } = await createClient().rpc(fn, args);
+  revalidatePath(path);
+  if (error) done(path, "error", frError(error));
+  done(path, "ok", typeof ok === "string" ? ok : ok(data));
+}
+// Champs de PlaceFields vers l'objet attendu par la base.
+const place = (f: FormData, p: string, mode = str(f, `${p}_mode`)) => ({
+  mode, relay: str(f, `${p}_relay`), zone: str(f, `${p}_zone`), address: str(f, `${p}_address`), landmark: str(f, `${p}_landmark`), name: str(f, `${p}_name`), phone: str(f, `${p}_phone`), date: str(f, `${p}_date`), hour: str(f, `${p}_hour`),
+});
 
-export async function createParcel(formData: FormData) {
-  const dep = str(formData, "departure");
-  const { error } = await createClient().rpc("colis_create", {
-    p_departure: dep, p_recipient_name: str(formData, "recipient_name"), p_recipient_phone: str(formData, "recipient_phone"),
-    p_weight: Number(str(formData, "weight").replace(",", ".")), p_size: str(formData, "size"), p_service: str(formData, "service"),
-    p_tier: str(formData, "tier"), p_declared: Number(formData.get("declared")), p_forbidden_ack: formData.get("ack") === "on",
+export async function createParcel(f: FormData) {
+  const back = `/colis/envoyer/${str(f, "departure")}?${new URLSearchParams({ weight: str(f, "weight"), size: str(f, "size"), service: str(f, "service"), tier: str(f, "tier") })}`;
+  const pickup = place(f, "pick"), delivery = place(f, "deliv");
+  const { error } = await createClient().rpc("colis_send", {
+    p_departure: str(f, "departure"), p_recipient_name: str(f, "recipient_name"), p_recipient_phone: str(f, "recipient_phone"), p_weight: num(f, "weight"), p_size: str(f, "size"), p_service: str(f, "service"),
+    p_tier: str(f, "tier"), p_declared: Number(f.get("declared")), p_forbidden_ack: f.get("ack") === "on", p_pickup: pickup, p_delivery: delivery,
   });
-  if (error) done(`/colis/envoyer/${dep}`, "error", frError(error));
+  if (error) done(back, "error", frError(error));
   revalidatePath("/colis");
-  done("/colis", "ok", "Colis enregistré et payé par votre Wallet. Déposez-le en gare avant le départ et donnez le code de retrait à votre destinataire.");
+  done("/colis", "ok", pickup.mode === "domicile" ? "Colis enregistré et payé. Nous cherchons un coursier : vous serez prévenu." : pickup.mode === "relais" ? "Colis enregistré et payé. Déposez-le au point relais choisi." : "Colis enregistré et payé. Déposez-le en gare au moins 1 h avant le départ.");
 }
-export async function cancelParcel(formData: FormData) {
-  const { error } = await createClient().rpc("colis_cancel", { p_parcel: str(formData, "parcel") });
-  revalidatePath("/colis");
-  if (error) done("/colis", "error", frError(error));
-  done("/colis", "ok", "Colis annulé et remboursé.");
-}
-export async function openClaim(formData: FormData) {
-  const { error } = await createClient().rpc("colis_open_claim", {
-    p_parcel: str(formData, "parcel"), p_kind: str(formData, "kind"), p_description: str(formData, "description"),
-  });
-  revalidatePath("/colis");
-  if (error) done("/colis", "error", frError(error));
-  done("/colis", "ok", "Réclamation enregistrée : l'équipe Transvia va l'instruire.");
+export async function cancelParcel(f: FormData) { await call("/colis", "colis_cancel", { p_parcel: str(f, "parcel") }, "Colis annulé. Le remboursement est sur votre Wallet."); }
+export async function changeLeg(f: FormData) { await call("/colis", "colis_change_leg", { p_leg: str(f, "leg"), p_place: place(f, "pick", "domicile") }, "Adresse et créneau modifiés."); }
+export async function legToStation(f: FormData) { await call("/colis", "colis_to_station", { p_leg: str(f, "leg") }, (n) => `C'est noté : passage en gare. ${n} FCFA rendus sur votre Wallet.`); }
+export async function openClaim(f: FormData) { await call("/colis", "colis_open_claim", { p_parcel: str(f, "parcel"), p_kind: str(f, "kind"), p_description: str(f, "description") }, "Réclamation enregistrée : l'équipe Transvia va l'instruire."); }
+
+// ---- Gare : compagnie, agents et chauffeur ----
+const G = "/colis/gare";
+export async function receiveParcel(f: FormData) { await call(G, "colis_receive", { p_departure: str(f, "departure"), p_ref: str(f, "ref"), p_weight: num(f, "weight") }, `${str(f, "ref").toUpperCase()} réceptionné et contrôlé.`); }
+export async function deliverParcel(f: FormData) { await call(G, "colis_deliver", { p_departure: str(f, "departure"), p_ref: str(f, "ref"), p_otp: str(f, "otp") }, (n) => `Colis remis au destinataire. ${n} FCFA versés à la compagnie (commission Transvia de 12 % déduite).`); }
+export async function checkArrival(f: FormData) { await call(G, "colis_check_arrival", { p_departure: str(f, "departure"), p_ref: str(f, "ref"), p_state: str(f, "state"), p_shelf: str(f, "shelf") }, `${str(f, "ref")} contrôlé.`); }
+export async function handOver(f: FormData) { await call(str(f, "from") === "relais" ? "/colis/relais" : G, "colis_hand_over", { p_leg: str(f, "leg") }, "Colis remis au coursier."); }
+export async function takeBack(f: FormData) { await call(G, "colis_take_back", { p_leg: str(f, "leg"), p_shelf: str(f, "shelf") }, "Colis repris en gare : retrait avec le code."); }
+export async function giveBack(f: FormData) {
+  const from = str(f, "from");
+  await call(from === "relais" ? "/colis/relais" : from === "coursier" ? "/colis/coursier" : G, "colis_give_back", { p_ref: str(f, "ref"), p_otp: str(f, "otp") }, "Colis rendu à l'expéditeur.");
 }
 
-// ---- Gare : compagnie et chauffeur ----
-export async function receiveParcel(formData: FormData) {
-  const { error } = await createClient().rpc("colis_receive", {
-    p_departure: str(formData, "departure"), p_ref: str(formData, "ref"), p_weight: Number(str(formData, "weight").replace(",", ".")),
-  });
-  revalidatePath("/colis/gare");
-  if (error) done("/colis/gare", "error", frError(error));
-  done("/colis/gare", "ok", "Colis réceptionné et contrôlé.");
+// ---- Coursier ----
+const C = "/colis/coursier";
+export async function saveCourier(f: FormData) { await call(C, "colis_courier_save", { p_city: str(f, "city"), p_zone: str(f, "city") === "Abidjan" ? str(f, "zone") : str(f, "zone_other"), p_vehicle: str(f, "vehicle"), p_plate: str(f, "plate") }, "Fiche enregistrée. Passez en ligne pour être prévenu des missions."); }
+export async function courierOnline(f: FormData) { const on = f.get("online") === "oui"; await call(C, "colis_courier_online", { p_online: on }, on ? "Vous êtes en ligne : vous serez prévenu des nouvelles missions." : "Vous êtes hors ligne."); }
+export async function takeMission(f: FormData) { await call(C, "colis_take", { p_leg: str(f, "leg") }, "Mission acceptée : l'adresse est affichée ci-dessous."); }
+export async function untakeMission(f: FormData) { await call(C, "colis_untake", { p_leg: str(f, "leg") }, "Mission rendue : elle est proposée à d'autres coursiers."); }
+export async function pickParcel(f: FormData) { await call(C, "colis_pick", { p_leg: str(f, "leg"), p_code: str(f, "code"), p_weight: num(f, "weight") }, "Colis collecté : apportez-le à la gare."); }
+export async function deliverHome(f: FormData) { await call(C, "colis_leg_deliver", { p_leg: str(f, "leg"), p_otp: str(f, "otp") }, (n) => `Colis livré. ${n} FCFA sur votre Wallet.`); }
+export async function failDelivery(f: FormData) { await call(C, "colis_leg_fail", { p_leg: str(f, "leg"), p_reason: str(f, "reason") }, (back) => (back ? "Rapportez le colis à la gare : l'agent confirme et vous êtes payé." : "Échec noté. Repassez dans deux heures au plus tôt, l'expéditeur est prévenu.")); }
+
+// ---- Point relais ----
+const R = "/colis/relais";
+export async function saveRelay(f: FormData) {
+  await call(R, "colis_relay_save", { p_name: str(f, "name"), p_city: str(f, "city"), p_zone: str(f, "city") === "Abidjan" ? str(f, "zone") : str(f, "zone_other"), p_address: str(f, "address"), p_hours: str(f, "hours"), p_phone: str(f, "phone") }, "Point relais enregistré.");
 }
-export async function deliverParcel(formData: FormData) {
-  const { data, error } = await createClient().rpc("colis_deliver", {
-    p_departure: str(formData, "departure"), p_ref: str(formData, "ref"), p_otp: str(formData, "otp"),
-  });
-  revalidatePath("/colis/gare");
-  if (error) done("/colis/gare", "error", frError(error));
-  done("/colis/gare", "ok", `Colis remis au destinataire. ${data} FCFA versés à la compagnie (commission Transvia de 12 % déduite).`);
-}
+export async function openRelay(f: FormData) { const on = f.get("active") === "oui"; await call(R, "colis_relay_open", { p_active: on }, on ? "Votre point relais accepte les nouveaux colis." : "Plus de nouveaux colis. Ceux déjà prévus restent à traiter."); }
+export async function relayReceive(f: FormData) { await call(R, "colis_relay_receive", { p_ref: str(f, "ref"), p_weight: num(f, "weight") }, (s) => (s === "depart" ? "Colis reçu : un coursier viendra le chercher." : "Colis reçu : remettez-le au destinataire contre son code.")); }
+export async function relayDeliver(f: FormData) { await call(R, "colis_relay_deliver", { p_ref: str(f, "ref"), p_otp: str(f, "otp") }, "Colis remis. 200 FCFA sur votre Wallet."); }
