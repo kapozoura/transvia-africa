@@ -39,7 +39,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
             <section key={t.code} className="flex flex-col items-center gap-2 rounded-xl bg-white p-4 text-center shadow-sm [break-inside:avoid]">
               <p className="text-lg font-extrabold">Siège {t.seat_no}</p>
               <p className="font-semibold">{t.passenger_name}</p>
-              {t.boarded_at ? <p className="rounded bg-green-50 p-4 font-bold text-green-700">Embarqué à {fmtDate(t.boarded_at)}</p> : <QrCode text={`${origin}/autocar/controle?b=${t.code}`} label={`QR code du billet de ${t.passenger_name}, siège ${t.seat_no}`} />}
+              {t.boarded_at ? <p className="rounded bg-green-50 p-4 font-bold text-green-700">Embarqué le {fmtDate(t.boarded_at)}</p> : <QrCode text={`${origin}/autocar/controle?b=${t.code}`} label={`QR code du billet de ${t.passenger_name}, siège ${t.seat_no}`} />}
             </section>
           ))}
         </div>
