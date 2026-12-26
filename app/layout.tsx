@@ -4,6 +4,7 @@ import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 import { configured } from "@/lib/roles";
 import { signOut } from "@/app/auth/actions";
+import DocumentAlerts from "@/components/DocumentAlerts";
 
 export const metadata: Metadata = {
   title: "Transvia Africa",
@@ -60,7 +61,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </nav>
         </header>
-        <main className="mx-auto max-w-4xl px-4 py-6">{children}</main>
+        <main className="mx-auto max-w-4xl px-4 py-6">
+          {signedIn && <DocumentAlerts />}
+          {children}
+        </main>
       </body>
     </html>
   );

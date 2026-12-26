@@ -1,8 +1,8 @@
 import DocumentLinks from "@/components/DocumentLinks";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, fcfa, fmtDay } from "@/lib/roles";
-import { decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
+import { RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
+import { decideDocument, decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,9 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
   // Fichiers des seuls dossiers en attente.
   const people = [...(ids ?? []), ...(roles ?? [])].map((x) => x.profile_id as string);
   const cars = [...(vehicles ?? []), ...(vtcVehicles ?? []), ...(trucks ?? []), ...(rentals ?? [])].map((x) => x.id as string);
-  const [personDocs, carDocs] = await Promise.all([
+  const [renewed, expiring, personDocs, carDocs] = await Promise.all([
+    supabase.from("documents").select("id, subject, subject_ref, label, expires_on, profiles(full_name)").eq("review", "a_verifier").is("replaced_at", null).order("created_at"),
+    supabase.from("documents").select("id, subject, subject_ref, label, expires_on, profiles(full_name, phone)").lte("expires_on", dayPlus(30)).is("replaced_at", null).order("expires_on").limit(100),
     people.length ? supabase.from("documents").select(DOC_COLUMNS).in("owner_id", people).in("subject", ["identite", "role"]).is("replaced_at", null) : null,
     cars.length ? supabase.from("documents").select(DOC_COLUMNS).eq("subject", "vehicule").in("subject_ref", cars).is("replaced_at", null) : null,
   ]);
@@ -31,7 +33,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
   const ofPerson = (owner: string, subject: string, ref: string) => docs.filter((d) => d.owner_id === owner && d.subject === subject && d.subject_ref === ref);
   const ofCar = (id: string) => docs.filter((d) => d.subject === "vehicule" && d.subject_ref === id);
   // Une liste vide et une liste en échec ne doivent jamais se ressembler.
-  const failed = [...results, personDocs, carDocs].flatMap((r) => (r?.error ? [r.error.message] : []));
+  const failed = [...results, renewed, expiring, personDocs, carDocs].flatMap((r) => (r?.error ? [r.error.message] : []));
   const name = (p: unknown) => (Array.isArray(p) ? p[0]?.full_name : (p as { full_name?: string } | null)?.full_name) ?? "—";
 
   return (
@@ -73,6 +75,31 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             </div>
           </form>
         ))}
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-bold">Documents renouvelés à vérifier ({renewed.data?.length ?? 0})</h2>
+        {(renewed.data ?? []).map((d) => (
+          <form key={d.id} action={decideDocument} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
+            <input type="hidden" name="document" value={d.id} />
+            <p className="font-semibold">{name(d.profiles)} — {d.subject === "role" ? ROLE_LABELS[d.subject_ref] ?? d.subject_ref : "véhicule"}</p>
+            <p className="text-sm"><a href={`/documents/${d.id}`} target="_blank" rel="noreferrer" className="font-semibold underline">{d.label}</a>{d.expires_on ? `, valable jusqu'au ${fmtDay(d.expires_on)}` : ""}</p>
+            <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
+            <div className="flex gap-2">
+              <button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Accepter</button>
+              <button name="decision" value="reject" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser et bloquer</button>
+            </div>
+          </form>
+        ))}
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-bold">Documents expirés ou expirant sous 30 jours ({expiring.data?.length ?? 0})</h2>
+        {(expiring.data ?? []).length > 0 && (
+          <ul className="space-y-1 rounded-xl bg-white p-4 text-sm shadow-sm">
+            {(expiring.data ?? []).map((d) => (
+              <li key={d.id}><b>{name(d.profiles)}</b> — {d.label}{d.subject === "role" ? ` (${ROLE_LABELS[d.subject_ref] ?? d.subject_ref})` : " (véhicule)"} : <span className={(d.expires_on as string) < dayPlus(0) ? "font-semibold text-red-700" : ""}>{fmtDay(d.expires_on as string)}</span></li>
+            ))}
+          </ul>
+        )}
       </section>
       <section className="space-y-2">
         <h2 className="font-bold">Autocars à approuver ({vehicles?.length ?? 0})</h2>

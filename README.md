@@ -54,3 +54,7 @@ Aucune ligne n'est livrée d'office : les horaires viennent des opérateurs et r
 ## Lot 9 — Documents
 Migration `supabase/migrations/0009_documents.sql` (tests : `supabase/testing/09_documents_test.sql`).
 Photos ou PDF (10 Mo) dans un espace de stockage privé, visibles par leur propriétaire et par les modérateurs (admin, fondateur) ; chaque ouverture par l'équipe est journalisée. Aucune identité, aucun rôle et aucun véhicule ne peut être validé sans ses fichiers (`doc_guard`). Lecture par `/documents/[id]` (lien d'une minute).
+
+## Lot 10 — Dates de fin de validité
+Migration `supabase/migrations/0010_expirations.sql` (tests : `supabase/testing/10_expirations_test.sql`).
+Date obligatoire pour assurances, permis, visite technique, licence et autorisation. Rappel sur le site 30 jours avant ; un document expiré ou refusé bloque les nouvelles activités, sans couper ce qui est déjà engagé. Un document renouvelé est contrôlé dans `/admin`, l'activité continue en attendant.

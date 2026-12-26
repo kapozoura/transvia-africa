@@ -100,3 +100,12 @@ export async function decideTransportLine(formData: FormData) {
   if (error) done("error", frError(error));
   done("ok", "Décision sur la ligne de transport enregistrée.");
 }
+
+export async function decideDocument(formData: FormData) {
+  const { error } = await createClient().rpc("doc_decide", {
+    p_id: String(formData.get("document")), p_accept: formData.get("decision") === "accept", p_reason: String(formData.get("reason") ?? "") || null,
+  });
+  revalidatePath("/admin");
+  if (error) done("error", frError(error));
+  done("ok", "Décision sur le document enregistrée.");
+}
