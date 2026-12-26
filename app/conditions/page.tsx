@@ -50,7 +50,7 @@ export default function ConditionsPage() {
         <p>Signalez d&apos;abord le problème dans l&apos;espace concerné ou depuis la <Link href="/aide" className="font-semibold underline">page Aide</Link>. Pour les colis et les locations, l&apos;équipe Transvia examine le dossier et peut répartir les sommes gardées en attente. <Todo>délais de réponse, médiation et tribunal compétent</Todo></p>
       </LegalSection>
       <LegalSection title="7. Assurance">
-        <p>Transvia ne vend aujourd&apos;hui aucune assurance de voyage ou de location. Les formules proposées pour les colis fixent un plafond d&apos;indemnisation. <Todo>à revoir avec l&apos;assureur</Todo></p>
+        <p>Transvia ne vend aujourd&apos;hui aucune assurance de voyage ou de location. Pour les colis, le prix comprend une part appelée « assurance », selon la formule choisie : en cas de perte, de dommage ou de retard reconnu par l&apos;équipe, elle donne droit à une indemnité dans la limite de la valeur déclarée et du plafond de la formule. Aucun assureur n&apos;est encore partenaire. <Todo>nom de l&apos;assureur et contrat, ou autre nom pour cette garantie, à valider avant l&apos;ouverture</Todo></p>
       </LegalSection>
       <LegalSection title="8. Modification et droit applicable">
         <p>Si ces conditions changent, la nouvelle version sera affichée sur cette page. Le droit ivoirien s&apos;applique. <Todo>à confirmer par le juriste, notamment pour les autres pays</Todo></p>
