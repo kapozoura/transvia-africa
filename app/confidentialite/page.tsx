@@ -15,9 +15,10 @@ export default function ConfidentialitePage() {
           <li><b>Vos documents professionnels</b> : permis, assurance, papiers du véhicule, licences.</li>
           <li><b>Vos opérations</b> : trajets, courses, colis, locations, titres, notes, réclamations et mouvements du Wallet.</li>
           <li><b>Les personnes que vous indiquez</b>, comme le nom et le téléphone du destinataire d&apos;un colis.</li>
-          <li><b>Vos messages</b> à l&apos;équipe Transvia.</li>
+          <li><b>Vos messages et signalements</b> à l&apos;équipe Transvia.</li>
+          <li><b>Vos contacts de confiance</b> : nom et téléphone, visibles par vous seul sur le site.</li>
         </ul>
-        <p>Le site ne lit pas la position GPS de votre téléphone et n&apos;affiche pas de publicité.</p>
+        <p>Le site ne lit la position GPS de votre téléphone que si vous lancez une alerte SOS et que vous l&apos;autorisez. Elle est effacée si vous annulez l&apos;alerte. Le site n&apos;affiche pas de publicité.</p>
       </LegalSection>
       <LegalSection title="Pourquoi">
         <p>Pour fournir le service demandé, vérifier les conducteurs et les loueurs, gérer les paiements et les litiges, prévenir la fraude et respecter la loi.</p>
@@ -27,6 +28,7 @@ export default function ConfidentialitePage() {
           <li><b>L&apos;autre partie</b>, seulement ce qui est utile : par exemple, le loueur et le locataire voient leurs noms et téléphones une fois la demande acceptée, et le loueur voit le numéro de permis.</li>
           <li><b>Les membres autorisés de l&apos;équipe Transvia.</b> Vos pièces ne sont ouvertes que par les personnes chargées des validations, et chaque ouverture par l&apos;équipe est enregistrée.</li>
           <li><b>Nos hébergeurs</b> : Vercel pour le site, Supabase pour la base et les fichiers, conservés en Irlande. Ces données sortent donc de Côte d&apos;Ivoire. <Todo>autorisation de transfert à vérifier par le juriste</Todo></li>
+          <li><b>Le proche à qui vous envoyez un lien de partage</b> : votre prénom, le trajet, son avancement, le prénom du chauffeur et le véhicule.</li>
           <li>Les autorités, quand la loi l&apos;exige.</li>
         </ul>
         <p>Nous ne vendons pas vos données.</p>

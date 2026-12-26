@@ -114,3 +114,10 @@ export const SUPPORT_CATEGORIES: Record<string, string> = {
   securite: "Sécurité ou comportement", documents: "Mes documents", autre: "Autre question",
 };
 export const SUPPORT_STATUS: Record<string, string> = { ouverte: "En attente de notre réponse", repondue: "Réponse reçue", fermee: "Terminée" };
+
+export const INCIDENT_KINDS: Record<string, string> = {
+  absent: "La personne n'est pas venue", retard: "Retard important", comportement: "Comportement ou conduite dangereuse", vehicule: "Véhicule non conforme",
+  objet_oublie: "Objet oublié", paiement: "Problème de paiement", autre: "Autre problème",
+};
+export const INCIDENT_STATUS: Record<string, string> = { ouvert: "En cours d'examen", confirme: "Confirmé", rejete: "Non retenu" };
+export const ROLE_STATUS: Record<string, string> = { en_attente: "en attente", actif: "actif", refuse: "refusé", suspendu: "suspendu" };

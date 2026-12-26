@@ -67,3 +67,8 @@ Pages : `/aide` (questions fréquentes, messagerie, ouverte aux visiteurs), `/ad
 Migration `supabase/migrations/0012_notifications.sql` (tests : `supabase/testing/12_notifications_test.sql`).
 Des déclencheurs créent les notifications à chaque changement d'état (tous les services, dossiers, équipe) ; un échec ne bloque jamais l'opération. Page `/notifications`, compteur dans l'en-tête (`components/NotificationBell.tsx`, vérification toutes les 20 s), alertes de l'appareil tant que le site reste ouvert (`public/sw.js`).
 Non construit : alertes quand le site est fermé (Web Push), e-mail, SMS.
+
+## Lot 13 — Sécurité et confiance
+Migration `supabase/migrations/0013_securite.sql` (tests : `supabase/testing/13_securite_test.sql`).
+Pages : `/securite` (SOS, partage de trajet, contacts), `/trajet/[token]` (lien public), `/signalements`, `/admin/securite`, `/admin/utilisateurs`, `/admin/journal`. Un covoiturage signalé par le passager reste en séquestre jusqu'à la décision de l'équipe. Deux signalements confirmés en 6 mois suspendent le rôle du conducteur.
+Non construit : position en direct, SMS automatiques, signalements autocar, fret et transports publics.

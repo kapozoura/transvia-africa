@@ -9,15 +9,19 @@ export const dynamic = "force-dynamic";
 type Quote = { category: string; price_fcfa: number; distance_km: number };
 type Ride = {
   id: string; ref: string; status: string; category: string; pickup: string; dropoff: string; price_fcfa: number;
-  refunded_fcfa: number; rating: number | null; created_at: string; vehicle_id: string | null;
+  refunded_fcfa: number; rating: number | null; created_at: string; vehicle_id: string | null; driver_id: string | null;
 };
 
 export default async function VtcPage({ searchParams }: { searchParams: { from?: string; to?: string; ok?: string; error?: string } }) {
   const supabase = createClient();
   await supabase.rpc("vtc_sweep");
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   const { data: rides } = await supabase
     .from("vtc_rides")
-    .select("id, ref, status, category, pickup, dropoff, price_fcfa, refunded_fcfa, rating, created_at, vehicle_id")
+    .select("id, ref, status, category, pickup, dropoff, price_fcfa, refunded_fcfa, rating, created_at, vehicle_id, driver_id")
+    .eq("passenger_id", user!.id)
     .order("created_at", { ascending: false }).limit(15);
   const list = ((rides ?? []) as Ride[]);
   const active = list.find((r) => ["demande", "acceptee", "arrivee", "en_cours"].includes(r.status));
@@ -55,6 +59,7 @@ export default async function VtcPage({ searchParams }: { searchParams: { from?:
               Code de prise en charge à donner au chauffeur : <b className="text-2xl tracking-widest">{pin}</b>
             </p>
           )}
+          {active.status !== "demande" && <p className="text-sm font-semibold"><Link href="/securite" className="underline">Partager mon trajet ou SOS</Link> · <Link href={`/signalements?service=vtc&id=${active.id}`} className="underline">Signaler un problème</Link></p>}
           {["demande", "acceptee", "arrivee"].includes(active.status) && (
             <form action={cancelRide}>
               <input type="hidden" name="ride" value={active.id} />
@@ -106,6 +111,7 @@ export default async function VtcPage({ searchParams }: { searchParams: { from?:
                 <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Noter</button>
               </form>
             )}
+            {r.driver_id && <Link href={`/signalements?service=vtc&id=${r.id}`} className="text-xs font-semibold underline">Signaler un problème</Link>}
             {r.rating && <p className="text-xs">Votre note : {r.rating} ★</p>}
           </div>
         ))}

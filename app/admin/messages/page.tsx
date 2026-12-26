@@ -1,4 +1,4 @@
-import Link from "next/link";
+import AdminNav from "@/components/AdminNav";
 import SupportThread, { TICKET_COLUMNS, type Ticket } from "@/components/SupportThread";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,7 +15,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: { o
   const rest = (others.data ?? []) as Ticket[];
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">Messages des utilisateurs</h1><Link href="/admin" className="text-sm font-semibold underline">Validations</Link></div>
+      <AdminNav current="/admin/messages" />
+      <h1 className="text-2xl font-extrabold">Messages des utilisateurs</h1>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
       {failed && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">Les messages n&apos;ont pas pu être chargés : {failed.message}</p>}

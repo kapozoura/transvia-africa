@@ -20,6 +20,8 @@ export default async function CovoituragePage({
     p_day: null,
   });
   const trips = (data ?? []) as Trip[];
+  const { data: ratingRows } = await supabase.rpc("sec_driver_ratings", { p_trips: trips.map((t) => t.id) });
+  const ratings = new Map(((ratingRows ?? []) as { trip_id: string; stars: number; ratings: number }[]).map((r) => [r.trip_id, `${r.stars} ★ (${r.ratings} avis)`]));
 
   return (
     <div className="space-y-5">
@@ -54,7 +56,7 @@ export default async function CovoituragePage({
               <div>
                 <p className="font-bold">{t.origin} → {t.destination}</p>
                 <p className="text-sm text-navy/70">
-                  {fmtDate(t.departs_at)} · {t.driver_name || "Conducteur"}{t.driver_verified ? " ✓ identité vérifiée" : ""}
+                  {fmtDate(t.departs_at)} · {t.driver_name || "Conducteur"}{t.driver_verified ? " ✓ identité vérifiée" : ""}{ratings.has(t.id) ? ` · ${ratings.get(t.id)}` : ""}
                 </p>
                 <p className="text-xs text-navy/60">
                   {t.seats_left} place(s) · {t.instant_booking ? "Réservation instantanée" : "Sur validation du conducteur"}

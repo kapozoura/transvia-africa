@@ -89,6 +89,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
             <section className="space-y-2 rounded-xl border-2 border-amber bg-white p-4 shadow-sm">
               <p className="text-sm font-bold text-amber-700">{VTC_STATUS_LABELS[ride.status]}</p>
               <p className="font-bold">{ride.pickup} → {ride.dropoff} <span className="text-sm font-normal">· {fcfa(ride.price_fcfa)} ({ride.ref})</span></p>
+              <p className="text-sm font-semibold"><Link href="/securite" className="underline">Sécurité et SOS</Link> · <Link href={`/signalements?service=vtc&id=${ride.id}`} className="underline">Signaler un problème</Link></p>
               {ride.status === "acceptee" && (
                 <div className="flex gap-2">
                   <form action={arriveRide}><input type="hidden" name="ride" value={ride.id} /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Je suis arrivé</button></form>

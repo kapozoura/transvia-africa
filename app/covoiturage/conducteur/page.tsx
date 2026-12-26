@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { BOOKING_STATUS_LABELS, CITIES, fcfa, fmtDate } from "@/lib/roles";
+import CarpoolRating from "@/components/CarpoolRating";
 import { cancelTrip, completeTrip, decideBooking, publishTrip } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,9 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
     const { data } = await supabase.rpc("carpool_trip_passengers", { p_trip: t.id });
     passengersByTrip.set(t.id, (data ?? []) as Passenger[]);
   }
+
+  const { data: ratingRows } = await supabase.rpc("sec_passenger_ratings", { p_trips: (trips ?? []).map((t) => t.id) });
+  const ratings = new Map(((ratingRows ?? []) as { booking_id: string; stars: number | null; ratings: number; rated: boolean }[]).map((r) => [r.booking_id, r]));
 
   return (
     <div className="space-y-5">
@@ -63,7 +67,9 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
             <ul className="mt-2 space-y-1 text-sm">
               {(passengersByTrip.get(t.id) ?? []).map((p) => (
                 <li key={p.booking_id} className="flex flex-wrap items-center justify-between gap-2">
-                  <span>{p.passenger_name} — {p.seats} place(s){p.phone ? ` — ${p.phone}` : ""} · <em>{BOOKING_STATUS_LABELS[p.status]}</em></span>
+                  <span>{p.passenger_name} — {p.seats} place(s){p.phone ? ` — ${p.phone}` : ""} · <em>{BOOKING_STATUS_LABELS[p.status]}</em>{ratings.get(p.booking_id)?.stars ? ` · ${ratings.get(p.booking_id)?.stars} ★ (${ratings.get(p.booking_id)?.ratings} avis)` : ""}</span>
+                  {Date.parse(t.departs_at) <= Date.now() && ["confirmee", "terminee"].includes(p.status) && <Link href={`/signalements?service=covoiturage&id=${p.booking_id}`} className="font-semibold underline">Signaler</Link>}
+                  {p.status === "terminee" && !ratings.get(p.booking_id)?.rated && <CarpoolRating booking={p.booking_id} label="Noter ce passager" from="conducteur" />}
                   {p.status === "en_attente" && t.status === "ouvert" && (
                     <form action={decideBooking} className="flex gap-1">
                       <input type="hidden" name="booking" value={p.booking_id} />

@@ -41,6 +41,7 @@ export default async function BilletsPage({ searchParams }: { searchParams: { ok
             <p className="mt-1 text-xs font-bold">
               {BUS_BOOKING_LABELS[b.status]} · {fcfa(b.total_fcfa)}{b.refunded_fcfa > 0 ? ` · remboursé ${fcfa(b.refunded_fcfa)}` : ""}
             </p>
+            {["confirme", "embarque"].includes(b.status) && <Link href="/securite" className="mt-2 inline-block text-sm font-semibold underline">Partager mon trajet</Link>}
             {b.status === "confirme" && (
               <form action={cancelBusBooking} className="mt-2">
                 <input type="hidden" name="booking" value={b.id} />

@@ -15,6 +15,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let signedIn = false;
   let staff = false;
+  let blocked: string | null = null;
   let unread = 0;
   let latest = 0;
   if (configured()) {
@@ -25,12 +26,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     signedIn = Boolean(user);
     if (user) {
       const [{ data }, { data: newest, count }] = await Promise.all([
-        supabase.from("profiles").select("staff_role").eq("id", user.id).maybeSingle(),
+        supabase.from("profiles").select("staff_role, status, blocked_reason").eq("id", user.id).maybeSingle(),
         supabase.from("notifications").select("id", { count: "exact" }).is("read_at", null).order("id", { ascending: false }).limit(1),
       ]);
       unread = count ?? 0;
       latest = newest?.[0]?.id ?? 0;
       staff = Boolean(data?.staff_role);
+      if (data?.status === "bloque") blocked = data.blocked_reason ?? "motif non précisé";
     }
   }
   return (
@@ -54,6 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Link href="/transports" className="hover:text-amber">Transports</Link>
                   <Link href="/compte" className="hover:text-amber">Mon compte</Link>
                   <Link href="/wallet" className="hover:text-amber">Wallet</Link>
+                  <Link href="/securite" className="font-bold hover:text-amber">Sécurité</Link>
                   <Link href="/aide" className="hover:text-amber">Aide</Link>
                   {staff && <Link href="/admin" className="font-bold text-amber">Admin</Link>}
                   <form action={signOut}>
@@ -73,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </header>
         <main className="mx-auto max-w-4xl px-4 py-6">
+          {blocked && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">Votre compte est bloqué : {blocked}. Ce qui est déjà engagé va à son terme, mais rien de nouveau n&apos;est possible. <Link href="/aide" className="underline">Écrire à l&apos;équipe</Link></p>}
           {signedIn && <DocumentAlerts />}
           {children}
         </main>
