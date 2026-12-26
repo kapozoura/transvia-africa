@@ -1,8 +1,9 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { frError, safeNext } from "@/lib/errors";
+import { createEmailClient } from "@/lib/supabase/email";
 import { createClient } from "@/lib/supabase/server";
 
 function back(path: string, message: string): never {
@@ -21,13 +22,15 @@ export async function signUp(formData: FormData) {
   if (!email || !fullName) back("/auth/signup", "Nom et e-mail obligatoires.");
   if (password.length < 8) back("/auth/signup", "Mot de passe : 8 caractères minimum.");
   // Seuls nom, téléphone et ville passent par les métadonnées : jamais de rôle.
-  const { data, error } = await createClient().auth.signUp({
+  const { data, error } = await createEmailClient().auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, phone, city }, emailRedirectTo: `${origin()}/auth/callback` },
+    options: { data: { full_name: fullName, phone, city }, emailRedirectTo: `${origin()}/auth/lien` },
   });
   if (error) back("/auth/signup", frError(error));
   if (!data.session) redirect("/auth/login?ok=" + encodeURIComponent("Compte créé : confirmez votre e-mail puis connectez-vous."));
+  // Confirmation d'e-mail désactivée : la session est immédiate, on l'ouvre sur le site.
+  await createClient().auth.setSession(data.session);
   redirect("/compte");
 }
 
@@ -48,12 +51,10 @@ export async function signOut() {
 export async function askPasswordReset(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   if (!email) back("/auth/oubli", "Indiquez votre e-mail.");
-  // Si le lien revient sur l'accueil, ce repère permet quand même d'ouvrir la bonne page.
-  cookies().set("transvia_next", "/auth/nouveau-mot-de-passe", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 3600, path: "/" });
-  const { error } = await createClient().auth.resetPasswordForEmail(email, { redirectTo: `${origin()}/auth/callback?next=/auth/nouveau-mot-de-passe` });
+  const { error } = await createEmailClient().auth.resetPasswordForEmail(email, { redirectTo: `${origin()}/auth/lien` });
   if (error) back("/auth/oubli", frError(error));
   // Même réponse que le compte existe ou non.
-  redirect("/auth/login?ok=" + encodeURIComponent("Si un compte existe avec cet e-mail, un lien vient d'être envoyé. Ouvrez-le sur ce même appareil."));
+  redirect("/auth/login?ok=" + encodeURIComponent("Si un compte existe avec cet e-mail, un lien vient d'être envoyé."));
 }
 
 export async function setNewPassword(formData: FormData) {
