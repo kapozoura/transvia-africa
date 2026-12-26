@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { configured } from "@/lib/roles";
 import { signOut } from "@/app/auth/actions";
 import DocumentAlerts from "@/components/DocumentAlerts";
+import NotificationBell from "@/components/NotificationBell";
 
 export const metadata: Metadata = {
   title: "Transvia Africa",
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let signedIn = false;
   let staff = false;
-  let answers = 0;
+  let unread = 0;
+  let latest = 0;
   if (configured()) {
     const supabase = createClient();
     const {
@@ -22,11 +24,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     } = await supabase.auth.getUser();
     signedIn = Boolean(user);
     if (user) {
-      const [{ data }, { count }] = await Promise.all([
+      const [{ data }, { data: newest, count }] = await Promise.all([
         supabase.from("profiles").select("staff_role").eq("id", user.id).maybeSingle(),
-        supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("profile_id", user.id).eq("seen", false),
+        supabase.from("notifications").select("id", { count: "exact" }).is("read_at", null).order("id", { ascending: false }).limit(1),
       ]);
-      answers = count ?? 0;
+      unread = count ?? 0;
+      latest = newest?.[0]?.id ?? 0;
       staff = Boolean(data?.staff_role);
     }
   }
@@ -41,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               {signedIn ? (
                 <>
+                  <NotificationBell initial={unread} latest={latest} />
                   <Link href="/covoiturage" className="hover:text-amber">Covoiturage</Link>
                   <Link href="/autocar" className="hover:text-amber">Autocar</Link>
                   <Link href="/vtc" className="hover:text-amber">VTC</Link>
@@ -69,7 +73,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </header>
         <main className="mx-auto max-w-4xl px-4 py-6">
-          {answers > 0 && <p role="status" className="mb-5 rounded-xl bg-amber/20 p-4 text-sm font-semibold">L&apos;équipe Transvia a répondu à votre message. <Link href="/aide" className="underline">Lire la réponse</Link></p>}
           {signedIn && <DocumentAlerts />}
           {children}
         </main>

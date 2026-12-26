@@ -62,3 +62,8 @@ Date obligatoire pour assurances, permis, visite technique, licence et autorisat
 ## Lot 11 — Aide et pages légales
 Migration `supabase/migrations/0011_aide.sql` (tests : `supabase/testing/11_aide_test.sql`).
 Pages : `/aide` (questions fréquentes, messagerie, ouverte aux visiteurs), `/admin/messages`, `/conditions`, `/confidentialite`, `/mentions-legales`. Les textes légaux sont des PROJETS à faire valider ; à chaque modification, changer `TERMS_VERSION` dans `lib/roles.ts`.
+
+## Lot 12 — Notifications
+Migration `supabase/migrations/0012_notifications.sql` (tests : `supabase/testing/12_notifications_test.sql`).
+Des déclencheurs créent les notifications à chaque changement d'état (tous les services, dossiers, équipe) ; un échec ne bloque jamais l'opération. Page `/notifications`, compteur dans l'en-tête (`components/NotificationBell.tsx`, vérification toutes les 20 s), alertes de l'appareil tant que le site reste ouvert (`public/sw.js`).
+Non construit : alertes quand le site est fermé (Web Push), e-mail, SMS.

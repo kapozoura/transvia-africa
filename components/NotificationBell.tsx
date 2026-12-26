@@ -1,0 +1,69 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type Notif = { id: number; title: string; body: string; link: string };
+const EVERY = 20000;
+
+// Compteur dans l'en-tête : vérifie toutes les 20 s, et tout de suite au retour sur l'onglet.
+export default function NotificationBell({ initial, latest }: { initial: number; latest: number }) {
+  const router = useRouter();
+  const [count, setCount] = useState(initial);
+  const [toast, setToast] = useState<Notif | null>(null);
+  const last = useRef(latest);
+
+  useEffect(() => {
+    setCount(initial);
+    last.current = Math.max(last.current, latest);
+  }, [initial, latest]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    let stopped = false;
+    async function check() {
+      const { data, count: unread, error } = await supabase.from("notifications").select("id, title, body, link", { count: "exact" }).is("read_at", null).order("id", { ascending: false }).limit(1);
+      if (stopped || error) return;
+      setCount(unread ?? 0);
+      const newest = data?.[0] as Notif | undefined;
+      if (!newest || newest.id <= last.current) return;
+      last.current = newest.id;
+      setToast(newest);
+      if (document.hidden && "Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
+        const registration = await navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).catch(() => null);
+        await registration?.showNotification(newest.title, { body: newest.body, tag: String(newest.id), data: { link: "/notifications" } });
+      }
+    }
+    const visible = () => { if (!document.hidden) void check(); };
+    const timer = setInterval(() => void check(), EVERY);
+    document.addEventListener("visibilitychange", visible);
+    return () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", visible); };
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 10000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  return (
+    <>
+      <Link href="/notifications" className="hover:text-amber">
+        Notifications{count > 0 && <span className="ml-1 rounded-full bg-amber px-2 py-0.5 text-xs font-bold text-navy">{count > 99 ? "99+" : count}<span className="sr-only"> non lues</span></span>}
+      </Link>
+      <div role="status" className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md">
+        {toast && (
+          <div className="flex items-start justify-between gap-3 rounded-xl bg-navy p-4 text-white shadow-lg ring-1 ring-white/20">
+            <button type="button" className="min-w-0 text-left" onClick={() => { setToast(null); router.push("/notifications"); router.refresh(); }}>
+              <span className="block font-bold">{toast.title}</span>
+              <span className="block break-words text-sm text-white/80">{toast.body}</span>
+            </button>
+            <button type="button" aria-label="Fermer" className="px-2 text-xl leading-none" onClick={() => setToast(null)}>×</button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
