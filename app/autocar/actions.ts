@@ -15,12 +15,12 @@ export async function bookBus(formData: FormData) {
   const id = str(formData, "departure");
   const seats = formData.getAll("seat").map((s) => Number(s)).sort((a, b) => a - b);
   const payload = seats.map((seat, i) => ({ seat, name: str(formData, `name_${i + 1}`), phone: str(formData, `phone_${i + 1}`) }));
-  const { error } = await createClient().rpc("bus_book", {
+  const { data, error } = await createClient().rpc("bus_book", {
     p_departure: id, p_seats: payload, p_baggage_extra: Number(formData.get("baggage") ?? 0),
   });
   if (error) done(`/autocar/${id}`, "error", frError(error));
   revalidatePath("/autocar");
-  done("/autocar/billets", "ok", "Billet confirmé, payé par votre Wallet (gardé en séquestre jusqu'à l'arrivée).");
+  done(data ? `/autocar/billets/${data}` : "/autocar/billets", "ok", "Billet confirmé, payé par votre Wallet. L'argent est gardé jusqu'à l'arrivée.");
 }
 
 export async function cancelBusBooking(formData: FormData) {
@@ -30,7 +30,52 @@ export async function cancelBusBooking(formData: FormData) {
   done("/autocar/billets", "ok", `Billet annulé. Remboursement : ${data} FCFA.`);
 }
 
+export async function changeBusBooking(formData: FormData) {
+  const id = str(formData, "booking");
+  const seats = formData.getAll("seat").map(Number);
+  const { error } = await createClient().rpc("bus_change", { p_booking: id, p_departure: str(formData, "dep"), p_seats: seats, p_expected: Number(formData.get("expected")) });
+  revalidatePath("/autocar/billets");
+  if (error) done(`/autocar/billets/${id}/modifier`, "error", frError(error));
+  done(`/autocar/billets/${id}`, "ok", "Billet modifié : voici vos nouveaux QR codes.");
+}
+export async function boardCode(formData: FormData) {
+  const { data, error } = await createClient().rpc("bus_board_code", { p_code: str(formData, "code") });
+  revalidatePath("/autocar/chauffeur");
+  if (error) done("/autocar/controle", "error", frError(error));
+  done("/autocar/controle", "ok", `${data}.`);
+}
+
 // ---- Compagnie ----
+async function company(call: PromiseLike<{ error: { message: string; code?: string | null } | null }>, ok: string): Promise<never> {
+  const { error } = await call;
+  revalidatePath("/autocar/compagnie");
+  if (error) done("/autocar/compagnie", "error", frError(error));
+  done("/autocar/compagnie", "ok", ok);
+}
+export async function saveCompany(formData: FormData) {
+  await company(createClient().rpc("bus_company_profile", { p_name: str(formData, "name"), p_phone: str(formData, "phone"), p_address: str(formData, "address") }), "Fiche enregistrée.");
+}
+export async function addTeam(formData: FormData) {
+  await company(createClient().rpc("bus_team_add", { p_email: str(formData, "email"), p_role: str(formData, "role") }), "Personne ajoutée à l'équipe.");
+}
+export async function removeTeam(formData: FormData) {
+  await company(createClient().rpc("bus_team_remove", { p_profile: str(formData, "person") }), "Personne retirée de l'équipe.");
+}
+export async function removeDriver(formData: FormData) {
+  await company(createClient().rpc("bus_remove_driver", { p_driver: str(formData, "person") }), "Chauffeur retiré.");
+}
+export async function setSales(formData: FormData) {
+  const open = formData.get("open") === "yes";
+  await company(createClient().rpc("bus_set_sales", { p_departure: str(formData, "departure"), p_open: open }), open ? "Vente reprise." : "Vente suspendue : les billets déjà vendus restent valables.");
+}
+export async function updateDeparture(formData: FormData) {
+  const { data, error } = await createClient().rpc("bus_update_departure", {
+    p_departure: str(formData, "departure"), p_vehicle: str(formData, "vehicle"), p_departs_at: toIsoZ(str(formData, "departs_at")), p_arrives_at: toIsoZ(str(formData, "arrives_at")), p_price: Number(formData.get("price")),
+  });
+  revalidatePath("/autocar/compagnie");
+  if (error) done("/autocar/compagnie", "error", frError(error));
+  done("/autocar/compagnie", "ok", Number(data) > 0 ? `Départ modifié. ${data} billet(s) concerné(s) : les voyageurs sont prévenus.` : "Départ modifié.");
+}
 export async function registerCompany(formData: FormData) {
   const { error } = await createClient().rpc("bus_register_company", { p_name: str(formData, "name"), p_phone: str(formData, "phone") });
   revalidatePath("/autocar/compagnie");

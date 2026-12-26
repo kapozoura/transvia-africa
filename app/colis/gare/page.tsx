@@ -12,7 +12,8 @@ export default async function GarePage({ searchParams }: { searchParams: { ok?: 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: company } = await supabase.from("bus_companies").select("id").eq("owner_id", user!.id).maybeSingle();
+  const { data: spaces } = await supabase.rpc("bus_my_space");
+  const company = ((spaces ?? []) as { id: string }[])[0];
   const filter = company ? `company_id.eq.${company.id},driver_id.eq.${user!.id}` : `driver_id.eq.${user!.id}`;
   const { data: deps } = await supabase.from("bus_departures")
     .select("id, origin, destination, departs_at, status")

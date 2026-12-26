@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { fcfa } from "@/lib/roles";
 import { topUp } from "@/app/compte/actions";
@@ -6,10 +7,14 @@ export const dynamic = "force-dynamic";
 
 export default async function WalletPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const supabase = createClient();
-  const { data: wallet } = await supabase.from("wallets").select("balance_fcfa").maybeSingle();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: wallet } = await supabase.from("wallets").select("balance_fcfa").eq("profile_id", user!.id).maybeSingle();
   const { data: entries } = await supabase
     .from("wallet_entries")
     .select("id, amount_fcfa, kind, label, balance_after, created_at")
+    .eq("profile_id", user!.id)
     .order("id", { ascending: false })
     .limit(50);
 
@@ -28,12 +33,15 @@ export default async function WalletPage({ searchParams }: { searchParams: { ok?
         <p className="mt-2 text-xs text-white/60">Recharge de démonstration : aucun paiement réel (Mobile Money à venir).</p>
       </section>
       <section className="rounded-xl bg-white p-4 shadow-sm">
-        <h2 className="font-bold">Mouvements</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold">Mouvements</h2>
+          <form action="/wallet/releve" className="flex flex-wrap items-center gap-2 text-sm"><label>Relevé du mois <input name="mois" type="month" required defaultValue={new Date().toISOString().slice(0, 7)} pattern="20[0-9]{2}-[0-9]{2}" placeholder="2026-12" className="rounded border px-2 py-1" /></label><button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Télécharger</button></form>
+        </div>
         {(entries ?? []).length === 0 && <p className="mt-2 text-sm text-navy/60">Aucun mouvement.</p>}
         <ul className="mt-2 divide-y text-sm">
           {(entries ?? []).map((e) => (
             <li key={e.id} className="flex justify-between py-2">
-              <span>{e.label} <span className="text-xs text-navy/50">· {new Date(e.created_at).toLocaleDateString("fr-FR")}</span></span>
+              <span>{e.label} <span className="text-xs text-navy/50">· {new Date(e.created_at).toLocaleDateString("fr-FR", { timeZone: "Africa/Abidjan" })} · <Link href={`/wallet/recu/${e.id}`} className="underline">Reçu</Link></span></span>
               <span className={e.amount_fcfa < 0 ? "font-bold text-red-700" : "font-bold text-green-700"}>{fcfa(e.amount_fcfa)}</span>
             </li>
           ))}

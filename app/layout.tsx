@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="fr">
       <body>
-        <header className="bg-navy text-white">
+        <header className="bg-navy text-white print:hidden">
           <nav className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-y-2 px-4 py-3 text-sm">
             <Link href="/" className="font-extrabold tracking-wide">
               TRANSVIA <span className="text-amber">AFRICA</span>
@@ -77,10 +77,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main className="mx-auto max-w-4xl px-4 py-6">
           {blocked && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">Votre compte est bloqué : {blocked}. Ce qui est déjà engagé va à son terme, mais rien de nouveau n&apos;est possible. <Link href="/aide" className="underline">Écrire à l&apos;équipe</Link></p>}
-          {signedIn && <DocumentAlerts />}
+          {signedIn && <div className="print:hidden"><DocumentAlerts /></div>}
           {children}
         </main>
-        <footer className="mx-auto flex max-w-4xl flex-wrap gap-x-5 gap-y-2 border-t border-navy/10 px-4 py-6 text-sm">
+        <footer className="mx-auto print:hidden flex max-w-4xl flex-wrap gap-x-5 gap-y-2 border-t border-navy/10 px-4 py-6 text-sm">
           <Link href="/aide" className="underline">Aide et contact</Link>
           <Link href="/conditions" className="underline">Conditions d&apos;utilisation</Link>
           <Link href="/confidentialite" className="underline">Confidentialité</Link>

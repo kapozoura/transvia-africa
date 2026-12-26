@@ -72,3 +72,9 @@ Non construit : alertes quand le site est fermé (Web Push), e-mail, SMS.
 Migration `supabase/migrations/0013_securite.sql` (tests : `supabase/testing/13_securite_test.sql`).
 Pages : `/securite` (SOS, partage de trajet, contacts), `/trajet/[token]` (lien public), `/signalements`, `/admin/securite`, `/admin/utilisateurs`, `/admin/journal`. Un covoiturage signalé par le passager reste en séquestre jusqu'à la décision de l'équipe. Deux signalements confirmés en 6 mois suspendent le rôle du conducteur.
 Non construit : position en direct, SMS automatiques, signalements autocar, fret et transports publics.
+
+## Lot 14 — Billets et compagnie
+Migration `supabase/migrations/0014_billets.sql` (tests : `supabase/testing/14_billets_test.sql`).
+Un QR code par voyageur (`lib/qr.ts`, sans dépendance), contrôle sur `/autocar/controle`, modification d'un billet, reçus `/wallet/recu/[id]` et relevé mensuel CSV, équipe de la compagnie (gestionnaire, agent de gare), modification et suspension d'un départ, tableau de bord.
+Le QR contient l'adresse de la page de contrôle : n'importe quel appareil photo l'ouvre, la lecture dans la page demande un navigateur qui gère `BarcodeDetector`.
+Non construit : vente au guichet, notation du voyage, rappels avant départ, blocage temporaire d'un siège.

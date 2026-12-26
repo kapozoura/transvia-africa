@@ -10,10 +10,14 @@ type Dep = { id: string; company_name: string; origin: string; destination: stri
 
 export default async function ColisPage({ searchParams }: { searchParams: { from?: string; to?: string; ok?: string; error?: string } }) {
   const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   const { data: deps } = await supabase.rpc("colis_departures", { p_origin: searchParams.from || null, p_destination: searchParams.to || null });
   const { data: parcels } = await supabase
     .from("colis_parcels")
     .select("id, ref, status, recipient_name, weight_kg, service, total_fcfa, refunded_fcfa, declared_value_fcfa, created_at, bus_departures(origin, destination, departs_at)")
+    .eq("sender_id", user!.id)
     .order("created_at", { ascending: false }).limit(20);
   const list = parcels ?? [];
   const otps = new Map<string, string>();

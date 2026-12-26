@@ -11,6 +11,9 @@ type SP = { from?: string; to?: string; weight?: string; truck?: string; ok?: st
 
 export default async function FretPage({ searchParams }: { searchParams: SP }) {
   const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   await supabase.rpc("fret_sweep");
   const from = searchParams.from ?? "Abidjan";
   const to = searchParams.to ?? "Bouaké";
@@ -20,6 +23,7 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
   const quote = (Array.isArray(q) ? q[0] : q) as { km: number; price_fcfa: number } | null;
   const { data: missions } = await supabase.from("fret_missions")
     .select("id, ref, status, origin, destination, pickup_date, truck_type, description, weight_kg, price_fcfa, refunded_fcfa, recipient_name")
+    .eq("shipper_id", user!.id)
     .order("created_at", { ascending: false }).limit(20);
   const list = missions ?? [];
   const otps = new Map<string, string>();
