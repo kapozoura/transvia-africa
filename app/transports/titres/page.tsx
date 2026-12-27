@@ -5,7 +5,7 @@ import PayBy from "@/components/PayBy";
 import QrCode from "@/components/QrCode";
 import { siteOrigin } from "@/lib/bus";
 import { createClient } from "@/lib/supabase/server";
-import { TP_KIND_LABELS, TP_MODE_LABELS, TP_PASS_STATUS_LABELS, dayPlus, fcfa } from "@/lib/roles";
+import { TP_KIND_LABELS, TP_MODE_LABELS, TP_PASS_STATUS_LABELS, dayPlus } from "@/lib/roles";
 import { buyPass, refundPass } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ type Line = { id: string; code: string; mode: string; fare_fcfa: number; operato
 type Op = { profile_id: string; name: string; day_fcfa: number | null; week_fcfa: number | null; month_fcfa: number | null };
 
 export default async function TitresPage({ searchParams }: { searchParams: { line?: string; ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDay } = getTr();
+  const { tr, tx, fmtDay, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -43,7 +43,7 @@ export default async function TitresPage({ searchParams }: { searchParams: { lin
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
 
-      {code.size > 0 && <KeepOffline en={en} title={tr("Mes titres de transport", "My transport tickets")} />}
+      {code.size > 0 && <KeepOffline title={tr("Mes titres de transport", "My transport tickets")} />}
       {(mine ?? []).length === 0 && <p className="text-sm text-navy/60">{tr("Vous n'avez pas encore de titre.", "You have no ticket yet.")}</p>}
       {(mine ?? []).map((p) => {
         const c = code.get(p.id);

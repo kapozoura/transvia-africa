@@ -4,13 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PrintButton from "@/components/PrintButton";
 import { createClient } from "@/lib/supabase/server";
-import { WALLET_KINDS, fcfa } from "@/lib/roles";
+import { WALLET_KINDS } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Reçu — Transvia Africa" };
 
 export default async function RecuPage({ params }: { params: { id: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -29,7 +29,7 @@ export default async function RecuPage({ params }: { params: { id: string } }) {
         <h1 className="text-2xl font-extrabold">{tr("Reçu n°", "Receipt no.")} {e.id}</h1>
         <dl className="divide-y text-sm">
           {[["Date", `${fmtDate(e.created_at)} ${tr("(heure d'Abidjan)", "(Abidjan time)")}`], [tr("Titulaire du Wallet", "Wallet holder"), me?.full_name || "—"], [tr("Opération", "Operation"), tx(WALLET_KINDS[e.kind]) ?? e.kind], [tr("Détail", "Details"), e.label], [tr("Montant", "Amount"), fcfa(e.amount_fcfa)], [tr("Solde après l'opération", "Balance after"), fcfa(e.balance_after)]].map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4 py-2"><dt className="text-navy/60">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
+            <div key={k} className="flex justify-between gap-4 py-2"><dt className="text-navy/60">{k}</dt><dd className="text-end font-semibold">{v}</dd></div>
           ))}
         </dl>
         <p className="text-xs text-navy/60">{tr("Version de test : aucun paiement réel. Ce reçu n'est pas une facture fiscale.", "Test version: no real payment. This receipt is not a tax invoice.")}</p>

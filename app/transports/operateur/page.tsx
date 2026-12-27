@@ -1,7 +1,7 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { TP_KIND_LABELS, TP_LINE_STATUS_LABELS, TP_MODE_LABELS, VTC_ZONES, fcfa } from "@/lib/roles";
+import { TP_KIND_LABELS, TP_LINE_STATUS_LABELS, TP_MODE_LABELS, VTC_ZONES } from "@/lib/roles";
 import { addController, liftAlert, publishAlert, removeController, saveOperator, submitLine, updateLine } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 type Stop = { seq: number; name: string; zone: string; offset_min: number };
 
 export default async function OperateurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { tr, tx } = getTr();
+  const { tr, tx, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -74,8 +74,8 @@ export default async function OperateurPage({ searchParams }: { searchParams: { 
                       <label>{tr("Dernier départ", "Last departure")}<input name="last" type="time" required defaultValue={String(l.last_time).slice(0, 5)} className={`${field} mt-1 block`} /></label>
                       <label>{tr("Toutes les (min)", "Every (min)")}<input name="freq" type="number" required min={2} max={180} defaultValue={l.frequency_min} className={`${field} mt-1 block w-24`} /></label>
                       <label>Ticket (FCFA)<input name="fare" type="number" required min={50} max={20000} defaultValue={l.fare_fcfa} className={`${field} mt-1 block w-28`} /></label>
-                      <label className="py-1"><input name="weekend" type="checkbox" defaultChecked={l.weekend} className="mr-1" />{tr("Week-end", "Weekend")}</label>
-                      <label className="py-1"><input name="active" type="checkbox" defaultChecked={l.active} className="mr-1" />{tr("En service", "In service")}</label>
+                      <label className="py-1"><input name="weekend" type="checkbox" defaultChecked={l.weekend} className="me-1" />{tr("Week-end", "Weekend")}</label>
+                      <label className="py-1"><input name="active" type="checkbox" defaultChecked={l.active} className="me-1" />{tr("En service", "In service")}</label>
                       <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
                     </form>
                   )}
@@ -105,7 +105,7 @@ export default async function OperateurPage({ searchParams }: { searchParams: { 
                   <label>{tr("Dernier départ", "Last departure")}<input name="last" type="time" required defaultValue="21:00" className={`${field} mt-1 block`} /></label>
                   <label>{tr("Toutes les (min)", "Every (min)")}<input name="freq" type="number" required min={2} max={180} className={`${field} mt-1 block w-24`} /></label>
                   <label>Ticket (FCFA)<input name="fare" type="number" required min={50} max={20000} className={`${field} mt-1 block w-28`} /></label>
-                  <label className="py-1"><input name="weekend" type="checkbox" defaultChecked className="mr-1" />{tr("Circule le week-end", "Runs at weekends")}</label>
+                  <label className="py-1"><input name="weekend" type="checkbox" defaultChecked className="me-1" />{tr("Circule le week-end", "Runs at weekends")}</label>
                 </div>
                 <p className="text-sm">{tr("Arrêts dans l'ordre, avec le temps de trajet depuis le premier (0 pour le premier). Laissez vides les lignes inutiles. Le retour suit le même parcours.", "Stops in order, with the travel time from the first one (0 for the first). Leave unused rows empty. The return trip follows the same route.")}</p>
                 <div className="space-y-2">

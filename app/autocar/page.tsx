@@ -1,7 +1,7 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, fcfa } from "@/lib/roles";
+import { CITIES } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ type Dep = {
 };
 
 export default async function AutocarPage({ searchParams }: { searchParams: { from?: string; to?: string; ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const { data } = await createClient().rpc("bus_search", {
     p_origin: searchParams.from || null, p_destination: searchParams.to || null, p_day: null,
   });
@@ -47,7 +47,7 @@ export default async function AutocarPage({ searchParams }: { searchParams: { fr
               {d.delay_min > 0 && <p className="text-sm font-bold text-red-700">{tr("Retard annoncé : +", "Delay announced: +")}{d.delay_min} min</p>}
               <p className="text-xs text-navy/60">{d.seats_left} {tr("place(s) restante(s)", "seat(s) left")}</p>
             </div>
-            <div className="text-right">
+            <div className="text-end">
               <p className="text-lg font-extrabold">{fcfa(d.price_fcfa)}</p>
               <Link href={`/autocar/${d.id}`} className="mt-1 inline-block rounded bg-amber px-3 py-1 font-bold text-navy">{tr("Choisir mes sièges", "Choose my seats")}</Link>
             </div>

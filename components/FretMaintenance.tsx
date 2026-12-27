@@ -1,11 +1,11 @@
 import { getTr } from "@/lib/langue";
 import { addTruckCare, deleteTruckCare, doneTruckCare } from "@/app/fret/actions";
-import { VTC_MAINT_LABELS, dayPlus, fcfa } from "@/lib/roles";
+import { VTC_MAINT_LABELS, dayPlus } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 type Care = { id: string; truck_id: string; plate: string; kind: string; due_on: string; done_on: string | null; cost_fcfa: number; note: string | null };
 export default async function FretMaintenance({ trucks, from }: { trucks: { id: string; plate: string }[]; from: string }) {
-  const { tr, tx, fmtDay } = getTr();
+  const { tr, tx, fmtDay, fcfa } = getTr();
   if (trucks.length === 0) return null;
   const list = ((await createClient().rpc("fret_maint_list")).data ?? []) as Care[];
   const today = dayPlus(0), todo = list.filter((m) => !m.done_on), done = list.filter((m) => m.done_on);

@@ -4,14 +4,16 @@ import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 import { configured } from "@/lib/roles";
 import { signOut } from "@/app/auth/actions";
-import { setLang } from "@/app/langue";
 import BottomNav from "@/components/BottomNav";
 import DocumentAlerts from "@/components/DocumentAlerts";
+import LangProvider from "@/components/Langue";
+import LangMenu from "@/components/LangMenu";
 import HeaderMenu from "@/components/HeaderMenu";
 import NotificationBell from "@/components/NotificationBell";
 import PwaSetup from "@/components/PwaSetup";
 import ServiceStripe from "@/components/ServiceStripe";
-import { getLang, getT } from "@/lib/i18n";
+import { clientWords, getLang, getT } from "@/lib/i18n";
+import { dirOf } from "@/lib/langs";
 import { SERVICES } from "@/lib/services";
 
 export const metadata: Metadata = {
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#12213B" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const lang = getLang(), en = lang === "en", t = getT(lang);
+  const lang = getLang(), t = getT(lang);
   let signedIn = false;
   let staff = false;
   let blocked: string | null = null;
@@ -44,26 +46,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       unread = count ?? 0;
       latest = newest?.[0]?.id ?? 0;
       staff = Boolean(data?.staff_role);
-      if (data?.status === "bloque") blocked = data.blocked_reason ?? "motif non précisé";
+      if (data?.status === "bloque") blocked = data.blocked_reason ?? t("motif non précisé", "no reason given");
     }
   }
   return (
-    <html lang={lang}>
+    <html lang={lang} dir={dirOf(lang)}>
       <body>
+        <LangProvider lang={lang} words={clientWords(lang)}>
         <PwaSetup signedIn={signedIn} />
         <header className="bg-navy pt-[env(safe-area-inset-top)] text-white print:hidden">
           <nav aria-label={t("Menu principal", "Main menu")} className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm">
             <Link href="/" className="font-extrabold tracking-wide">
               TRANSVIA <span className="text-amber">AFRICA</span>
             </Link>
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ms-auto flex items-center gap-3">
               {signedIn && <NotificationBell initial={unread} latest={latest} label={t("Notifications", "Notifications")} />}
-              <form action={setLang}><button name="lang" value={en ? "fr" : "en"} lang={en ? "fr" : "en"} aria-label={en ? "Passer en français" : "Switch to English"} className="rounded border border-white/40 px-2 py-0.5 font-bold">{en ? "FR" : "EN"}</button></form>
+              <LangMenu lang={lang} label={t("Langue", "Language")} />
             </div>
             <HeaderMenu label={t("Ouvrir le menu", "Open menu")}>
               {signedIn ? (
                 <>
-                  {SERVICES.map((s) => <Link key={s.key} href={s.href} className="hover:text-amber">{en ? s.en : s.key === "transports" ? "Transports" : s.fr}</Link>)}
+                  {SERVICES.map((s) => <Link key={s.key} href={s.href} className="hover:text-amber">{t(s.key === "transports" ? "Transports" : s.fr, s.en)}</Link>)}
                   <Link href="/voyages" className="hover:text-amber">{t("Mes voyages", "My trips")}</Link>
                   <Link href="/compte" className="hover:text-amber">{t("Mon compte", "My account")}</Link>
                   <Link href="/wallet" className="hover:text-amber">Wallet</Link>
@@ -87,9 +90,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </HeaderMenu>
           </nav>
         </header>
-        <ServiceStripe en={en} />
+        <ServiceStripe />
         <main className="mx-auto max-w-4xl px-4 py-6">
-          {blocked && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">Votre compte est bloqué : {blocked}. Ce qui est déjà engagé va à son terme, mais rien de nouveau n&apos;est possible. <Link href="/aide" className="underline">Écrire à l&apos;équipe</Link></p>}
+          {blocked && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{t("Votre compte est bloqué :", "Your account is blocked:")} {blocked}. {t("Ce qui est déjà engagé va à son terme, mais rien de nouveau n'est possible.", "What is already booked goes ahead, but nothing new is possible.")} <Link href="/aide" className="underline">{t("Écrire à l'équipe", "Write to the team")}</Link></p>}
           {signedIn && <div className="print:hidden"><DocumentAlerts /></div>}
           {children}
         </main>
@@ -103,6 +106,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <BottomNav label={t("Navigation", "Navigation")} items={signedIn
           ? [["/", "accueil", t("Accueil", "Home")], ["/recherche", "recherche", t("Rechercher", "Search")], ["/voyages", "voyages", t("Voyages", "Trips")], ["/wallet", "wallet", "Wallet"], ["/compte", "compte", t("Compte", "Account")]]
           : [["/", "accueil", t("Accueil", "Home")], ["/recherche", "recherche", t("Rechercher", "Search")], ["/suivi", "suivi", t("Suivi", "Tracking")], ["/auth/login", "compte", t("Connexion", "Sign in")]]} />
+        </LangProvider>
       </body>
     </html>
   );

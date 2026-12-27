@@ -15,7 +15,7 @@ const one = <T,>(x: T | T[] | null): T | null => (Array.isArray(x) ? x[0] ?? nul
 type Leg = { origin: string; destination: string; departs_at: string };
 
 export default async function SecuritePage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -45,7 +45,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: { o
       <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">{tr("Sécurité", "Safety")}</h1><Link href="/signalements" className="text-sm font-semibold underline">{tr("Mes signalements", "My reports")}</Link></div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
-      <SosPanel en={en} service={current?.service} objectId={current?.id} label={current?.label} contacts={contacts ?? []} open={(sos ?? []).length > 0} />
+      <SosPanel service={current?.service} objectId={current?.id} label={current?.label} contacts={contacts ?? []} open={(sos ?? []).length > 0} />
 
       <section className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
         <h2 className="font-bold">{tr("Partager mon trajet avec un proche", "Share my trip with someone")}</h2>
@@ -58,7 +58,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: { o
               <p className="text-sm font-semibold">{t.label} <span className="font-normal text-navy/60">· {fmtDate(t.at)}</span></p>
               {share ? (
                 <>
-                  <ShareLink en={en} path={`/trajet/${share.token}`} label={t.label} />
+                  <ShareLink path={`/trajet/${share.token}`} label={t.label} />
                   <form action={stopSharing}><input type="hidden" name="token" value={share.token} /><button className="text-sm font-semibold underline" type="submit">{tr("Arrêter le partage", "Stop sharing")}</button></form>
                 </>
               ) : (

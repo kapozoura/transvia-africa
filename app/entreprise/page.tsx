@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CORP_ROLES, REQUEST_STATUS, type Account, type CorpRequest, type CorpTotal, type Member } from "@/lib/corp";
 import { monthRange } from "@/lib/csv";
 import { SERVICE_LABELS, sum } from "@/lib/pilotage";
-import { dayPlus, fcfa } from "@/lib/roles";
+import { dayPlus } from "@/lib/roles";
 import PinField from "@/components/PinField";
 import { createClient } from "@/lib/supabase/server";
 import { answerCompany, askFret, cancelRequest, decide, inviteMember, removeMember, saveCompany, saveRules, setCap, setRole, confirmApproval } from "./actions";
@@ -14,13 +14,13 @@ export const metadata: Metadata = { title: "Compte entreprise — Transvia Afric
 const card = "rounded-xl bg-white p-4 text-sm shadow-sm", dark = "rounded bg-navy px-3 py-2 font-bold text-white", light = "rounded border px-3 py-2 font-bold";
 
 function Totals({ title, rows, by }: { title: string; rows: CorpTotal[]; by: (r: CorpTotal) => string }) {
-  const { tr } = getTr();
+  const { tr, fcfa } = getTr();
   const groups = [...new Set(rows.map(by))].map((k) => ({ k, g: rows.filter((r) => by(r) === k) })).sort((a, b) => sum(b.g, (r) => r.cost_fcfa) - sum(a.g, (r) => r.cost_fcfa));
   return <div><h3 className="font-semibold">{title}</h3>{groups.map(({ k, g }) => <p key={k} className="flex justify-between gap-3 border-t py-1"><span>{k} · {sum(g, (r) => r.orders)} {tr("achat(s)", "purchase(s)")}</span><b className="tabular-nums">{fcfa(sum(g, (r) => r.cost_fcfa))}</b></p>)}</div>;
 }
 
 export default async function CompanyPage({ searchParams }: { searchParams: { c?: string; mois?: string; ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -138,7 +138,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
               <label className="font-semibold">{tr("Budget de l'entreprise par mois (FCFA)", "Company budget per month (FCFA)")}<input name="budget" type="number" min={0} max={10000000000} defaultValue={mine.budget_fcfa ?? ""} placeholder={tr("Vide : pas de limite", "Empty: no limit")} className="mt-1 block w-full rounded border px-3 py-2 font-normal" /></label>
               <label className="font-semibold">{tr("Accord obligatoire au-dessus de (FCFA)", "Approval required above (FCFA)")}<input name="threshold" type="number" min={0} max={1000000000} defaultValue={mine.threshold_fcfa ?? ""} placeholder={tr("Vide : jamais", "Empty: never")} className="mt-1 block w-full rounded border px-3 py-2 font-normal" /></label>
             </div>
-            <fieldset><legend className="font-semibold">{tr("Services pris en charge", "Services covered")}</legend><div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">{Object.entries(SERVICE_LABELS).map(([k, l]) => <label key={k}><input type="checkbox" name="service" value={k} defaultChecked={mine.services.includes(k)} className="mr-1" />{tx(l)}</label>)}</div></fieldset>
+            <fieldset><legend className="font-semibold">{tr("Services pris en charge", "Services covered")}</legend><div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">{Object.entries(SERVICE_LABELS).map(([k, l]) => <label key={k}><input type="checkbox" name="service" value={k} defaultChecked={mine.services.includes(k)} className="me-1" />{tx(l)}</label>)}</div></fieldset>
             <button className={dark} type="submit">{tr("Enregistrer les règles", "Save the rules")}</button>
             <p className="text-xs text-navy/60">{tr("Ces règles ne vous limitent pas vous-même. Pour la location, la caution bloquée compte dans les dépenses jusqu'à son retour.", "These rules do not limit you. For rentals, the deposit held counts as spending until it is returned.")}</p>
           </form>

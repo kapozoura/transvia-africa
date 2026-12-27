@@ -9,7 +9,7 @@ import { requestRole, setPromo, submitIdentity, updateProfile } from "./actions"
 export const dynamic = "force-dynamic";
 
 export default async function ComptePage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { en, tr, tx } = getTr();
+  const { tr, tx } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -59,8 +59,8 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
             {identity?.status === "refuse" && <p className="mt-1 text-sm font-semibold text-red-700">{tr("Refusée :", "Declined:")} {identity.reason}</p>}
             <p className="mt-1 text-sm">{tr("Ajoutez une photo nette de votre pièce, puis indiquez son numéro. Seule l'équipe qui valide les comptes peut la voir.", "Add a clear photo of your ID, then enter its number. Only the team that approves accounts can see it.")}</p>
             <div className="mt-2">
-              <DocumentUpload en={en} subject="identite" label={ID_FRONT} doc={front} />
-              <DocumentUpload en={en} subject="identite" label={ID_BACK} doc={findDoc(docs, "identite", "", ID_BACK)} />
+              <DocumentUpload subject="identite" label={ID_FRONT} doc={front} />
+              <DocumentUpload subject="identite" label={ID_BACK} doc={findDoc(docs, "identite", "", ID_BACK)} />
             </div>
             <form action={submitIdentity} className="mt-2 flex flex-wrap gap-2">
               <select name="doc_type" className="rounded border px-2 py-2">
@@ -91,13 +91,13 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
               <details className="mt-2">
                 <summary className="cursor-pointer text-sm font-semibold underline">{canAsk ? tr("Demander ce rôle", "Ask for this role") : tr("Mes pièces", "My documents")}</summary>
                 {(c.required_docs as string[]).map((d) => (
-                  <DocumentUpload en={en} key={d} subject="role" subjectRef={c.role as string} label={d} doc={findDoc(docs, "role", c.role as string, d)} locked={r?.status === "suspendu"} />
+                  <DocumentUpload key={d} subject="role" subjectRef={c.role as string} label={d} doc={findDoc(docs, "role", c.role as string, d)} locked={r?.status === "suspendu"} />
                 ))}
                 {canAsk && (
                   <form action={requestRole} className="mt-2">
                     <input type="hidden" name="role" value={c.role as string} />
                     <button disabled={(c.required_docs as string[]).some((d) => !findDoc(docs, "role", c.role as string, d))} className="rounded bg-amber px-3 py-1 text-sm font-bold text-navy disabled:opacity-40" type="submit">{tr("Envoyer ma demande", "Send my request")}</button>
-                    {(c.required_docs as string[]).some((d) => !findDoc(docs, "role", c.role as string, d)) && <span className="ml-2 text-xs text-navy/60">{tr("Ajoutez d'abord toutes les pièces.", "Add all the documents first.")}</span>}
+                    {(c.required_docs as string[]).some((d) => !findDoc(docs, "role", c.role as string, d)) && <span className="ms-2 text-xs text-navy/60">{tr("Ajoutez d'abord toutes les pièces.", "Add all the documents first.")}</span>}
                   </form>
                 )}
               </details>

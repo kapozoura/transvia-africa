@@ -36,7 +36,7 @@ export default async function ThreadPage({ params, searchParams }: { params: { t
         {messages.length === 0 && <p>{tr("Aucun message.", "No message.")}</p>}
         {messages.map((m) => {
           const mine = m.from_driver === asDriver && !observer;
-          return <div key={m.id} className={`max-w-[85%] rounded-xl p-3 ${mine ? "ml-auto bg-amber/20" : "bg-sand"}`}><p className="whitespace-pre-wrap break-words">{m.body}</p><p className="mt-1 text-xs text-navy/60">{observer ? (m.from_driver ? tr("Conducteur · ", "Driver · ") : tr("Passager · ", "Passenger · ")) : ""}{fmtDate(m.created_at)}{mine && m.read_at ? tr(" · lu", " · read") : ""}</p></div>;
+          return <div key={m.id} className={`max-w-[85%] rounded-xl p-3 ${mine ? "ms-auto bg-amber/20" : "bg-sand"}`}><p className="whitespace-pre-wrap break-words">{m.body}</p><p className="mt-1 text-xs text-navy/60">{observer ? (m.from_driver ? tr("Conducteur · ", "Driver · ") : tr("Passager · ", "Passenger · ")) : ""}{fmtDate(m.created_at)}{mine && m.read_at ? tr(" · lu", " · read") : ""}</p></div>;
         })}
       </section>
       {!observer && (

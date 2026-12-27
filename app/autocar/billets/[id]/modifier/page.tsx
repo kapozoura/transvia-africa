@@ -6,14 +6,13 @@ import SeatMap from "@/components/SeatMap";
 import type { BusBooking, BusInfo, BusTicket } from "@/lib/bus";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { fcfa } from "@/lib/roles";
 import { changeBusBooking } from "../../../actions";
 
 export const dynamic = "force-dynamic";
 type Dep = { id: string; company_name: string; departs_at: string; price_fcfa: number; seats_left: number };
 
 export default async function ModifierPage({ params, searchParams }: { params: { id: string }; searchParams: { dep?: string; seat?: string | string[]; error?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const { data } = await supabase.rpc("bus_my_bookings");
   const b = ((data ?? []) as BusBooking[]).find((x) => x.id === params.id);

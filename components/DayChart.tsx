@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTr } from "@/components/Langue";
 
 export type Point = { label: string; value: number; note?: string };
 const nf = new Intl.NumberFormat("fr-FR");
@@ -12,8 +13,8 @@ function step(span: number) {
   return Math.max([1, 2, 5, 10].find((m) => m * p >= raw)! * p, 1);
 }
 
-export default function DayChart({ title, unit, points, en = false }: { title: string; unit: string; points: Point[]; en?: boolean }) {
-  const tr = (fr: string, e: string) => (en ? e : fr);
+export default function DayChart({ title, unit, points }: { title: string; unit: string; points: Point[] }) {
+  const { tr } = useTr();
   const [at, setAt] = useState<number | null>(null);
   const W = 720, H = 200, L = 52, B = 22, T = 10;
   const hi = Math.max(0, ...points.map((p) => p.value)), lo = Math.min(0, ...points.map((p) => p.value));
@@ -42,7 +43,7 @@ export default function DayChart({ title, unit, points, en = false }: { title: s
         })}
       </svg>
       <details className="mt-1"><summary className="cursor-pointer text-navy/60 underline">{tr("Voir le tableau", "See the table")}</summary>
-        <table className="mt-2 w-full"><tbody>{points.filter((d) => d.value !== 0).map((d, i) => <tr key={i} className="border-t"><td className="py-1">{d.label}</td><td className="py-1 text-right tabular-nums">{nf.format(d.value)} {unit}</td><td className="py-1 pl-3 text-navy/60">{d.note}</td></tr>)}</tbody></table>
+        <table className="mt-2 w-full"><tbody>{points.filter((d) => d.value !== 0).map((d, i) => <tr key={i} className="border-t"><td className="py-1">{d.label}</td><td className="py-1 text-end tabular-nums">{nf.format(d.value)} {unit}</td><td className="py-1 ps-3 text-navy/60">{d.note}</td></tr>)}</tbody></table>
         {points.every((d) => d.value === 0) && <p className="mt-2 text-navy/60">{tr("Rien sur cette période.", "Nothing over this period.")}</p>}
       </details>
     </figure>

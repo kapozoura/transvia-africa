@@ -3,7 +3,7 @@ import Icon, { ServiceBadge } from "@/components/Icon";
 import InstallApp from "@/components/InstallApp";
 import SearchForm from "@/components/SearchForm";
 import TripRow from "@/components/TripRow";
-import { getLang, getT } from "@/lib/i18n";
+import { getT } from "@/lib/i18n";
 import { configured } from "@/lib/roles";
 import { SERVICES } from "@/lib/services";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +12,7 @@ import type { MyTrip } from "@/lib/voyages";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const lang = getLang(), t = getT(lang);
+  const t = getT();
   const supabase = configured() ? createClient() : null;
   const user = supabase ? (await supabase.auth.getUser()).data.user : null;
   const next = user ? (((await supabase!.rpc("vis_my")).data ?? []) as MyTrip[]).filter((x) => x.state === "en_cours").slice(0, 3) : [];
@@ -42,8 +42,8 @@ export default async function Home() {
           {SERVICES.map((s) => (
             <Link key={s.key} href={s.href} className="rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-amber">
               <ServiceBadge name={s.key} color={s.color} size={44} />
-              <p className="mt-2 font-bold">{lang === "en" ? s.en : s.fr}</p>
-              <p className="mt-1 text-sm text-navy/70">{lang === "en" ? s.textEn : s.textFr}</p>
+              <p className="mt-2 font-bold">{t(s.fr, s.en)}</p>
+              <p className="mt-1 text-sm text-navy/70">{t(s.textFr, s.textEn)}</p>
             </Link>
           ))}
         </div>
@@ -51,7 +51,7 @@ export default async function Home() {
       <section className="grid gap-3 sm:grid-cols-3">
         {more.map(([href, icon, label, text]) => <Link key={href} href={href} className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-amber"><Icon name={icon} /><span><span className="block font-bold">{label}</span><span className="block text-sm text-navy/70">{text}</span></span></Link>)}
       </section>
-      <InstallApp en={lang === "en"} />
+      <InstallApp />
       <section className="grid gap-3 sm:grid-cols-3">
         {[
           [t("Un seul compte", "One account"), t("Une identité vérifiée une seule fois, valable pour tous les services.", "Your identity is checked once, for every service.")],

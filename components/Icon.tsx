@@ -15,6 +15,7 @@ const PATHS: Record<string, React.ReactNode> = {
   voyages: <><path d="M5 5h14v4a3 3 0 0 0 0 6v4H5v-4a3 3 0 0 0 0-6Z" /><path d="M13 8v1M13 11.500v1M13 15v1" /></>,
   wallet: <><path d="M4 7h14a2 2 0 0 1 2 2v9H4ZM4 7l11-3v3" /><path d="M16 13h.01" /></>,
   compte: <><circle cx="12" cy="8" r="4" /><path d="M4 20c1-4 4-6 8-6s7 2 8 6" /></>,
+  alertes: <><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15Z" /><path d="M10 20.500h4" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 };
 export default function Icon({ name, size = 24 }: { name: string; size?: number }) {

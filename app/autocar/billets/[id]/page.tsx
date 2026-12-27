@@ -9,14 +9,14 @@ import QrCode from "@/components/QrCode";
 import StarPick from "@/components/StarPick";
 import { siteOrigin, type BusBooking, type BusTicket } from "@/lib/bus";
 import { createClient } from "@/lib/supabase/server";
-import { BUS_BOOKING_LABELS, fcfa } from "@/lib/roles";
+import { BUS_BOOKING_LABELS } from "@/lib/roles";
 import { declareLostBus, rateBus } from "../../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Billet Autocar — Transvia Africa" };
 
 export default async function BilletPage({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; error?: string; vtc?: string; zone?: string; station?: string } }) {
-  const { en, tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const { data } = await supabase.rpc("bus_my_bookings");
   const b = ((data ?? []) as BusBooking[]).find((x) => x.id === params.id);
@@ -38,7 +38,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700 print:hidden">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
-      {usable && <KeepOffline en={en} title={`${tr("Autocar", "Coach")} ${b.origin} → ${b.destination}, ${fmtDate(b.departs_at)}`} />}
+      {usable && <KeepOffline title={`${tr("Autocar", "Coach")} ${b.origin} → ${b.destination}, ${fmtDate(b.departs_at)}`} />}
       <section className="space-y-1 rounded-xl bg-white p-4 shadow-sm">
         <h1 className="text-2xl font-extrabold">{b.origin} → {b.destination}</h1>
         <p className="font-semibold">{fmtDate(b.departs_at)}{b.delay_min > 0 ? ` ${tr("(retard annoncé +", "(delay announced +")}${b.delay_min} min)` : ""}</p>

@@ -5,13 +5,13 @@ import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
-import { CITIES, RENTAL_KIND_LABELS, RENTAL_LISTING_LABELS, RENTAL_STATUS_LABELS, dayPlus, fcfa } from "@/lib/roles";
+import { CITIES, RENTAL_KIND_LABELS, RENTAL_LISTING_LABELS, RENTAL_STATUS_LABELS, dayPlus } from "@/lib/roles";
 import { acceptRental, addRentalVehicle, cancelRental, confirmReturn, handoverRental, openDispute, rateRental, retireVehicle, updateRentalVehicle } from "../actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function LoueurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDay } = getTr();
+  const { tr, tx, fmtDay, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -69,8 +69,8 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
             {c && <p className="text-sm">{tr("Locataire :", "Renter:")} <b>{c.full_name}</b>{c.phone ? <> · <a href={`tel:${c.phone}`} className="underline">{c.phone}</a></> : null}</p>}
             {["acceptee", "en_cours", "litige", "terminee"].includes(b.status) && (
               <div className="space-y-2 rounded border p-3">
-                <RentalPhotos en={en} title={tr("État des lieux au départ", "Vehicle condition at the start")} photos={photosOf(b.id, "depart")} alt={tr("État au départ", "Condition at the start")} add={["acceptee", "en_cours"].includes(b.status) ? b.id : undefined} step="depart" />
-                {b.status !== "acceptee" && <RentalPhotos en={en} title={tr("État des lieux au retour", "Vehicle condition on return")} photos={photosOf(b.id, "retour")} alt={tr("État au retour", "Condition on return")} add={["en_cours", "litige"].includes(b.status) ? b.id : undefined} step="retour" />}
+                <RentalPhotos title={tr("État des lieux au départ", "Vehicle condition at the start")} photos={photosOf(b.id, "depart")} alt={tr("État au départ", "Condition at the start")} add={["acceptee", "en_cours"].includes(b.status) ? b.id : undefined} step="depart" />
+                {b.status !== "acceptee" && <RentalPhotos title={tr("État des lieux au retour", "Vehicle condition on return")} photos={photosOf(b.id, "retour")} alt={tr("État au retour", "Condition on return")} add={["en_cours", "litige"].includes(b.status) ? b.id : undefined} step="retour" />}
                 {b.status !== "terminee" && <p className="text-xs text-navy/60">{tr("Photographiez les quatre côtés, l'intérieur et le compteur. Les photos servent de preuve en cas de problème : elles ne s'effacent pas.", "Photograph all four sides, the inside and the mileage. The photos are proof if there is a problem: they cannot be deleted.")}</p>}
               </div>
             )}
@@ -117,7 +117,7 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
         <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
           <h2 className="text-base font-bold">{tr("Mes gains ce mois", "My earnings this month")}</h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[[tr("Reçu, commission déduite", "Received, after commission"), fcfa(sum("net_fcfa"))], [tr("Dédommagements", "Compensation"), fcfa(sum("deposit_kept_fcfa"))], [tr("Commission Transvia", "Transvia commission"), fcfa(sum("commission_fcfa"))], [tr("Jours loués", "Days rented"), String(statement.filter((r) => r.status === "terminee").reduce((n, r) => n + r.days, 0))]].map(([l, v]) => <div key={tx(l)} className="rounded bg-sand p-2"><p className="text-xs">{tx(l)}</p><p className="font-extrabold">{v}</p></div>)}</div>
-          <form action="/location/loueur/releve" className="flex flex-wrap items-end gap-2"><label>{tr("Mois", "Month")}<input name="mois" type="month" required defaultValue={dayPlus(0).slice(0, 7)} className="ml-2 rounded border px-2 py-2" /></label><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Télécharger le relevé (Excel)", "Download the statement (Excel)")}</button></form>
+          <form action="/location/loueur/releve" className="flex flex-wrap items-end gap-2"><label>{tr("Mois", "Month")}<input name="mois" type="month" required defaultValue={dayPlus(0).slice(0, 7)} className="ms-2 rounded border px-2 py-2" /></label><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Télécharger le relevé (Excel)", "Download the statement (Excel)")}</button></form>
         </section>
       )}
 
@@ -127,14 +127,14 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
           <p className="font-bold">{v.model} <span className="text-sm font-normal">· {v.plate} · {tx(RENTAL_KIND_LABELS[v.kind])} · {v.area}, {v.city}</span></p>
           <p className="text-sm font-bold">{tx(RENTAL_LISTING_LABELS[v.status])}{v.status === "publiee" && !v.available ? tr(" (masquée : indisponible)", " (hidden: unavailable)") : ""}</p>
           {v.reason && <p className="text-sm text-red-700">{tr("Motif :", "Reason:")} {v.reason}{tr(". Corrigez puis renvoyez l'annonce ci-dessous avec la même plaque.", ". Correct it, then send the listing again below with the same number plate.")}</p>}
-          <RentalPhotos en={en} title={tr("Photos de l'annonce, 6 au maximum", "Listing photos, 6 maximum")} photos={photosOf(v.id)} alt={v.model} add={photosOf(v.id).length < 6 ? v.id : undefined} removable="loueur" />
+          <RentalPhotos title={tr("Photos de l'annonce, 6 au maximum", "Listing photos, 6 maximum")} photos={photosOf(v.id)} alt={v.model} add={photosOf(v.id).length < 6 ? v.id : undefined} removable="loueur" />
           <VehicleDocuments vehicleId={v.id} docs={docs} />
           {v.status !== "refusee" && (
             <form action={updateRentalVehicle} className="flex flex-wrap items-end gap-2 text-sm">
               <input type="hidden" name="vehicle" value={v.id} />
               <label>{tr("Prix par jour", "Price per day")}<input name="price" type="number" required min={5000} max={1000000} defaultValue={v.price_day_fcfa} className="mt-1 block w-32 rounded border px-2 py-1" /></label>
               <label>{tr("Caution", "Deposit")}<input name="deposit" type="number" required min={0} max={5000000} defaultValue={v.deposit_fcfa} className="mt-1 block w-32 rounded border px-2 py-1" /></label>
-              <label className="py-1"><input name="available" type="checkbox" defaultChecked={v.available} className="mr-1" />{tr("Disponible", "Available")}</label>
+              <label className="py-1"><input name="available" type="checkbox" defaultChecked={v.available} className="me-1" />{tr("Disponible", "Available")}</label>
               <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
             </form>
           )}
@@ -157,12 +157,12 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
             <input name="price" type="number" required min={5000} max={1000000} placeholder={tr("Prix par jour (FCFA)", "Price per day (FCFA)")} aria-label={tr("Prix par jour", "Price per day")} className={field} />
             <input name="deposit" type="number" required min={0} max={5000000} placeholder={tr("Caution (FCFA)", "Deposit (FCFA)")} aria-label={tr("Caution", "Deposit")} className={field} />
           </div>
-          <label className="block text-sm"><input type="checkbox" name="self_drive" defaultChecked className="mr-2" />{tr("Proposer sans chauffeur (avec caution)", "Offer without driver (with a deposit)")}</label>
+          <label className="block text-sm"><input type="checkbox" name="self_drive" defaultChecked className="me-2" />{tr("Proposer sans chauffeur (avec caution)", "Offer without driver (with a deposit)")}</label>
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <label><input type="checkbox" name="with_driver" className="mr-2" />{tr("Proposer avec chauffeur, supplément par jour :", "Offer with driver, extra charge per day:")}</label>
+            <label><input type="checkbox" name="with_driver" className="me-2" />{tr("Proposer avec chauffeur, supplément par jour :", "Offer with driver, extra charge per day:")}</label>
             <input name="driver_fee" type="number" min={0} max={200000} placeholder="FCFA" aria-label={tr("Supplément chauffeur", "Driver charge")} className="w-28 rounded border px-2 py-1" />
           </div>
-          <label className="block text-sm"><input type="checkbox" name="professional" className="mr-2" />{tr("Je suis un loueur professionnel", "I am a professional rental company")}</label>
+          <label className="block text-sm"><input type="checkbox" name="professional" className="me-2" />{tr("Je suis un loueur professionnel", "I am a professional rental company")}</label>
           <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Envoyer à la validation", "Send for approval")}</button>
         </form>
       )}

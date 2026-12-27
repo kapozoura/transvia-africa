@@ -343,15 +343,15 @@ const VARIABLE: [RegExp, string][] = Object.entries(MORE).filter(([fr]) => fr.in
   .sort(([a], [b]) => b.length - a.length)
   .map(([fr, en]) => [new RegExp(`^${fr.split("{}").map((s) => s.replace(/[.*+?^$()|[\]\\]/g, "\\$&")).join("(.*?)")}$`), en]);
 
-export function toEnAll(text: string): string {
-  const first = toEn(text);
+export function toEnAll(text: string, w: (en: string) => string = (s) => s): string {
+  const first = toEn(text, w);
   if (first !== text) return first;
-  if (MORE[text]) return MORE[text];
+  if (MORE[text]) return w(MORE[text]);
   for (const [re, en] of VARIABLE) {
     const m = re.exec(text);
     if (!m) continue;
     let i = 0;
-    return en.replace(/\{\}/g, () => { const raw = m[++i], part = raw.trim(); return part ? `${raw.startsWith(" ") ? " " : ""}${part === text ? part : toEnAll(part)}` : ""; });
+    return w(en).replace(/\{\}/g, () => { const raw = m[++i], part = raw.trim(); return part ? `${raw.startsWith(" ") ? " " : ""}${part === text ? part : toEnAll(part, w)}` : ""; });
   }
   return text;
 }

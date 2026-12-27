@@ -6,7 +6,7 @@ import KeepOffline from "@/components/KeepOffline";
 import QrCode from "@/components/QrCode";
 import { siteOrigin } from "@/lib/bus";
 import { createClient } from "@/lib/supabase/server";
-import { BOOKING_STATUS_LABELS, fcfa } from "@/lib/roles";
+import { BOOKING_STATUS_LABELS } from "@/lib/roles";
 import { cancelBooking } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ type Booking = {
 };
 
 export default async function ReservationsPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -30,7 +30,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">{tr("Mes réservations", "My bookings")}</h1>
       <CarpoolNav current="/covoiturage/reservations" ok={searchParams.ok} error={searchParams.error} />
-      {bookings.some((b) => b.status === "confirmee") && <KeepOffline en={en} title={tr("Mes covoiturages", "My carpools")} />}
+      {bookings.some((b) => b.status === "confirmee") && <KeepOffline title={tr("Mes covoiturages", "My carpools")} />}
       {bookings.length === 0 && <p className="text-sm">{tr("Aucune réservation.", "No booking.")} <Link href="/covoiturage" className="font-semibold underline">{tr("Chercher un trajet", "Find a trip")}</Link></p>}
       {bookings.map((b) => {
         const gone = Date.parse(b.trip_departs_at) <= Date.now();

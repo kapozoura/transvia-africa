@@ -4,7 +4,7 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { TEAM_LABELS, toLocalInput } from "@/lib/bus";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { BUS_DEPARTURE_LABELS, CITIES, ROLE_STATUS, VTC_ZONES, fcfa } from "@/lib/roles";
+import { BUS_DEPARTURE_LABELS, CITIES, ROLE_STATUS, VTC_ZONES } from "@/lib/roles";
 import { addDriver, addTeam, addVehicle, assignDriver, cancelDeparture, publishDeparture, registerCompany, removeDriver, removeTeam, replyRating, saveCompany, setSales, setStation, updateDeparture } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ type Rating = { booking_id: string; route: string; departs_at: string; stars: nu
 type Vehicle = { id: string; plate: string; model: string; seats: number; approved: boolean };
 
 export default async function CompagniePage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },

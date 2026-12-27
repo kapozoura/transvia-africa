@@ -24,7 +24,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: { ref?
           <p className="font-bold">{rows[0].origin} → {rows[0].destination} · {isFret ? `${tr("enlèvement le", "pick-up on")} ${rows[0].pickup_date}` : `${tr("départ", "departure")} ${fmtDate(rows[0].departs_at as string)}`}</p>
           {!isFret && (rows[0].delay_min ?? 0) > 0 && <p className="text-sm font-bold text-red-700">{tr("Retard annoncé : +", "Delay announced: +")}{rows[0].delay_min} min</p>}
           <p className="text-sm font-bold text-amber-700">{tx((isFret ? FRET_STATUS_LABELS : COLIS_STATUS_LABELS)[rows[0].status])}</p>
-          <ol className="space-y-1 border-l-2 border-amber pl-3 text-sm">
+          <ol className="space-y-1 border-s-2 border-amber ps-3 text-sm">
             {rows.map((r, i) => <li key={i}><b>{fmtDate(r.event_at)}</b> — {r.event_note}</li>)}
           </ol>
           <p className="text-xs text-navy/60">{tr("La remise se fait contre le code fourni à l'expéditeur.", "Handed over against the code given to the sender.")}</p>

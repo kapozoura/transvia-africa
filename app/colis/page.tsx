@@ -8,7 +8,7 @@ import { HomeFields } from "@/components/PlaceFields";
 import { siteOrigin } from "@/lib/bus";
 import { LEG_STATUS, parcelText, type Leg } from "@/lib/colis";
 import { smsLink, waLink } from "@/lib/phone";
-import { CITIES, COLIS_CLAIM_LABELS, COLIS_PLACE_LABELS, COLIS_SERVICE_LABELS, COLIS_STATUS_LABELS, dayPlus, fcfa } from "@/lib/roles";
+import { CITIES, COLIS_CLAIM_LABELS, COLIS_PLACE_LABELS, COLIS_SERVICE_LABELS, COLIS_STATUS_LABELS, dayPlus } from "@/lib/roles";
 import { cancelParcel, changeLeg, legToStation, openClaim } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ type Trip = { origin: string; destination: string; departs_at: string; arrives_a
 const day = (iso: string, plus = 0) => new Date(Date.parse(iso) + plus * 86400000).toISOString().slice(0, 10);
 
 export default async function ColisPage({ searchParams }: { searchParams: { from?: string; to?: string; ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDate, fmtSlot } = getTr();
+  const { tr, tx, fmtDate, fmtSlot, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -113,7 +113,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                       {l.mode === "domicile" && d && (
                         <details className="w-full"><summary className="cursor-pointer font-semibold underline">{tr("Modifier l'adresse ou le créneau", "Change the address or time slot")}</summary>
                           <form action={changeLeg} className="mt-2 space-y-2"><input type="hidden" name="leg" value={l.id} />
-                            <HomeFields en={en} prefix="pick" city={l.kind === "collecte" ? d.origin : d.destination} min={l.kind === "collecte" ? dayPlus(0) : day(d.arrives_at)} max={l.kind === "collecte" ? day(d.departs_at) : day(d.arrives_at, 7)} contact={tr("Inchangé", "Unchanged")}
+                            <HomeFields prefix="pick" city={l.kind === "collecte" ? d.origin : d.destination} min={l.kind === "collecte" ? dayPlus(0) : day(d.arrives_at)} max={l.kind === "collecte" ? day(d.departs_at) : day(d.arrives_at, 7)} contact={tr("Inchangé", "Unchanged")}
                               values={{ zone: l.zone, address: l.address, landmark: l.landmark, name: l.contact_name, phone: l.contact_phone, date: l.slot_at?.slice(0, 10), hour: l.slot_at ? new Date(l.slot_at).getUTCHours() : undefined }} />
                             <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
                           </form>
@@ -126,7 +126,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
               ))}
 
               {signed.has(p.id) && <Signature s={signed.get(p.id)!} />}
-              {x && <ColisPhotos en={en} parcelId={p.id} photos={x.photos} />}
+              {x && <ColisPhotos parcelId={p.id} photos={x.photos} />}
               <div className="flex flex-wrap items-center gap-3 text-sm">
                 {p.status === "enregistre" && <Link href={`/colis/etiquette/${p.id}`} className="font-semibold underline">{tr("Étiquette à coller", "Label to stick on")}</Link>}
                 {p.status === "enregistre" && p.place === "expediteur" && (

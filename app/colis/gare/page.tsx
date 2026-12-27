@@ -17,7 +17,7 @@ type M = {
 };
 
 export default async function GarePage({ searchParams }: { searchParams: { ref?: string; ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -63,7 +63,7 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
             {r.arrival_state !== "manquant" && (
               <form action={deliverParcel} className="flex flex-wrap items-center gap-2">{hidden}
                 <input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code de retrait", "Pick-up code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={`${input} w-44`} />
-                <SignaturePad en={en} signer={r.recipient_name} />
+                <SignaturePad signer={r.recipient_name} />
                 <button className="rounded bg-green-600 px-3 py-2 font-bold text-white" type="submit">{tr("Remettre au destinataire", "Hand to the recipient")}</button>
               </form>
             )}
@@ -90,7 +90,7 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
       {deps.length > 0 && (
         <>
           <form className="flex gap-2"><input name="ref" defaultValue={ref} aria-label={tr("Code du colis", "Parcel code")} placeholder={tr("Code du colis (TVC-…)", "Parcel code (TVC-…)")} className="min-w-0 flex-1 rounded border px-3 py-2" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Trouver", "Find")}</button>{ref && <Link href="/colis/gare" className="self-center text-sm underline">{tr("Tout voir", "See all")}</Link>}</form>
-          {!ref && <TicketScanner en={en} kind="colis" />}
+          {!ref && <TicketScanner kind="colis" />}
         </>
       )}
       {ref && !found && <p className="rounded bg-amber/20 p-3 text-sm font-semibold">{ref} {tr("n'est dans aucun de vos départs récents : vérifiez le code, ou c'est le colis d'une autre compagnie.", "is not on any of your recent departures: check the code, or it is another company's parcel.")}</p>}

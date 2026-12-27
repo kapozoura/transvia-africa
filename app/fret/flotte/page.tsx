@@ -9,7 +9,7 @@ import { JobCard, OpenList, TruckList, driverChoices } from "@/components/FretPa
 import { monthRange } from "@/lib/csv";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { num, type Job, type OpenMission, type Person, type Truck } from "@/lib/fret";
-import { ROLE_STATUS, dayPlus, fcfa } from "@/lib/roles";
+import { ROLE_STATUS, dayPlus } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { endDriver, inviteDriver, saveFleet } from "../actions";
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Flotte de camions — Transvia Afric
 const HERE = "/fret/flotte";
 
 export default async function FretFleetPage({ searchParams }: { searchParams: { mois?: string; ok?: string; error?: string } }) {
-  const { tr, tx, starsText } = getTr();
+  const { tr, tx, starsText, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -58,7 +58,7 @@ export default async function FretFleetPage({ searchParams }: { searchParams: { 
       <h1 className="text-2xl font-extrabold">{name ?? tr("Flotte de camions", "Truck fleet")}</h1>
       <FretNav current={HERE} ok={searchParams.ok} error={searchParams.error} />
       <form action={saveFleet} className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-4 text-sm shadow-sm">
-        <label className="font-semibold">{tr("Nom de l'entreprise", "Company name")} <input name="name" required minLength={2} maxLength={60} defaultValue={name ?? ""} className="ml-1 rounded border px-2 py-2 font-normal" /></label>
+        <label className="font-semibold">{tr("Nom de l'entreprise", "Company name")} <input name="name" required minLength={2} maxLength={60} defaultValue={name ?? ""} className="ms-1 rounded border px-2 py-2 font-normal" /></label>
         <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
       </form>
 

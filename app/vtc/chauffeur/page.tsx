@@ -4,7 +4,7 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
-import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, fcfa, routeText } from "@/lib/roles";
+import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, routeText } from "@/lib/roles";
 import { acceptRide, acceptScheduled, addVtcVehicle, answerAssignment, answerLost, arriveRide, completeRide, driverCancel, goOnline, launchRide, leaveVehicle, startRide } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ type Card = { traveller: string | null; phone: string | null };
 type Stat = { period: string; rides: number; net_fcfa: number; drops: number };
 
 export default async function VtcDriverPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },

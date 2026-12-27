@@ -6,7 +6,7 @@ import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import { LEG_FAILURES, VEHICLES } from "@/lib/colis";
 import SignaturePad from "@/components/SignaturePad";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, COLIS_SERVICE_LABELS, ROLE_STATUS, VTC_ZONES, fcfa } from "@/lib/roles";
+import { CITIES, COLIS_SERVICE_LABELS, ROLE_STATUS, VTC_ZONES } from "@/lib/roles";
 import { courierOnline, deliverHome, failDelivery, giveBack, pickParcel, saveCourier, takeMission, untakeMission } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ type Mine = {
 type Stat = { period: string; missions: number; net_fcfa: number; failed: number };
 
 export default async function CourierPage({ searchParams }: { searchParams: { ref?: string; ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDate, fmtSlot } = getTr();
+  const { tr, tx, fmtDate, fmtSlot, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -84,7 +84,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
                   : m.mode === "relais" ? <p className="font-semibold">{tr("Colis en main. Au point relais, la personne confirme la réception et vous êtes payé.", "Parcel in hand. At the pick-up point, the person confirms receiving it and you are paid.")}</p>
                   : (
                   <>
-                    <form action={deliverHome} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad en={en} signer={m.contact_name} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Colis livré", "Parcel delivered")}</button></form>
+                    <form action={deliverHome} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad signer={m.contact_name} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Colis livré", "Parcel delivered")}</button></form>
                     {m.last_failure && <p className="font-semibold text-red-700">{tr("Passage", "Attempt")} {m.attempts} : {m.last_failure}</p>}
                     {m.status === "retour" ? <p className="font-semibold">{tr("Rapportez ce colis à la gare : l'agent confirme et vous êtes payé.", "Bring this parcel back to the station: the agent confirms and you are paid.")}</p> : (
                       <form action={failDelivery} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><select name="reason" aria-label={tr("Motif", "Reason")} className={input}>{Object.entries(LEG_FAILURES).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select><button className="rounded border border-red-600 px-3 py-2 font-bold text-red-700" type="submit">{tr("Livraison impossible", "Delivery not possible")}</button></form>

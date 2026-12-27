@@ -14,7 +14,7 @@ const verdicts = (tr: (fr: string, en: string) => string): Record<string, [strin
 });
 
 export default async function ControlePage({ searchParams }: { searchParams: { b?: string; ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate } = getTr();
   const code = (searchParams.b ?? "").trim().slice(0, 40);
   const c = code ? (((await createClient().rpc("bus_check", { p_code: code })).data ?? []) as Check[])[0] : undefined;
   const [label, color] = c ? verdicts(tr)[c.verdict] : [tr("Billet inconnu", "Unknown ticket"), "bg-red-600"];
@@ -36,7 +36,7 @@ export default async function ControlePage({ searchParams }: { searchParams: { b
           ) : <p className="text-sm">{tr("Ce billet n'existe pas, ou il concerne un départ que vous ne contrôlez pas. Vérifiez que vous êtes connecté avec le bon compte.", "This ticket does not exist, or it is for a departure you do not check. Make sure you are signed in with the right account.")}</p>}
         </section>
       )}
-      <TicketScanner en={en} />
+      <TicketScanner />
       <p className="text-sm text-navy/70">{tr("QR code illisible ? Saisissez la référence TVB dans", "QR code unreadable? Enter the TVB reference in")} <Link href="/autocar/chauffeur" className="underline">{tr("Mes départs", "My departures")}</Link>.</p>
     </div>
   );

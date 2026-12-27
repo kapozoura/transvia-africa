@@ -3,7 +3,8 @@ import Link from "next/link";
 import DayChart from "@/components/DayChart";
 import PeriodForm from "@/components/PeriodForm";
 import { getTr } from "@/lib/langue";
-import { dayPlus, fcfa } from "@/lib/roles";
+import { LOCALES } from "@/lib/langs";
+import { dayPlus } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { blockDates, unblockDates } from "../../actions";
 
@@ -25,7 +26,7 @@ const STATES: Record<string, { mark: string; tone: string; fr: string; en: strin
 const stateOf = (s: string) => (s === "demandee" || s === "bloque" ? s : "loue");
 
 export default async function RentalBoardPage({ searchParams }: { searchParams: { du?: string; au?: string; ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDay } = getTr();
+  const { lang, tr, tx, fmtDay, fcfa } = getTr();
   const today = dayPlus(0);
   const from = isDay(searchParams.du) ? searchParams.du! : dayPlus(-29), to = isDay(searchParams.au) ? searchParams.au! : today;
   const { data, error } = await createClient().rpc("rental_dashboard", { p_from: from, p_to: to });
@@ -39,7 +40,7 @@ export default async function RentalBoardPage({ searchParams }: { searchParams: 
   const days = Array.from({ length: DAYS }, (_, i) => dayPlus(i));
   const blocks = (b?.calendar ?? []).filter((s) => s.block);
   const car = (id: string) => cars.find((c) => c.id === id);
-  const at = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T00:00:00Z`).toLocaleDateString(en ? "en-GB" : "fr-FR", { timeZone: "UTC", ...o });
+  const at = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T00:00:00Z`).toLocaleDateString(tr("fr-FR", "en-GB"), { timeZone: "UTC", ...o });
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -48,7 +49,7 @@ export default async function RentalBoardPage({ searchParams }: { searchParams: 
       </div>
       {searchParams.ok && <p role="status" className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p role="alert" className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
-      <PeriodForm path="/location/loueur/tableau" from={from} to={to} en={en} />
+      <PeriodForm path="/location/loueur/tableau" from={from} to={to} />
       {(error || !b) && <p role="alert" className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{error?.code === "P0001" ? tx(error.message) : tr("Le tableau n'a pas pu être chargé : réessayez.", "The dashboard could not be loaded: try again.")}</p>}
       {b && cars.length === 0 && <p className={box}>{tr("Aucun véhicule pour le moment. Publiez votre première annonce depuis l'espace loueur.", "No vehicle yet. Publish your first listing from the owner space.")}</p>}
       {b && cars.length > 0 && (
@@ -67,7 +68,7 @@ export default async function RentalBoardPage({ searchParams }: { searchParams: 
             <p className="text-xs text-navy/70">{tr("L'argent compte le jour où la location se termine. L'occupation compte les jours jusqu'à aujourd'hui, sans ceux que vous avez bloqués.", "Money counts on the day the rental ends. Days in use are counted up to today, without the ones you blocked.")}</p>
           </section>
 
-          <DayChart en={en} title={tr("Reçu par mois, 12 derniers mois", "Received per month, last 12 months")} unit="FCFA" points={b.months.map((m) => ({ label: at(`${m.month}-01`, { month: "short" }), value: m.value, note: m.month.slice(0, 4) }))} />
+          <DayChart title={tr("Reçu par mois, 12 derniers mois", "Received per month, last 12 months")} unit="FCFA" points={b.months.map((m) => ({ label: at(`${m.month}-01`, { month: "short" }), value: m.value, note: m.month.slice(0, 4) }))} />
 
           <section className={`${box} space-y-2`}>
             <h2 className="text-base font-bold">{tr("Par véhicule", "By vehicle")}</h2>
@@ -82,7 +83,7 @@ export default async function RentalBoardPage({ searchParams }: { searchParams: 
           {live.length > 0 && (
             <section id="calendrier" className={`${box} space-y-3`}>
               <h2 className="text-base font-bold">{tr("Calendrier des 5 prochaines semaines", "Calendar for the next 5 weeks")}</h2>
-              <p className="flex flex-wrap gap-x-4 gap-y-1">{Object.entries(STATES).map(([k, s]) => <span key={k} className="flex items-center gap-1"><span className={`grid h-5 w-5 place-items-center rounded text-xs font-bold ${s.tone}`}>{s.mark}</span>{en ? s.en : s.fr}</span>)}</p>
+              <p className="flex flex-wrap gap-x-4 gap-y-1">{Object.entries(STATES).map(([k, s]) => <span key={k} className="flex items-center gap-1"><span className={`grid h-5 w-5 place-items-center rounded text-xs font-bold ${s.tone}`}>{s.mark}</span>{tr(s.fr, s.en)}</span>)}</p>
               {live.map((c) => {
                 const mine = b.calendar.filter((s) => s.vehicle_id === c.id);
                 const slot = (d: string) => mine.find((s) => s.start_date <= d && s.end_date >= d);
@@ -94,7 +95,7 @@ export default async function RentalBoardPage({ searchParams }: { searchParams: 
                       {days.slice(0, 7).map((d) => <span key={d} className="text-center text-xs text-navy/70">{at(d, { weekday: "short" })}</span>)}
                       {days.map((d, i) => { const s = slot(d), k = s && STATES[stateOf(s.state)]; return <span key={d} className={`rounded py-1 text-center text-xs tabular-nums ${k ? `font-bold ${k.tone}` : "bg-sand"}`}>{Number(d.slice(8))}{i === 0 || d.endsWith("-01") ? ` ${at(d, { month: "short" })}` : ""}{k ? ` ${k.mark}` : ""}</span>; })}
                     </div>
-                    {busy.length === 0 ? <p className="text-navy/70">{tr("Libre sur toute la période.", "Free for the whole period.")}</p> : <ul>{busy.map((s, i) => { const k = STATES[stateOf(s.state)]; return <li key={i}>{fmtDay(s.start_date)}{s.end_date !== s.start_date ? ` → ${fmtDay(s.end_date)}` : ""} : {en ? k.en : k.fr}{s.label ? ` · ${s.label}` : ""}</li>; })}</ul>}
+                    {busy.length === 0 ? <p className="text-navy/70">{tr("Libre sur toute la période.", "Free for the whole period.")}</p> : <ul>{busy.map((s, i) => { const k = STATES[stateOf(s.state)]; return <li key={i}>{fmtDay(s.start_date)}{s.end_date !== s.start_date ? ` → ${fmtDay(s.end_date)}` : ""} : {tr(k.fr, k.en)}{s.label ? ` · ${s.label}` : ""}</li>; })}</ul>}
                   </div>
                 );
               })}
@@ -107,7 +108,7 @@ export default async function RentalBoardPage({ searchParams }: { searchParams: 
               <p>{tr("Vous gardez le véhicule pour vous, ou il est en réparation ? Il disparaît de la recherche pour ces dates.", "Keeping the vehicle for yourself, or having it repaired? It disappears from the search for these dates.")}</p>
               <form action={blockDates} className="flex flex-wrap items-end gap-2">{keep}
                 <label>{tr("Véhicule", "Vehicle")}<select name="vehicle" className={`${field} mt-1 block`}>{live.map((c) => <option key={c.id} value={c.id}>{c.model} · {c.plate}</option>)}</select></label>
-                <label>{tr("Du", "From")}<input name="start" type="date" required min={today} max={dayPlus(365)} className={`${field} mt-1 block`} /></label>
+                <label>{tr("Du", "First day")}<input name="start" type="date" required min={today} max={dayPlus(365)} className={`${field} mt-1 block`} /></label>
                 <label>{tr("au (inclus)", "to (included)")}<input name="end" type="date" min={today} max={dayPlus(365)} className={`${field} mt-1 block`} /></label>
                 <label>{tr("Raison (facultatif)", "Reason (optional)")}<input name="note" maxLength={80} className={`${field} mt-1 block`} /></label>
                 <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Bloquer", "Block")}</button>

@@ -18,7 +18,7 @@ export default function SupportThread({ ticket: t, admin = false }: { ticket: Ti
       {admin && <p className="text-sm">{tr("De", "From")} <b>{t.contact_name}</b>{t.profile_id ? "" : <>{tr(", sans compte. À contacter :", ", no account. To contact:")} <b>{t.contact}</b></>}</p>}
       <ol className="space-y-2">
         {messages.map((m) => (
-          <li key={m.id} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl p-3 text-sm ${m.from_team === admin ? "ml-auto bg-amber/20" : "bg-sand"}`}>
+          <li key={m.id} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl p-3 text-sm ${m.from_team === admin ? "ms-auto bg-amber/20" : "bg-sand"}`}>
             <span className="block text-xs text-navy/60">{m.from_team ? tr("Équipe Transvia", "Transvia team") : admin ? t.contact_name : tr("Vous", "You")}, {fmtDate(m.at)}</span>{m.body}
           </li>
         ))}

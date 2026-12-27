@@ -1,13 +1,12 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { fcfa } from "@/lib/roles";
 import { topUp } from "@/app/compte/actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function WalletPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { tr, tx } = getTr();
+  const { tr, tx, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },

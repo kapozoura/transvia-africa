@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import Icon from "@/components/Icon";
+import { useTr } from "@/components/Langue";
 import { createClient } from "@/lib/supabase/client";
 
 type Notif = { id: number; title: string; body: string; link: string };
@@ -10,6 +12,7 @@ const EVERY = 20000;
 
 // Compteur dans l'en-tête : vérifie toutes les 20 s, et tout de suite au retour sur l'onglet.
 export default function NotificationBell({ initial, latest, label }: { initial: number; latest: number; label: string }) {
+  const { tr } = useTr();
   const router = useRouter();
   const [count, setCount] = useState(initial);
   const [toast, setToast] = useState<Notif | null>(null);
@@ -51,17 +54,17 @@ export default function NotificationBell({ initial, latest, label }: { initial: 
 
   return (
     <>
-      <Link href="/notifications" className="hover:text-amber">
-        {label}{count > 0 && <span className="ml-1 rounded-full bg-amber px-2 py-0.5 text-xs font-bold text-navy">{count > 99 ? "99+" : count}<span className="sr-only"> non lues</span></span>}
+      <Link href="/notifications" className="flex items-center hover:text-amber">
+        <span className="sm:hidden"><Icon name="alertes" size={22} /></span><span className="sr-only sm:not-sr-only">{label}</span>{count > 0 && <span className="ms-1 rounded-full bg-amber px-2 py-0.5 text-xs font-bold text-navy">{count > 99 ? "99+" : count}</span>}
       </Link>
       <div role="status" className="fixed inset-x-4 bottom-20 z-50 sm:bottom-4 mx-auto max-w-md">
         {toast && (
           <div className="flex items-start justify-between gap-3 rounded-xl bg-navy p-4 text-white shadow-lg ring-1 ring-white/20">
-            <button type="button" className="min-w-0 text-left" onClick={() => { setToast(null); router.push("/notifications"); }}>
+            <button type="button" className="min-w-0 text-start" onClick={() => { setToast(null); router.push("/notifications"); }}>
               <span className="block font-bold">{toast.title}</span>
               <span className="block break-words text-sm text-white/80">{toast.body}</span>
             </button>
-            <button type="button" aria-label="Fermer" className="px-2 text-xl leading-none" onClick={() => setToast(null)}>×</button>
+            <button type="button" aria-label={tr("Fermer", "Close")} className="px-2 text-xl leading-none" onClick={() => setToast(null)}>×</button>
           </div>
         )}
       </div>

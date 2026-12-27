@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useTr } from "@/components/Langue";
 import { isBlocked, needsExpiry, type Doc } from "@/lib/documents";
-import { toEn } from "@/lib/en";
 import { frError } from "@/lib/errors";
 import { EXT, lighten } from "@/lib/lighten";
 import { dayPlus, fmtDay } from "@/lib/roles";
@@ -11,10 +11,10 @@ import { createClient } from "@/lib/supabase/client";
 
 const MAX = 10 * 1024 * 1024;
 
-export default function DocumentUpload({ subject, subjectRef = "", label, doc, locked = false, en = false }: {
-  subject: "identite" | "role" | "vehicule"; subjectRef?: string; label: string; doc?: Doc; locked?: boolean; en?: boolean;
+export default function DocumentUpload({ subject, subjectRef = "", label, doc, locked = false }: {
+  subject: "identite" | "role" | "vehicule"; subjectRef?: string; label: string; doc?: Doc; locked?: boolean;
 }) {
-  const tr = (fr: string, e: string) => (en ? e : fr);
+  const { tr, tx } = useTr();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -39,7 +39,7 @@ export default function DocumentUpload({ subject, subjectRef = "", label, doc, l
       const upload = await supabase.storage.from("documents").upload(path, blob, { contentType: blob.type });
       if (upload.error) throw new Error(tr("L'envoi a échoué : vérifiez votre connexion et réessayez.", "Upload failed: check your connection and try again."));
       const { error: refused } = await supabase.rpc("doc_register", { p_subject: subject, p_ref: subjectRef, p_label: label, p_path: path, p_expires: dated ? expires : null });
-      if (refused) throw new Error(en ? toEn(frError(refused)) : frError(refused));
+      if (refused) throw new Error(tx(frError(refused)));
       setExpires("");
       router.refresh();
     } catch (e) {
@@ -51,7 +51,7 @@ export default function DocumentUpload({ subject, subjectRef = "", label, doc, l
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-t py-2 text-sm">
-      <div><b>{en ? toEn(label) : label}</b>{doc ? <> · <a href={`/documents/${doc.id}`} target="_blank" rel="noreferrer" className="underline">{tr("Voir le fichier", "View the file")}</a></> : tr(" · à ajouter", " · to add")}
+      <div><b>{tx(label)}</b>{doc ? <> · <a href={`/documents/${doc.id}`} target="_blank" rel="noreferrer" className="underline">{tr("Voir le fichier", "View the file")}</a></> : tr(" · à ajouter", " · to add")}
         {doc?.expires_on && <span className={blocked ? "block font-semibold text-red-700" : soon ? "block font-semibold text-amber-700" : "block text-navy/70"}>{doc.expires_on < today ? tr("Expiré le", "Expired on") : tr("Valable jusqu'au", "Valid until")} {fmtDay(doc.expires_on)}</span>}
         {doc?.review === "refuse" && <span className="block font-semibold text-red-700">{tr("Refusé :", "Declined:")} {doc.review_reason}</span>}
         {doc?.review === "a_verifier" && <span className="block text-navy/70">{tr("Renouvelé : vérification par Transvia en cours", "Renewed: being checked by Transvia")}</span>}
@@ -65,7 +65,7 @@ export default function DocumentUpload({ subject, subjectRef = "", label, doc, l
         )}
         <label className={`cursor-pointer rounded border border-navy px-3 py-1 font-bold focus-within:ring-2 focus-within:ring-amber ${busy || (dated && !expires) ? "opacity-50" : ""}`}>
           {busy ? tr("Envoi…", "Sending…") : doc ? tr("Remplacer", "Replace") : tr("Ajouter une photo ou un PDF", "Add a photo or a PDF")}
-          <input type="file" accept="image/*,application/pdf" disabled={busy || (dated && !expires)} aria-label={en ? toEn(label) : label} className="sr-only"
+          <input type="file" accept="image/*,application/pdf" disabled={busy || (dated && !expires)} aria-label={tx(label)} className="sr-only"
             onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void send(file); }} />
         </label>
         </div>

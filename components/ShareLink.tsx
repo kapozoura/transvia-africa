@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useTr } from "@/components/Langue";
 
-export default function ShareLink({ path, label, en = false }: { path: string; label: string; en?: boolean }) {
-  const tr = (fr: string, e: string) => (en ? e : fr);
+export default function ShareLink({ path, label }: { path: string; label: string }) {
+  const { tr } = useTr();
   const [copied, setCopied] = useState(false);
   const url = () => `${window.location.origin}${path}`;
   const text = () => `${tr("Suis mon trajet Transvia (", "Follow my Transvia trip (")}${label}) : ${url()}`;

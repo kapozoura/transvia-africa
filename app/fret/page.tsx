@@ -10,7 +10,7 @@ import FretNav from "@/components/FretNav";
 import { ClaimForm, RateForm } from "@/components/FretParts";
 import { frError } from "@/lib/errors";
 import { num, type Offer, type Shipment } from "@/lib/fret";
-import { CITIES, FRET_CARGO_LABELS, FRET_CLAIM_LABELS, FRET_CLAIM_STATUS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS, dayPlus, fcfa } from "@/lib/roles";
+import { CITIES, FRET_CARGO_LABELS, FRET_CLAIM_LABELS, FRET_CLAIM_STATUS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS, dayPlus } from "@/lib/roles";
 import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
 import { cancelMission, chooseOffer, createMission } from "./actions";
@@ -22,7 +22,7 @@ type SP = { from?: string; to?: string; weight?: string; truck?: string; ok?: st
 type Claim = { id: string; ref: string; mission_ref: string; trip: string; kind: string; status: string; refund_fcfa: number; decision_note: string | null };
 
 export default async function FretPage({ searchParams }: { searchParams: SP }) {
-  const { en, tr, tx, fmtDay, starsText } = getTr();
+  const { tr, tx, fmtDay, starsText, fcfa } = getTr();
   const supabase = createClient();
   await supabase.rpc("fret_sweep");
   const from = searchParams.from ?? "Abidjan";
@@ -67,7 +67,7 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
           <div className="grid gap-2 sm:grid-cols-2">
             <input name="pickup_address" required minLength={3} aria-label={tr("Adresse d'enlèvement", "Pick-up address")} placeholder={tr("Adresse d'enlèvement", "Pick-up address")} className="rounded border px-3 py-2" />
             <input name="delivery_address" required minLength={3} aria-label={tr("Adresse de livraison", "Delivery address")} placeholder={tr("Adresse de livraison", "Delivery address")} className="rounded border px-3 py-2" />
-            <label>{tr("Enlèvement le", "Pick-up on")} <input name="pickup_date" type="date" required min={dayPlus(0)} max={dayPlus(90)} className="ml-1 rounded border px-3 py-2" /></label>
+            <label>{tr("Enlèvement le", "Pick-up on")} <input name="pickup_date" type="date" required min={dayPlus(0)} max={dayPlus(90)} className="ms-1 rounded border px-3 py-2" /></label>
             <select name="cargo" aria-label={tr("Type de marchandise", "Type of goods")} className="rounded border px-3 py-2">{Object.entries(FRET_CARGO_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
             <input name="description" required minLength={3} aria-label={tr("Nature de la marchandise", "Description of the goods")} placeholder={tr("Nature de la marchandise", "Description of the goods")} className="rounded border px-3 py-2" />
             <input name="volume" required inputMode="decimal" aria-label={tr("Volume en m³", "Volume in m³")} placeholder={tr("Volume estimé (m³)", "Estimated volume (m³)")} className="rounded border px-3 py-2" />
@@ -78,8 +78,8 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
           <PayBy service="fret" reason={false} />
           <fieldset className="space-y-1">
             <legend className="font-semibold">{tr("Comment choisir le transporteur ?", "How do you want to choose the carrier?")}</legend>
-            <label className="block"><input type="radio" name="mode" value="fixe" defaultChecked className="mr-2" />{tr("Prix fixe,", "Fixed price,")} {fcfa(quote.price_fcfa)} {tr("payés maintenant : le premier transporteur disponible prend la mission.", "paid now: the first available carrier takes the job.")}</label>
-            <label className="block"><input type="radio" name="mode" value="offres" className="mr-2" />{tr("Comparer des offres : les transporteurs proposent leur prix (jusqu'à 30 % en plus ou en moins). Vous payez en choisissant.", "Compare offers: carriers propose their price (up to 30% more or less). You pay when you choose.")}</label>
+            <label className="block"><input type="radio" name="mode" value="fixe" defaultChecked className="me-2" />{tr("Prix fixe,", "Fixed price,")} {fcfa(quote.price_fcfa)} {tr("payés maintenant : le premier transporteur disponible prend la mission.", "paid now: the first available carrier takes the job.")}</label>
+            <label className="block"><input type="radio" name="mode" value="offres" className="me-2" />{tr("Comparer des offres : les transporteurs proposent leur prix (jusqu'à 30 % en plus ou en moins). Vous payez en choisissant.", "Compare offers: carriers propose their price (up to 30% more or less). You pay when you choose.")}</label>
           </fieldset>
           <button className="rounded bg-amber px-5 py-2 font-bold text-navy" type="submit">{tr("Publier la demande", "Publish the request")}</button>
           <p className="text-xs text-navy/60">{tr("L'argent est gardé par Transvia et versé au transporteur à la livraison, contre le code de votre destinataire. Annulation gratuite tant que personne n'a accepté, puis 10 % de frais. Si le transporteur manque la date, vous êtes remboursé.", "The money is held by Transvia and paid to the carrier on delivery, against your recipient's code. Free cancellation until someone accepts, then a 10% fee. If the carrier misses the date, you are refunded.")}</p>
@@ -110,10 +110,10 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
               </form>
             ))}
             {m.otp && <p className="rounded bg-amber/20 p-2">{tr("Code de livraison à donner à", "Delivery code to give to")} {m.recipient_name} : <b className="text-lg tracking-widest">{m.otp}</b><br />{tr("Il se donne seulement quand la marchandise est reçue.", "It is given only once the goods are received.")}</p>}
-            {photos.has(m.id) && <ColisPhotos en={en} service="fret" parcelId={m.id} photos={photos.get(m.id)!} />}
+            {photos.has(m.id) && <ColisPhotos service="fret" parcelId={m.id} photos={photos.get(m.id)!} />}
             {m.held && <p className="font-semibold">{tr("L'argent reste gardé jusqu'à la décision sur votre litige.", "The money stays held until your dispute is decided.")}</p>}
-            {m.status === "livree" && (m.rated ? <p>{tr("Votre note :", "Your rating:")} {m.rated} ★</p> : <RateForm en={en} mission={m.id} from="/fret" who={tr("le transporteur", "the carrier")} />)}
-            {m.claim_open ? <p className="font-semibold">{tr("Votre litige est en cours d'examen.", "Your dispute is being reviewed.")}</p> : m.can_claim && <ClaimForm en={en} mission={m.id} from="/fret" />}
+            {m.status === "livree" && (m.rated ? <p>{tr("Votre note :", "Your rating:")} {m.rated} ★</p> : <RateForm mission={m.id} from="/fret" who={tr("le transporteur", "the carrier")} />)}
+            {m.claim_open ? <p className="font-semibold">{tr("Votre litige est en cours d'examen.", "Your dispute is being reviewed.")}</p> : m.can_claim && <ClaimForm mission={m.id} from="/fret" />}
             {m.refund_now !== null && (
               <form action={cancelMission} className="flex flex-wrap items-center gap-2"><input type="hidden" name="mission" value={m.id} />
                 <button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">{tr("Annuler", "Cancel")}</button>

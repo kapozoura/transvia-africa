@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTr } from "@/components/Langue";
 
 const W = 300, H = 120;
 // Signature au doigt, facultative. Le tracé part avec le formulaire sous forme de points entiers dans un cadre de 300 × 120.
-export default function SignaturePad({ signer, en = false }: { signer: string; en?: boolean }) {
-  const tr = (fr: string, e: string) => (en ? e : fr);
+export default function SignaturePad({ signer }: { signer: string }) {
+  const { tr } = useTr();
   const [open, setOpen] = useState(false);
   const [path, setPath] = useState("");
   const drawing = useRef(false);

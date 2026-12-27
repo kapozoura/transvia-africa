@@ -3,14 +3,14 @@ import Link from "next/link";
 import CarpoolNav from "@/components/CarpoolNav";
 import { CIRCLE_KINDS, TRIP_OPTIONS, type Trip } from "@/lib/carpool";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, dayPlus, fcfa } from "@/lib/roles";
+import { CITIES, dayPlus } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
 type SP = { from?: string; to?: string; day?: string; time?: string; seats?: string; scope?: string; option?: string | string[]; ok?: string; error?: string };
 
 export default async function CovoituragePage({ searchParams: s }: { searchParams: SP }) {
-  const { tr, tx, fmtDate, driverLevel } = getTr();
+  const { tr, tx, fmtDate, driverLevel, fcfa } = getTr();
   const supabase = createClient();
   const options = ([] as string[]).concat(s.option ?? []);
   const { data, error } = await supabase.rpc("carpool_search", {
@@ -36,7 +36,7 @@ export default async function CovoituragePage({ searchParams: s }: { searchParam
           <label>{tr("Trajets", "Trips")}<select name="scope" defaultValue={s.scope ?? "tous"} className={field}><option value="tous">{tr("Tous", "All")}</option><option value="femmes">{tr("Entre femmes", "Women only")}</option><option value="groupes">{tr("Mes groupes", "My groups")}</option></select></label>
         </div>
         <details open={options.length > 0}><summary className="cursor-pointer underline">Options</summary>
-          <div className="mt-2 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_OPTIONS).map(([k, l]) => <label key={k}><input type="checkbox" name="option" value={k} defaultChecked={options.includes(k)} className="mr-1" />{tx(l)}</label>)}</div>
+          <div className="mt-2 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_OPTIONS).map(([k, l]) => <label key={k}><input type="checkbox" name="option" value={k} defaultChecked={options.includes(k)} className="me-1" />{tx(l)}</label>)}</div>
         </details>
         <button className="w-full rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Rechercher", "Search")}</button>
       </form>

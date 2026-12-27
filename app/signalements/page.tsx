@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { sendReport } from "@/app/securite/actions";
 import { createClient } from "@/lib/supabase/server";
-import { INCIDENT_KINDS, INCIDENT_STATUS, fcfa } from "@/lib/roles";
+import { INCIDENT_KINDS, INCIDENT_STATUS } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Signalements — Transvia Africa" };
 
 export default async function SignalementsPage({ searchParams }: { searchParams: { service?: string; id?: string; ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },

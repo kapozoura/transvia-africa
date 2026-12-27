@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Contrôle des titres — Transvia Africa", referrer: "no-referrer" };
 
 export default async function ControlePage({ searchParams }: { searchParams: { line?: string; c?: string; ok?: string; error?: string } }) {
-  const { en, tr, tx } = getTr();
+  const { tr, tx } = getTr();
   const { data } = await createClient().rpc("tp_control_lines");
   const lines = (data ?? []) as { id: string; code: string; operator: string }[];
   const code = /^\d{8}$/.test(searchParams.c ?? "") ? searchParams.c : undefined;
@@ -35,7 +35,7 @@ export default async function ControlePage({ searchParams }: { searchParams: { l
           </label>
           <button className="w-full rounded bg-green-600 px-4 py-3 font-bold text-white" type="submit">{tr("Vérifier et valider", "Check and validate")}</button>
         </form>
-        <TicketScanner en={en} kind="titre" />
+        <TicketScanner kind="titre" />
         </>
       )}
     </div>

@@ -2,7 +2,7 @@ import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
-import { TP_MODE_LABELS, VTC_ZONES, configured, fcfa } from "@/lib/roles";
+import { TP_MODE_LABELS, VTC_ZONES, configured } from "@/lib/roles";
 import { toggleFavorite } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ type Plan = { minutes: number; fare_fcfa: number; code1: string; board1: string;
 type SP = { zone?: string; from?: string; to?: string; ok?: string; error?: string };
 
 export default async function TransportsPage({ searchParams }: { searchParams: SP }) {
-  const { tr, tx, fmtNext } = getTr();
+  const { tr, tx, fmtNext, fcfa } = getTr();
   if (!configured()) return <p>{tr("Base de données non configurée.", "Database not configured.")}</p>;
   const supabase = createClient();
   const {
@@ -63,7 +63,7 @@ export default async function TransportsPage({ searchParams }: { searchParams: S
         <button className="self-end rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Voir les options", "See the options")}</button>
       </form>
       {planning && plans.length === 0 && (
-        <p className="rounded-xl bg-white p-4 text-sm shadow-sm">{from === to ? tr("Choisissez deux quartiers différents.", "Choose two different areas.") : <>{tr("Aucune ligne ne relie", "No line connects")} {from} {tr("à", "to")} {to} {tr("pour le moment.", "for now.")} <Link href={`/vtc?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`} className="font-bold underline">{tr("Y aller en VTC", "Take a city ride")}</Link></>}</p>
+        <p className="rounded-xl bg-white p-4 text-sm shadow-sm">{from === to ? tr("Choisissez deux quartiers différents.", "Choose two different areas.") : <>{tr("Aucune ligne ne relie", "No line connects")} {from} {tr("à", "with")} {to} {tr("pour le moment.", "for now.")} <Link href={`/vtc?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`} className="font-bold underline">{tr("Y aller en VTC", "Take a city ride")}</Link></>}</p>
       )}
       {plans.map((p, i) => (
         <section key={i} className="space-y-1 rounded-xl bg-white p-4 shadow-sm">

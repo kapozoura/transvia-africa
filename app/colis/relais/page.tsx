@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Point relais — Transvia Africa" };
 type P = { leg_id: string; parcel_id: string; ref: string; kind: string; leg_status: string; parcel_status: string; place: string; here: boolean; who: string; weight_kg: number; departs_at: string; courier: string | null; since: string };
 
 export default async function RelayPage({ searchParams }: { searchParams: { ref?: string; ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -49,7 +49,7 @@ export default async function RelayPage({ searchParams }: { searchParams: { ref?
         </form>
       )}
 
-      {relay?.status === "publie" && <TicketScanner en={en} kind="colis" />}
+      {relay?.status === "publie" && <TicketScanner kind="colis" />}
       {here.length > 0 && <h2 className="font-bold">{tr("Chez vous (", "At your place (")}{here.length})</h2>}
       {here.map((p) => (
         <div key={p.ref} className={card(p.ref)}>
@@ -59,7 +59,7 @@ export default async function RelayPage({ searchParams }: { searchParams: { ref?
           ) : p.kind === "collecte" ? (
             p.leg_status === "prise" ? <form action={handOver}><input type="hidden" name="from" value="relais" /><input type="hidden" name="leg" value={p.leg_id} /><button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Remettre au coursier", "Hand to the courier")} {p.courier}</button></form> : <p>{tr("En attente d'un coursier. Départ de l'autocar :", "Waiting for a courier. Coach departure:")} {fmtDate(p.departs_at)}.</p>
           ) : (
-            <form action={relayDeliver} className="flex flex-wrap items-center gap-2"><input type="hidden" name="ref" value={p.ref} /><span>{tr("Pour", "For")} <b>{p.who}</b></span><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad en={en} signer={p.who} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Colis remis", "Parcel handed over")}</button></form>
+            <form action={relayDeliver} className="flex flex-wrap items-center gap-2"><input type="hidden" name="ref" value={p.ref} /><span>{tr("Pour", "For")} <b>{p.who}</b></span><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad signer={p.who} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Colis remis", "Parcel handed over")}</button></form>
           )}
           <ColisPhotos parcelId={p.parcel_id} photos={photos.get(p.ref) ?? []} />
         </div>

@@ -6,7 +6,7 @@ import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import { smsLink, waLink } from "@/lib/phone";
-import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, fcfa, routeText } from "@/lib/roles";
+import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, routeText } from "@/lib/roles";
 import { cancelRide, declareLost, rateRide, requestRide, returnedLost } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ type Params = { from?: string; to?: string; s1?: string; s2?: string; at?: strin
 const OPEN = ["demande", "acceptee", "arrivee", "en_cours"];
 
 export default async function VtcPage({ searchParams }: { searchParams: Params }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   await supabase.rpc("vtc_sweep");
   const {
@@ -92,7 +92,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
               <form action={cancelRide}>
                 <input type="hidden" name="ride" value={r.id} />
                 <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">{tr("Annuler la course", "Cancel the ride")}</button>
-                <span className="ml-2 text-xs text-navy/60">{fee === 0 ? tr("Remboursement intégral", "Full refund") : `${tr("Frais de", "Fee of")} ${fcfa(fee)}`}{booked && fee === 0 ? tr(", gratuit jusqu'à 2 h avant", ", free up to 2 h before") : ""}</span>
+                <span className="ms-2 text-xs text-navy/60">{fee === 0 ? tr("Remboursement intégral", "Full refund") : `${tr("Frais de", "Fee of")} ${fcfa(fee)}`}{booked && fee === 0 ? tr(", gratuit jusqu'à 2 h avant", ", free up to 2 h before") : ""}</span>
               </form>
             )}
           </section>
@@ -117,13 +117,13 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
             <p className="text-sm"><b>{[from, ...stops, to].join(" → ")}</b> · {quotes[0].distance_km} {tr("km · environ", "km · about")} {quotes[0].minutes} min · {at ? fmtDate(`${at}:00Z`) : tr("maintenant", "now")}</p>
             <div className="divide-y rounded border">
               {quotes.map((q) => (
-                <label key={q.category} className="flex items-center justify-between px-3 py-2"><span><input type="radio" name="category" value={q.category} defaultChecked={q.category === "standard"} className="mr-2" />{tx(VTC_CATEGORY_LABELS[q.category])}</span><b>{fcfa(q.price_fcfa)}</b></label>
+                <label key={q.category} className="flex items-center justify-between px-3 py-2"><span><input type="radio" name="category" value={q.category} defaultChecked={q.category === "standard"} className="me-2" />{tx(VTC_CATEGORY_LABELS[q.category])}</span><b>{fcfa(q.price_fcfa)}</b></label>
               ))}
             </div>
             <fieldset className="space-y-2 text-sm">
               <legend className="font-semibold">{tr("Pour qui ?", "Who is it for?")}</legend>
-              <label className="mr-4"><input type="radio" name="who" value="moi" defaultChecked className="mr-2" />{tr("Moi", "Me")}</label>
-              <label><input type="radio" name="who" value="autre" className="mr-2" />{tr("Un proche", "Someone else")}</label>
+              <label className="me-4"><input type="radio" name="who" value="moi" defaultChecked className="me-2" />{tr("Moi", "Me")}</label>
+              <label><input type="radio" name="who" value="autre" className="me-2" />{tr("Un proche", "Someone else")}</label>
               <FavPick label={tr("Mes favoris", "My favourites")} items={people.map((p) => ({ id: p.id, label: p.name, values: { name: p.name, phone: p.phone ?? "" } }))} />
               <div className="flex flex-wrap gap-2">
                 <input name="name" maxLength={60} aria-label={tr("Nom du proche", "Their name")} placeholder={tr("Nom du proche", "Their name")} className="min-w-0 flex-1 rounded border px-3 py-2" />

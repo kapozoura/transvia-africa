@@ -5,7 +5,7 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { monthRange } from "@/lib/csv";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { ROLE_STATUS, VTC_CATEGORY_LABELS, VTC_MAINT_LABELS, dayPlus, fcfa } from "@/lib/roles";
+import { ROLE_STATUS, VTC_CATEGORY_LABELS, VTC_MAINT_LABELS, dayPlus } from "@/lib/roles";
 import { addFleetVehicle, addMaintenance, assignVehicle, deleteMaintenance, doneMaintenance, endAssignment, pauseVehicle, saveFleet } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ type Driver = { driver_id: string; full_name: string; phone: string | null; plat
 type Maint = { id: string; vehicle_id: string; plate: string; kind: string; due_on: string; done_on: string | null; cost_fcfa: number; note: string | null };
 
 export default async function FleetPage({ searchParams }: { searchParams: { mois?: string; ok?: string; error?: string } }) {
-  const { tr, tx, fmtDay } = getTr();
+  const { tr, tx, fmtDay, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -62,7 +62,7 @@ export default async function FleetPage({ searchParams }: { searchParams: { mois
       ) : (
         <>
           <form action={saveFleet} className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-4 shadow-sm">
-            <label className="text-sm font-semibold">{tr("Nom de la flotte", "Fleet name")} <input name="name" required minLength={2} maxLength={60} defaultValue={fleet ?? ""} className="ml-1 rounded border px-2 py-2 font-normal" /></label>
+            <label className="text-sm font-semibold">{tr("Nom de la flotte", "Fleet name")} <input name="name" required minLength={2} maxLength={60} defaultValue={fleet ?? ""} className="ms-1 rounded border px-2 py-2 font-normal" /></label>
             <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
           </form>
 

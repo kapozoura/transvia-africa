@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Prise en charge — Transvia Africa"
 
 // Ouverte par le QR code du passager, avec l'appareil photo du conducteur.
 export default function BoardPage({ searchParams }: { searchParams: { b?: string; c?: string; ok?: string; error?: string } }) {
-  const { en, tr } = getTr();
+  const { tr } = getTr();
   const ready = /^[0-9a-f-]{36}$/.test(searchParams.b ?? "") && /^\d{6}$/.test(searchParams.c ?? "");
   return (
     <div className="mx-auto max-w-xl space-y-4">
@@ -22,7 +22,7 @@ export default function BoardPage({ searchParams }: { searchParams: { b?: string
           <button className="w-full rounded bg-green-600 px-4 py-3 text-lg font-bold text-white" type="submit">{tr("Confirmer la montée", "Confirm boarding")}</button>
         </form>
       )}
-      <TicketScanner en={en} kind="covoiturage" />
+      <TicketScanner kind="covoiturage" />
       <p className="text-sm">{tr("Sans caméra, saisissez le code à 6 chiffres du passager dans Conducteur.", "Without a camera, enter the passenger's 6-digit code in Driver.")}</p>
     </div>
   );

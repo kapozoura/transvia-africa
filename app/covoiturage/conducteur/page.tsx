@@ -6,7 +6,7 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { CIRCLE_KINDS, DAYS, LUGGAGE, TRIP_NEEDS, TRIP_OPTIONS, TRIP_STATUS } from "@/lib/carpool";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { BOOKING_STATUS_LABELS, CITIES, ROLE_STATUS, fcfa } from "@/lib/roles";
+import { BOOKING_STATUS_LABELS, CITIES, ROLE_STATUS } from "@/lib/roles";
 import { addVehicle, boardPassenger, cancelSeries, cancelTrip, completeTrip, decideBooking, publishTrip, removeVehicle, updateTrip } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ type Stats = { trips: number; seats_offered: number; seats_sold: number; net_fcf
 type Vehicle = { id: string; plate: string; model: string; color: string; year: number; seats: number; approved: boolean };
 
 export default async function ConducteurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -97,14 +97,14 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
               <label>{tr("Bagage par personne", "Luggage per person")}<select name="luggage" defaultValue="moyen" className={field}>{Object.entries(LUGGAGE).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select></label>
             </div>
             <label className="block">{tr("Point de rencontre", "Meeting point")}<input name="meeting" required minLength={5} maxLength={200} placeholder={tr("Lieu connu et éclairé : station, gare, grande enseigne", "Well-known, well-lit place: petrol station, coach station, big store")} className={field} /></label>
-            <fieldset><legend>Options</legend><div className="mt-1 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_OPTIONS).map(([k, l]) => <label key={k}><input type="checkbox" name="option" value={k} className="mr-1" />{tx(l)}</label>)}</div></fieldset>
+            <fieldset><legend>Options</legend><div className="mt-1 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_OPTIONS).map(([k, l]) => <label key={k}><input type="checkbox" name="option" value={k} className="me-1" />{tx(l)}</label>)}</div></fieldset>
             <label className="block">{tr("Visible par", "Visible to")}<select name="audience" className={field}><option value="">{tr("Tout le monde", "Everyone")}</option>{women?.status === "valide" && <option value="femmes">{tr("Entre femmes", "Women only")}</option>}{circles.map((c) => <option key={c.id} value={c.id}>{tx(CIRCLE_KINDS[c.kind])} : {c.name}</option>)}</select></label>
             <fieldset><legend>{tr("Trajet régulier (facultatif)", "Regular trip (optional)")}</legend>
-              <div className="mt-1 flex flex-wrap items-center gap-3 font-normal">{DAYS.map(([n, l]) => <label key={n}><input type="checkbox" name="day" value={n} className="mr-1" />{tx(l)}</label>)}<label>{tr("pendant", "for")} <select name="weeks" className="rounded border px-2 py-1">{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} {tr("semaine(s)", "week(s)")}</option>)}</select></label></div>
+              <div className="mt-1 flex flex-wrap items-center gap-3 font-normal">{DAYS.map(([n, l]) => <label key={n}><input type="checkbox" name="day" value={n} className="me-1" />{tx(l)}</label>)}<label>{tr("pendant", "for")} <select name="weeks" className="rounded border px-2 py-1">{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} {tr("semaine(s)", "week(s)")}</option>)}</select></label></div>
               <p className="mt-1 text-xs font-normal">{tr("Un trajet est publié pour chaque jour coché, à partir de la date choisie et à la même heure.", "One trip is published for each ticked day, from the chosen date and at the same time.")}</p>
             </fieldset>
             <label className="block">{tr("Note pour les passagers (facultatif)", "Note for passengers (optional)")}<input name="note" maxLength={300} className={field} /></label>
-            <label className="block font-normal"><input type="checkbox" name="instant" defaultChecked className="mr-2" />{tr("Réservation immédiate, sans votre accord", "Instant booking, without your approval")}</label>
+            <label className="block font-normal"><input type="checkbox" name="instant" defaultChecked className="me-2" />{tr("Réservation immédiate, sans votre accord", "Instant booking, without your approval")}</label>
             <p className="text-xs font-normal">{tr("Le prix est plafonné : c'est un partage de frais. Un passager qui monte ou descend à une étape paie selon la distance. Heure d'Abidjan.", "The price is capped: this is cost sharing. A passenger who gets on or off at a stop pays according to the distance. Abidjan time.")}</p>
             <button className="w-full rounded bg-amber px-4 py-3 font-bold text-navy" type="submit">{tr("Publier", "Publish")}</button>
           </form>

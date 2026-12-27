@@ -5,7 +5,7 @@ import { bookBusRide } from "@/app/autocar/actions";
 import { frError } from "@/lib/errors";
 import { getFavorites } from "@/lib/favoris";
 import { getTr } from "@/lib/langue";
-import { VTC_CATEGORY_LABELS, VTC_STATUS_LABELS, VTC_ZONES, fcfa } from "@/lib/roles";
+import { VTC_CATEGORY_LABELS, VTC_STATUS_LABELS, VTC_ZONES } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 type Ride = { id: string; kind: string; status: string; launched: boolean; at: string; pickup: string; dropoff: string; price: number };
@@ -14,7 +14,7 @@ type Quote = { category: string; price_fcfa: number; distance_km: number; minute
 
 // VTC vers la gare ou depuis la gare, rattaché au billet : son heure suit celle de l'autocar.
 export default async function BusRides({ booking, query }: { booking: string; query: { vtc?: string; zone?: string; station?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const o = (((await supabase.rpc("bus_ride_options", { p_booking: booking })).data ?? []) as Options[])[0];
   if (!o || (!o.can_go && !o.can_back && o.rides.length === 0)) return null;
@@ -50,7 +50,7 @@ export default async function BusRides({ booking, query }: { booking: string; qu
             <form action={bookBusRide} className="mt-3 space-y-3 border-t pt-3">
               <input type="hidden" name="booking" value={booking} /><input type="hidden" name="kind" value={k} /><input type="hidden" name="zone" value={query.zone} /><input type="hidden" name="station" value={query.station ?? ""} />
               <p><b>{quotes[0].pickup} → {quotes[0].dropoff}</b> · {quotes[0].distance_km} km · {tr("environ", "about")} {quotes[0].minutes} min<br />{tr("Prise en charge :", "Pick-up:")} <b>{fmtDate(quotes[0].at)}</b></p>
-              <div className="divide-y rounded border">{quotes.map((q) => <label key={q.category} className="flex items-center justify-between px-3 py-2"><span><input type="radio" name="category" value={q.category} defaultChecked={q.category === "standard"} className="mr-2" />{tx(VTC_CATEGORY_LABELS[q.category])}</span><b>{fcfa(q.price_fcfa)}</b></label>)}</div>
+              <div className="divide-y rounded border">{quotes.map((q) => <label key={q.category} className="flex items-center justify-between px-3 py-2"><span><input type="radio" name="category" value={q.category} defaultChecked={q.category === "standard"} className="me-2" />{tx(VTC_CATEGORY_LABELS[q.category])}</span><b>{fcfa(q.price_fcfa)}</b></label>)}</div>
               <PayBy service="vtc" />
               <button className="w-full rounded bg-amber px-4 py-3 font-bold text-navy" type="submit">{tr("Réserver et payer le VTC", "Book and pay for the ride")}</button>
               <p className="text-xs text-navy/60">{k === "aller" ? tr("Arrivée prévue à la gare 45 minutes avant le départ.", "Expected at the station 45 minutes before departure.") : tr("Le chauffeur vous attend 20 minutes après l'arrivée prévue.", "The driver meets you 20 minutes after the expected arrival.")} {tr("Si la compagnie change l'horaire ou annonce un retard, l'heure du VTC change aussi, tant que le chauffeur n'est pas parti. Si elle annule le départ, le VTC est remboursé.", "If the company changes the time or announces a delay, the ride time changes too, as long as the driver has not left. If it cancels the departure, the ride is refunded.")}</p>

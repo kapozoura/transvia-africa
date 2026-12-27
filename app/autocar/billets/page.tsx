@@ -2,13 +2,13 @@ import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { BusBooking } from "@/lib/bus";
-import { BUS_BOOKING_LABELS, fcfa } from "@/lib/roles";
+import { BUS_BOOKING_LABELS } from "@/lib/roles";
 import { cancelBusBooking } from "../actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function BilletsPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const { data, error } = await createClient().rpc("bus_my_bookings");
   const list = (data ?? []) as BusBooking[];
   return (

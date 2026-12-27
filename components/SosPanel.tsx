@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useTr } from "@/components/Langue";
 import { createClient } from "@/lib/supabase/client";
 
 type Contact = { id: string; name: string; phone: string };
 const NUMBERS = [["Police", "110"], ["Pompiers", "180"], ["SAMU", "185"]];
 
-export default function SosPanel({ service, objectId, label, contacts, open, en = false }: { service?: string; objectId?: string; label?: string; contacts: Contact[]; open: boolean; en?: boolean }) {
-  const tr = (fr: string, e: string) => (en ? e : fr);
+export default function SosPanel({ service, objectId, label, contacts, open }: { service?: string; objectId?: string; label?: string; contacts: Contact[]; open: boolean }) {
+  const { tr } = useTr();
   const [step, setStep] = useState<"idle" | "confirm" | "sent">(open ? "sent" : "idle");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -72,7 +73,7 @@ export default function SosPanel({ service, objectId, label, contacts, open, en 
         <div role="status" className="space-y-2 rounded bg-red-50 p-3 text-sm">
           <p className="font-bold">{tr("Alerte envoyée à Transvia.", "Alert sent to Transvia.")} {where}</p>
           <p>{tr("Transvia n'est pas un service de secours et ne peut pas garantir une réponse immédiate.", "Transvia is not an emergency service and cannot guarantee an immediate answer.")}</p>
-          {contacts.map((c) => <a key={c.id} href={`sms:${c.phone}?body=${text}`} className="mr-2 inline-block rounded bg-navy px-3 py-2 font-bold text-white">{tr("SMS à", "Text")} {c.name}</a>)}
+          {contacts.map((c) => <a key={c.id} href={`sms:${c.phone}?body=${text}`} className="me-2 inline-block rounded bg-navy px-3 py-2 font-bold text-white">{tr("SMS à", "Text")} {c.name}</a>)}
           <div className="flex flex-wrap gap-3 pt-1">
             {!place && <button type="button" onClick={locate} className="font-semibold underline">{tr("Envoyer ma position", "Send my location")}</button>}
             <button type="button" disabled={busy} onClick={cancel} className="font-semibold underline">{tr("Je suis en sécurité, annuler l'alerte", "I am safe, cancel the alert")}</button>

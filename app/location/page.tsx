@@ -4,7 +4,7 @@ import PayBy from "@/components/PayBy";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, RENTAL_KIND_LABELS, dayPlus, fcfa } from "@/lib/roles";
+import { CITIES, RENTAL_KIND_LABELS, dayPlus } from "@/lib/roles";
 import { requestRental } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ type Offer = { id: string; kind: string; model: string; area: string; descriptio
   driver_fee_day_fcfa: number | null; days: number; rental_fcfa: number; deposit_fcfa: number; stars: number | null; ratings: number };
 
 export default async function LocationPage({ searchParams }: { searchParams: SP }) {
-  const { en, tr, tx, fmtDay } = getTr();
+  const { tr, tx, fmtDay, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -50,7 +50,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
         <label className="text-sm font-semibold">{tr("Ville", "City")}
           <select name="city" defaultValue={city} className="mt-1 w-full rounded border px-2 py-2">{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
         </label>
-        <label className="text-sm font-semibold">{tr("Du", "From")}
+        <label className="text-sm font-semibold">{tr("Du", "First day")}
           <input name="start" type="date" required min={dayPlus(0)} defaultValue={start} className="mt-1 w-full rounded border px-2 py-2" />
         </label>
         <label className="text-sm font-semibold">{tr("Au (inclus)", "To (included)")}
@@ -78,7 +78,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
             </div>
             <p className="font-extrabold">{fcfa(o.rental_fcfa)} <span className="text-sm font-normal">{tr("pour", "for")} {o.days} {tr("jour", "day")}{o.days > 1 ? "s" : ""}</span></p>
           </div>
-          <RentalPhotos en={en} photos={photosOf(o.id)} alt={o.model} removable={["admin", "fondateur"].includes(me?.staff_role ?? "") ? "admin" : undefined} />
+          <RentalPhotos photos={photosOf(o.id)} alt={o.model} removable={["admin", "fondateur"].includes(me?.staff_role ?? "") ? "admin" : undefined} />
           {o.description && <p className="text-sm">{o.description}</p>}
           <p className="text-sm text-navy/70">{fcfa(o.price_day_fcfa)} {tr("par jour", "per day")}{driver ? ` ${tr("+ chauffeur", "+ driver")} ${fcfa(o.driver_fee_day_fcfa)} ${tr("par jour · sans caution", "per day · no deposit")}` : o.deposit_fcfa > 0 ? ` ${tr("· caution", "· deposit")} ${fcfa(o.deposit_fcfa)}${tr(", rendue après un retour sans problème", ", returned after a return without problems")}` : tr(" · sans caution", " · no deposit")}</p>
           {o.mine ? <p className="text-sm font-bold text-amber-700">{tr("Votre annonce", "Your listing")}</p> : me?.id_verified ? (
@@ -89,7 +89,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
               {!driver && (
                 <>
                   <input name="license" required minLength={5} placeholder={tr("Numéro de votre permis", "Your licence number")} aria-label={tr("Numéro de votre permis", "Your licence number")} className="w-full rounded border px-3 py-2 sm:w-72" />
-                  <label className="block text-sm"><input type="checkbox" name="license_ok" required className="mr-2" />{tr("Je certifie que mon permis", "I certify that my licence")} {o.kind === "camion" ? "C " : ""}{tr("est valide et que je conduirai moi-même.", "is valid and that I will drive myself.")}</label>
+                  <label className="block text-sm"><input type="checkbox" name="license_ok" required className="me-2" />{tr("Je certifie que mon permis", "I certify that my licence")} {o.kind === "camion" ? "C " : ""}{tr("est valide et que je conduirai moi-même.", "is valid and that I will drive myself.")}</label>
                 </>
               )}
 <PayBy service="location" />

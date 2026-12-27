@@ -8,14 +8,13 @@ import SeatMap from "@/components/SeatMap";
 import type { BusInfo } from "@/lib/bus";
 import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
-import { fcfa } from "@/lib/roles";
 import { bookBus, hideComment, holdSeats, releaseSeats } from "../actions";
 
 export const dynamic = "force-dynamic";
 type Comment = { id: string | null; stars: number; comment: string; reply: string | null };
 
 export default async function SeatPage({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate, en } = getTr();
+  const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
   const { data: info } = await supabase.rpc("bus_departure_info", { p_departure: params.id });
   const dep = ((info ?? []) as BusInfo[])[0];
@@ -50,7 +49,7 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
           ) : (
             <>
               <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-amber bg-white p-4 shadow-sm">
-                <div><p className="font-bold">{`${tr("Siège", "Seat")}${hold.seats.length > 1 ? "s" : ""} ${hold.seats.join(", ")} ${tr("pour vous", "for you")}`}</p><HoldTimer until={hold.expires_at} en={en} /></div>
+                <div><p className="font-bold">{`${tr("Siège", "Seat")}${hold.seats.length > 1 ? "s" : ""} ${hold.seats.join(", ")} ${tr("pour vous", "for you")}`}</p><HoldTimer until={hold.expires_at} /></div>
                 <form action={releaseSeats}><input type="hidden" name="departure" value={dep.id} /><button className="text-sm font-semibold underline" type="submit">{tr("Changer de sièges", "Change seats")}</button></form>
               </section>
               <form action={bookBus} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">

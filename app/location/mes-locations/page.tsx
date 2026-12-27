@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
-import { RENTAL_KIND_LABELS, RENTAL_STATUS_LABELS, fcfa } from "@/lib/roles";
+import { RENTAL_KIND_LABELS, RENTAL_STATUS_LABELS } from "@/lib/roles";
 import { cancelRental, declareReturn, openDispute, rateRental } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ type Vehicle = { model: string; kind: string; plate: string; city: string; area:
 const OPEN = ["demandee", "acceptee", "en_cours", "litige"];
 
 export default async function MesLocationsPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { en, tr, tx, fmtDay } = getTr();
+  const { tr, tx, fmtDay, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -50,15 +50,15 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
         return (
           <section key={b.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
             <p className="font-bold">{v?.model} <span className="text-sm font-normal">· {v ? tx(RENTAL_KIND_LABELS[v.kind]) : ""} {v?.plate} · {v?.area}, {v?.city}</span></p>
-            <p className="text-sm text-navy/70">{tr("Du", "From")} {fmtDay(b.start_date)} {tr("au", "to")} {fmtDay(b.end_date)} · {b.with_driver ? tr("avec chauffeur", "with driver") : tr("sans chauffeur", "without driver")} · {fcfa(b.rental_fcfa)}{b.deposit_fcfa > 0 ? ` ${tr("+ caution", "+ deposit")} ${fcfa(b.deposit_fcfa)}` : ""} · {b.ref}</p>
+            <p className="text-sm text-navy/70">{tr("Du", "from")} {fmtDay(b.start_date)} {tr("au", "to")} {fmtDay(b.end_date)} · {b.with_driver ? tr("avec chauffeur", "with driver") : tr("sans chauffeur", "without driver")} · {fcfa(b.rental_fcfa)}{b.deposit_fcfa > 0 ? ` ${tr("+ caution", "+ deposit")} ${fcfa(b.deposit_fcfa)}` : ""} · {b.ref}</p>
             <p className="text-sm font-bold">{tx(RENTAL_STATUS_LABELS[b.status])}</p>
             {x?.name && <p className="text-sm">{tr("Loueur :", "Owner:")} <b>{x.name}</b>{x.phone ? <> · <a href={`tel:${x.phone}`} className="underline">{x.phone}</a></> : null}</p>}
             {x?.code && <p className="rounded bg-amber/20 p-2 text-sm">{tr("Code de remise :", "Handover code:")} <b className="text-lg tracking-widest">{x.code}</b><br />{tr("Donnez-le au loueur seulement après avoir vu le véhicule et relevé le compteur ensemble.", "Give it to the owner only after you have seen the vehicle and read the odometer together.")}</p>}
             {b.start_km !== null && <p className="text-sm">{tr("Départ :", "Start:")} {b.start_km} km{b.start_note ? ` · ${b.start_note}` : ""}{b.end_km !== null ? ` ${tr("· Retour :", "· Return:")} ${b.end_km} km` : ""}</p>}
             {["acceptee", "en_cours", "litige", "terminee"].includes(b.status) && (
               <div className="space-y-2 rounded border p-3">
-                <RentalPhotos en={en} title={tr("État des lieux au départ", "Condition at pick-up")} photos={photosOf(b.id, "depart")} alt={tr("État au départ", "Condition at pick-up")} add={["acceptee", "en_cours"].includes(b.status) ? b.id : undefined} step="depart" />
-                {b.status !== "acceptee" && <RentalPhotos en={en} title={tr("État des lieux au retour", "Condition at return")} photos={photosOf(b.id, "retour")} alt={tr("État au retour", "Condition at return")} add={["en_cours", "litige"].includes(b.status) ? b.id : undefined} step="retour" />}
+                <RentalPhotos title={tr("État des lieux au départ", "Condition at pick-up")} photos={photosOf(b.id, "depart")} alt={tr("État au départ", "Condition at pick-up")} add={["acceptee", "en_cours"].includes(b.status) ? b.id : undefined} step="depart" />
+                {b.status !== "acceptee" && <RentalPhotos title={tr("État des lieux au retour", "Condition at return")} photos={photosOf(b.id, "retour")} alt={tr("État au retour", "Condition at return")} add={["en_cours", "litige"].includes(b.status) ? b.id : undefined} step="retour" />}
                 {b.status !== "terminee" && <p className="text-xs text-navy/60">{tr("Photographiez les quatre côtés, l'intérieur et le compteur. Les photos servent de preuve en cas de problème : elles ne s'effacent pas.", "Photograph the four sides, the inside and the odometer. Photos are used as proof if there is a problem: they cannot be deleted.")}</p>}
               </div>
             )}
@@ -69,7 +69,7 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
             {["demandee", "acceptee"].includes(b.status) && (
               <form action={cancelRental}><input type="hidden" name="booking" value={b.id} />
                 <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">{tr("Annuler", "Cancel")}</button>
-                <span className="ml-2 text-xs text-navy/60">{b.status === "demandee" ? tr("Remboursement intégral", "Full refund") : tr("Gratuit jusqu'à 24 h avant le premier jour, puis 50 % de la location", "Free up to 24 h before the first day, then 50% of the rental")}</span></form>
+                <span className="ms-2 text-xs text-navy/60">{b.status === "demandee" ? tr("Remboursement intégral", "Full refund") : tr("Gratuit jusqu'à 24 h avant le premier jour, puis 50 % de la location", "Free up to 24 h before the first day, then 50% of the rental")}</span></form>
             )}
             {b.status === "en_cours" && (
               <div className="space-y-2">

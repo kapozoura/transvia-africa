@@ -6,14 +6,13 @@ import { notFound } from "next/navigation";
 import CarpoolNav from "@/components/CarpoolNav";
 import { CIRCLE_KINDS, LUGGAGE, TRIP_NEEDS, TRIP_OPTIONS, type Trip } from "@/lib/carpool";
 import { createClient } from "@/lib/supabase/server";
-import { fcfa } from "@/lib/roles";
 import { bookTrip } from "../../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Trajet en covoiturage — Transvia Africa" };
 
 export default async function TripPage({ params, searchParams }: { params: { id: string }; searchParams: { from?: string; to?: string; ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate, fmtDay, driverLevel } = getTr();
+  const { tr, tx, fmtDate, fmtDay, driverLevel, fcfa } = getTr();
   if (!/^[0-9a-f-]{36}$/.test(params.id)) notFound();
   const supabase = createClient();
   const [{ data }, { data: ratingRows }] = await Promise.all([
@@ -51,7 +50,7 @@ export default async function TripPage({ params, searchParams }: { params: { id:
             <label>{tr("Places (reste", "Seats (")} {t.seats_left})<input name="seats" type="number" required min={1} max={t.seats_left} defaultValue={1} className={field} /></label>
             <label>{tr("Bagage par personne", "Luggage per person")}<select name="luggage" className={field}>{Object.entries(LUGGAGE).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select></label>
           </div>
-          <fieldset><legend>{tr("Besoin particulier", "Special need")}</legend><div className="mt-1 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_NEEDS).map(([k, l]) => <label key={k}><input type="checkbox" name="need" value={k} className="mr-1" />{tx(l)}</label>)}</div></fieldset>
+          <fieldset><legend>{tr("Besoin particulier", "Special need")}</legend><div className="mt-1 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_NEEDS).map(([k, l]) => <label key={k}><input type="checkbox" name="need" value={k} className="me-1" />{tx(l)}</label>)}</div></fieldset>
           <p className="font-normal">{t.instant_booking ? tr("Confirmation immédiate. Si votre bagage ou votre besoin dépasse ce que le trajet prévoit, le conducteur doit d'abord accepter.", "Instant confirmation. If your luggage or need goes beyond what the trip offers, the driver must accept first.") : tr("Le conducteur doit accepter votre demande. S'il refuse, vous êtes remboursé.", "The driver must accept your request. If they refuse, you are refunded.")}</p>
 <PayBy service="covoiturage" />
           <button name="series" value="non" className="w-full rounded bg-amber px-4 py-3 font-bold text-navy">{tr("Réserver et payer", "Book and pay")}</button>

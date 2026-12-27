@@ -84,11 +84,12 @@ const TAILS: Record<string, string> = {
   "Collez une étiquette sur chacun, puis déposez-les au point relais choisi.": "Stick a label on each one, then drop them at the pick-up point you chose.", "Collez une étiquette sur chacun, puis déposez-les en gare au moins 1 h avant le départ.": "Stick a label on each one, then drop them at the station at least 1 h before departure.",
 };
 
-export function toEn(text: string): string {
-  if (LABELS[text]) return LABELS[text];
+// w : passe de l'anglais à une autre langue.
+export function toEn(text: string, w: (en: string) => string = (s) => s): string {
+  if (LABELS[text]) return w(LABELS[text]);
   for (const [re, en] of PATTERNS) {
     const m = re.exec(text);
-    if (m) return en.replace(/\$(\d)/g, (_, n) => TAILS[m[Number(n)]] ?? LABELS[m[Number(n)]] ?? m[Number(n)]);
+    if (m) return w(en).replace(/\$(\d)/g, (_, n) => { const part = m[Number(n)], known = TAILS[part] ?? LABELS[part]; return known ? w(known) : part; });
   }
-  return text;
+  return w(text); // même mot en français et en anglais
 }

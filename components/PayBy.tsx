@@ -1,5 +1,4 @@
 import { getTr } from "@/lib/langue";
-import { fcfa } from "@/lib/roles";
 import PinField from "@/components/PinField";
 import { createClient } from "@/lib/supabase/server";
 
@@ -7,7 +6,7 @@ type Choice = { id: string; name: string; left_fcfa: number | null; threshold_fc
 
 // Code promo pour tous, et « Payé par » quand une entreprise peut payer ce service pour la personne connectée.
 export default async function PayBy({ service, reason = true }: { service: string; reason?: boolean }) {
-  const { tr } = getTr();
+  const { tr, fcfa } = getTr();
   const list = ((await createClient().rpc("corp_choices", { p_service: service })).data ?? []) as Choice[];
   const limits = list.filter((c) => c.threshold_fcfa !== null);
   return (
@@ -15,7 +14,7 @@ export default async function PayBy({ service, reason = true }: { service: strin
       <label className="flex flex-wrap items-center gap-2 font-semibold">{tr("Code promo", "Promo code")} <input name="promo" maxLength={30} autoComplete="off" placeholder={tr("Facultatif", "Optional")} className="w-40 rounded border px-2 py-2 font-normal uppercase placeholder:normal-case" /></label>
       {list.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <label className="font-semibold">{tr("Payé par", "Paid by")} <select name="company" className="ml-1 max-w-full rounded border px-2 py-2 font-normal"><option value="">{tr("Mon Wallet", "My Wallet")}</option>{list.map((c) => <option key={c.id} value={c.id}>{c.name}{c.left_fcfa === null ? "" : ` ${tr("(reste", "(")} ${fcfa(c.left_fcfa)} ${tr("ce mois)", "left this month)")}`}</option>)}</select></label>
+          <label className="font-semibold">{tr("Payé par", "Paid by")} <select name="company" className="ms-1 max-w-full rounded border px-2 py-2 font-normal"><option value="">{tr("Mon Wallet", "My Wallet")}</option>{list.map((c) => <option key={c.id} value={c.id}>{c.name}{c.left_fcfa === null ? "" : ` ${tr("(reste", "(")} ${fcfa(c.left_fcfa)} ${tr("ce mois)", "left this month)")}`}</option>)}</select></label>
           {reason && <input name="corp_reason" maxLength={200} aria-label={tr("Motif pour l'entreprise", "Reason for the company")} placeholder={tr("Motif pour l'entreprise (facultatif)", "Reason for the company (optional)")} className="min-w-0 flex-1 rounded border px-2 py-2" />}
         </div>
       )}

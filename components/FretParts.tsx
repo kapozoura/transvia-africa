@@ -1,11 +1,10 @@
 import { acceptMission, addTruck, assignMission, carrierCancel, deliverMission, openClaim, pauseTruck, rateMission, sendOffer, startMission, withdrawOffer } from "@/app/fret/actions";
-import { toEn } from "@/lib/en";
 import { getTr } from "@/lib/langue";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import VehicleDocuments from "@/components/VehicleDocuments";
 import type { Doc } from "@/lib/documents";
 import { num, type Job, type OpenMission, type Person, type Truck } from "@/lib/fret";
-import { FRET_CARGO_LABELS, FRET_CLAIM_LABELS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS, fcfa } from "@/lib/roles";
+import { FRET_CARGO_LABELS, FRET_CLAIM_LABELS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS } from "@/lib/roles";
 
 const card = "space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm";
 const field = "rounded border px-2 py-2";
@@ -25,32 +24,34 @@ function Crew({ trucks, drivers, truck, driver }: { trucks: { id: string; plate:
 
 export const driverChoices = (people: Person[], me = "Moi-même"): Drivers => people.filter((p) => p.status === "active" && !p.problem).map((p) => ({ id: p.driver_id, name: p.me ? me : p.full_name }));
 
-export function RateForm({ mission, from, who, en = false }: { mission: string; from: string; who: string; en?: boolean }) {
+export function RateForm({ mission, from, who }: { mission: string; from: string; who: string }) {
+  const { tr } = getTr();
   return (
     <form action={rateMission} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="mission" value={mission} /><input type="hidden" name="from" value={from} />
-      <select name="stars" defaultValue="5" aria-label={en ? `Rate ${who}` : `Note pour ${who}`} className={field}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
-      <input name="comment" maxLength={300} aria-label={en ? "Comment" : "Commentaire"} placeholder={en ? "Comment (optional)" : "Commentaire (facultatif)"} className={`min-w-0 flex-1 ${field}`} />
-      <button className={navy} type="submit">{en ? "Rate" : "Noter"} {who}</button>
+      <select name="stars" defaultValue="5" aria-label={`${tr("Note pour", "Rate")} ${who}`} className={field}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
+      <input name="comment" maxLength={300} aria-label={tr("Commentaire", "Comment")} placeholder={tr("Commentaire (facultatif)", "Comment (optional)")} className={`min-w-0 flex-1 ${field}`} />
+      <button className={navy} type="submit">{tr("Noter", "Rate")} {who}</button>
     </form>
   );
 }
-export function ClaimForm({ mission, from, en = false }: { mission: string; from: string; en?: boolean }) {
+export function ClaimForm({ mission, from }: { mission: string; from: string }) {
+  const { tr, tx } = getTr();
   return (
     <details>
-      <summary className="cursor-pointer font-semibold underline">{en ? "Report a problem" : "Signaler un problème"}</summary>
+      <summary className="cursor-pointer font-semibold underline">{tr("Signaler un problème", "Report a problem")}</summary>
       <form action={openClaim} className="mt-2 space-y-2">
         <input type="hidden" name="mission" value={mission} /><input type="hidden" name="from" value={from} />
-        <select name="kind" aria-label={en ? "Reason" : "Motif"} className={field}>{Object.entries(FRET_CLAIM_LABELS).map(([k, l]) => <option key={k} value={k}>{en ? toEn(l) : l}</option>)}</select>
-        <textarea name="description" required minLength={10} maxLength={1000} rows={3} aria-label="Description" placeholder={en ? "Explain what happened. Add photos to the shipment too." : "Expliquez ce qui s'est passé. Ajoutez aussi des photos sur la mission."} className="w-full rounded border px-3 py-2" />
-        <button className={navy} type="submit">{en ? "Open a dispute" : "Ouvrir un litige"}</button>
+        <select name="kind" aria-label={tr("Motif", "Reason")} className={field}>{Object.entries(FRET_CLAIM_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
+        <textarea name="description" required minLength={10} maxLength={1000} rows={3} aria-label="Description" placeholder={tr("Expliquez ce qui s'est passé. Ajoutez aussi des photos sur la mission.", "Explain what happened. Add photos to the shipment too.")} className="w-full rounded border px-3 py-2" />
+        <button className={navy} type="submit">{tr("Ouvrir un litige", "Open a dispute")}</button>
       </form>
     </details>
   );
 }
 
 export function TruckList({ trucks, docs, from, money }: { trucks: Truck[]; docs: Doc[]; from: string; money: boolean }) {
-  const { tr, tx, fmtDay } = getTr();
+  const { tr, tx, fmtDay, fcfa } = getTr();
   return (
     <section className="space-y-3">
       <h2 className="font-bold">{tr("Mes camions (", "My trucks (")}{trucks.length})</h2>
@@ -80,7 +81,7 @@ export function TruckList({ trucks, docs, from, money }: { trucks: Truck[]; docs
 }
 
 export function OpenList({ missions, from, drivers }: { missions: OpenMission[]; from: string; drivers?: Drivers }) {
-  const { tr, tx, fmtDay, starsText } = getTr();
+  const { tr, tx, fmtDay, starsText, fcfa } = getTr();
   return (
     <section className="space-y-3">
       <h2 className="font-bold">{tr("Demandes à prendre (", "Requests available (")}{missions.length})</h2>
@@ -112,7 +113,7 @@ export function OpenList({ missions, from, drivers }: { missions: OpenMission[];
 }
 
 export function JobCard({ m, from, photos, trucks, drivers }: { m: Job; from: string; photos: Photo[]; trucks?: Truck[]; drivers?: Drivers }) {
-  const { en, tr, tx, fmtDay } = getTr();
+  const { tr, tx, fmtDay, fcfa } = getTr();
   const active = m.status === "acceptee" || m.status === "en_cours";
   const who = <><input type="hidden" name="mission" value={m.id} /><input type="hidden" name="from" value={from} /></>;
   return (
@@ -145,9 +146,9 @@ export function JobCard({ m, from, photos, trucks, drivers }: { m: Job; from: st
           <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Confirmer la livraison", "Confirm the delivery")}</button>
         </form>
       )}
-      <ColisPhotos en={en} service="fret" parcelId={m.id} photos={photos} />
-      {m.status === "livree" && (m.rated ? <p>{tr("Client noté :", "Customer rated:")} {m.rated} ★</p> : <RateForm en={en} mission={m.id} from={from} who={tr("le client", "the customer")} />)}
-      {m.claim_open ? <p className="font-semibold">{tr("Votre litige est en cours d'examen.", "Your dispute is being reviewed.")}</p> : m.can_claim && <ClaimForm en={en} mission={m.id} from={from} />}
+      <ColisPhotos service="fret" parcelId={m.id} photos={photos} />
+      {m.status === "livree" && (m.rated ? <p>{tr("Client noté :", "Customer rated:")} {m.rated} ★</p> : <RateForm mission={m.id} from={from} who={tr("le client", "the customer")} />)}
+      {m.claim_open ? <p className="font-semibold">{tr("Votre litige est en cours d'examen.", "Your dispute is being reviewed.")}</p> : m.can_claim && <ClaimForm mission={m.id} from={from} />}
     </section>
   );
 }
