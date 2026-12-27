@@ -6,6 +6,13 @@ import { NextResponse, type NextRequest } from "next/server";
 // (variables d'environnement absentes), le site reste consultable.
 const PROTECTED_PREFIXES = ["/compte", "/wallet", "/admin", "/covoiturage", "/autocar", "/vtc", "/colis", "/fret", "/location", "/transports/titres", "/transports/operateur", "/transports/controle", "/auth/nouveau-mot-de-passe", "/documents", "/notifications", "/securite", "/signalements"];
 const TEAM_PREFIXES = ["/admin"];
+// Finance et Fondateur sont séparés de l'Admin. La base refuse de toute façon ce qui n'est pas permis.
+const TEAM_PAGES: Record<string, (path: string) => boolean> = {
+  fondateur: () => true,
+  admin: (p) => !/^\/admin\/(finance|fondateur)(\/|$)/.test(p),
+  finance: (p) => /^\/admin\/(pilotage|finance)(\/|$)/.test(p),
+  croissance: (p) => /^\/admin\/pilotage(\/|$)/.test(p),
+};
 
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -46,6 +53,7 @@ export async function middleware(request: NextRequest) {
   if (TEAM_PREFIXES.some((p) => path === p || path.startsWith(p + "/")) && user) {
     const { data: me } = await supabase.from("profiles").select("staff_role").eq("id", user.id).maybeSingle();
     if (!me || !me.staff_role) return NextResponse.redirect(new URL("/", request.url));
+    if (!TEAM_PAGES[me.staff_role]?.(path)) return NextResponse.redirect(new URL("/admin/pilotage", request.url));
     response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     response.headers.set("Cache-Control", "no-store");
   }
