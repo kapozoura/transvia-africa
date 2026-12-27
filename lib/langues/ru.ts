@@ -2411,6 +2411,8 @@ const W: Record<string, string> = {
   "Garage, note": "Мастерская, заметка",
   "d.": "дн.",
   "Bus": "Автобус",
+  "Parcel QR code": "QR-код для получения посылки",
+  "Parcel release code:": "Код получения:",
   "The trip": "Поездка",
   "The driver's driving (optional)": "Вождение водителя (необязательно)",
   "My driver file": "Моё дело водителя",

@@ -19,8 +19,8 @@ export default function PickupPass() {
   return (
     <section className="flex flex-col items-center gap-3 rounded-xl bg-white p-4 text-center shadow-sm">
       <p className="font-bold">{pass.parcel}</p>
-      <QrCode text={`${window.location.origin}/colis/scan?c=${pass.parcel}#${pass.code}`} label={tr("QR code de retrait", "Pick-up QR code")} />
-      <p>{tr("Code de retrait :", "Pick-up code:")} <b className="text-2xl tracking-widest">{pass.code}</b></p>
+      <QrCode text={`${window.location.origin}/colis/scan?c=${pass.parcel}#${pass.code}`} label={tr("QR code de retrait", "Parcel QR code")} />
+      <p>{tr("Code de retrait :", "Parcel release code:")} <b className="text-2xl tracking-widest">{pass.code}</b></p>
       <p className="text-sm">{tr("Montrez ce QR code, ou donnez le code, seulement au moment où on vous remet le colis. Ne le partagez avec personne d'autre.", "Show this QR code, or give the code, only when the parcel is handed to you. Do not share it with anyone else.")}</p>
       <a href={`/suivi?ref=${pass.parcel}`} className="rounded bg-navy px-4 py-2 font-bold text-white">{tr("Suivre le colis", "Track the parcel")}</a>
     </section>

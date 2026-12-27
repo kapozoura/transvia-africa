@@ -160,4 +160,6 @@ export const CLIENT_WORDS: string[] = [
   "Scan a parcel label or the recipient's QR code",
   "Pick-up QR code",
   "Pick-up code:",
+  "Parcel QR code",
+  "Parcel release code:",
 ];

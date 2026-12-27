@@ -2411,6 +2411,8 @@ const W: Record<string, string> = {
   "Garage, note": "الورشة، ملاحظة",
   "d.": "يوم",
   "Bus": "حافلة",
+  "Parcel QR code": "رمز QR لاستلام الطرد",
+  "Parcel release code:": "رمز استلام الطرد:",
   "The trip": "الرحلة",
   "The driver's driving (optional)": "قيادة السائق (اختياري)",
   "My driver file": "ملف السائق",

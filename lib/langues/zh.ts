@@ -2411,6 +2411,8 @@ const W: Record<string, string> = {
   "Garage, note": "修理厂、备注",
   "d.": "天",
   "Bus": "公交车",
+  "Parcel QR code": "取件二维码",
+  "Parcel release code:": "取件码：",
   "The trip": "行程",
   "The driver's driving (optional)": "司机的驾驶（可选）",
   "My driver file": "我的司机资料",
