@@ -869,6 +869,7 @@ const W: Record<string, string> = {
   "Person on site": "Pessoa no local",
   ": free": ": grátis",
   "It is too late for a home collection before this departure: drop the parcel at the station or choose another departure.": "Já é tarde para uma recolha ao domicílio antes desta partida: entregue a encomenda na estação ou escolha outra partida.",
+  "Test site: companies, trips, lines and listings marked “(essai)” are fictitious. No payment is real.": "Site em teste: as companhias, viagens, linhas e anúncios marcados «(essai)» são fictícios. Nenhum pagamento é real.",
   "At home:": "Ao domicílio:",
   "Pick-up point:": "Ponto de recolha:",
   " (no pick-up point open in this city)": " (nenhum ponto de recolha aberto nesta cidade)",

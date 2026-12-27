@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
-import { RENTAL_KIND_LABELS, RENTAL_STATUS_LABELS } from "@/lib/roles";
+import { nombre, RENTAL_KIND_LABELS, RENTAL_STATUS_LABELS } from "@/lib/roles";
 import { cancelRental, declareReturn, openDispute, rateRental } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +54,7 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
             <p className="text-sm font-bold">{tx(RENTAL_STATUS_LABELS[b.status])}</p>
             {x?.name && <p className="text-sm">{tr("Loueur :", "Owner:")} <b>{x.name}</b>{x.phone ? <> · <a href={`tel:${x.phone}`} className="underline">{x.phone}</a></> : null}</p>}
             {x?.code && <p className="rounded bg-amber/20 p-2 text-sm">{tr("Code de remise :", "Handover code:")} <b className="text-lg tracking-widest">{x.code}</b><br />{tr("Donnez-le au loueur seulement après avoir vu le véhicule et relevé le compteur ensemble.", "Give it to the owner only after you have seen the vehicle and read the odometer together.")}</p>}
-            {b.start_km !== null && <p className="text-sm">{tr("Départ :", "Start:")} {b.start_km} km{b.start_note ? ` · ${b.start_note}` : ""}{b.end_km !== null ? ` ${tr("· Retour :", "· Return:")} ${b.end_km} km` : ""}</p>}
+            {b.start_km !== null && <p className="text-sm">{tr("Départ :", "Start:")} {nombre(b.start_km)} km{b.start_note ? ` · ${b.start_note}` : ""}{b.end_km !== null ? ` ${tr("· Retour :", "· Return:")} ${nombre(b.end_km)} km` : ""}</p>}
             {["acceptee", "en_cours", "litige", "terminee"].includes(b.status) && (
               <div className="space-y-2 rounded border p-3">
                 <RentalPhotos title={tr("État des lieux au départ", "Condition at pick-up")} photos={photosOf(b.id, "depart")} alt={tr("État au départ", "Condition at pick-up")} add={["acceptee", "en_cours"].includes(b.status) ? b.id : undefined} step="depart" />

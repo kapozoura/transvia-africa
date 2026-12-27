@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
-import { configured } from "@/lib/roles";
+import { configured, DONNEES_ESSAI } from "@/lib/roles";
 import { signOut } from "@/app/auth/actions";
 import BottomNav from "@/components/BottomNav";
 import DocumentAlerts from "@/components/DocumentAlerts";
@@ -96,6 +96,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <ServiceStripe closed={closed} />
         <main className="mx-auto max-w-4xl px-4 py-6">
+          {DONNEES_ESSAI && <p role="note" className="mb-5 rounded-xl bg-amber/20 p-3 text-sm font-semibold print:hidden">{t("Site en test : les compagnies, trajets, lignes et annonces marqués « (essai) » sont fictifs. Aucun paiement n'est réel.", "Test site: companies, trips, lines and listings marked “(essai)” are fictitious. No payment is real.")}</p>}
           {blocked && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{t("Votre compte est bloqué :", "Your account is blocked:")} {blocked}. {t("Ce qui est déjà engagé va à son terme, mais rien de nouveau n'est possible.", "What is already booked goes ahead, but nothing new is possible.")} <Link href="/aide" className="underline">{t("Écrire à l'équipe", "Write to the team")}</Link></p>}
           {signedIn && <div className="print:hidden"><DocumentAlerts /></div>}
           {children}

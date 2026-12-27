@@ -869,6 +869,7 @@ const W: Record<string, string> = {
   "Person on site": "الشخص الموجود",
   ": free": ": مجاني",
   "It is too late for a home collection before this departure: drop the parcel at the station or choose another departure.": "فات وقت الاستلام من المنزل قبل هذه الرحلة: أودع الطرد في المحطة أو اختر رحلة أخرى.",
+  "Test site: companies, trips, lines and listings marked “(essai)” are fictitious. No payment is real.": "موقع تجريبي: الشركات والرحلات والخطوط والإعلانات التي تحمل كلمة «(essai)» وهمية. لا توجد أي مدفوعات حقيقية.",
   "At home:": "في المنزل:",
   "Pick-up point:": "نقطة استلام:",
   " (no pick-up point open in this city)": " (لا توجد نقطة استلام مفتوحة في هذه المدينة)",

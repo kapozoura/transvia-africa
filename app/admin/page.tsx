@@ -3,7 +3,7 @@ import AdminNav from "@/components/AdminNav";
 import DocumentLinks from "@/components/DocumentLinks";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { COLIS_PLACE_LABELS, RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
+import { nombre, COLIS_PLACE_LABELS, RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
 import Signature, { type Signed } from "@/components/Signature";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
 import { approveCarpoolVehicle, decideWomen, decideRelay, decideDocument, decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
@@ -206,7 +206,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
         {(trucks ?? []).map((t) => (
           <form key={t.id} action={approveTruck} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="truck" value={t.id} />
-            <p className="font-semibold">{t.plate} — {t.model} ({t.truck_type}, {t.payload_kg} kg)</p>
+            <p className="font-semibold">{t.plate} — {t.model} ({t.truck_type}, {nombre(t.payload_kg)} kg)</p>
             <DocumentLinks docs={ofCar(t.id)} />
             <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
@@ -257,7 +257,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
               <input type="hidden" name="booking" value={b.id} />
               <p className="font-semibold">{b.ref} — {v?.model} ({v?.plate}), du {fmtDay(b.start_date)} au {fmtDay(b.end_date)}</p>
               <p className="text-sm">{b.dispute_by ? (b.dispute_by === b.owner_id ? "Le loueur signale : " : "Le locataire signale : ") : ""}{b.dispute_note}</p>
-              {b.start_km !== null && <p className="text-sm">État au départ : {b.start_km} km{b.start_note ? ` · ${b.start_note}` : ""}</p>}
+              {b.start_km !== null && <p className="text-sm">État au départ : {nombre(b.start_km)} km{b.start_note ? ` · ${b.start_note}` : ""}</p>}
               <RentalPhotos title="Photos au départ" photos={rentalPhotos(b.id, "depart")} alt="État au départ" />
               <RentalPhotos title="Photos au retour" photos={rentalPhotos(b.id, "retour")} alt="État au retour" />
               <div className="flex flex-wrap gap-3 text-sm">

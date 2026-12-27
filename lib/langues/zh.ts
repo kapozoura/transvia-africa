@@ -869,6 +869,7 @@ const W: Record<string, string> = {
   "Person on site": "现场联系人",
   ": free": "：免费",
   "It is too late for a home collection before this departure: drop the parcel at the station or choose another departure.": "距发车时间太近，无法上门取件：请将包裹送到车站，或选择其他班次。",
+  "Test site: companies, trips, lines and listings marked “(essai)” are fictitious. No payment is real.": "测试网站：标有“(essai)”的公司、行程、线路和信息均为虚构，不产生任何真实付款。",
   "At home:": "上门：",
   "Pick-up point:": "代收点：",
   " (no pick-up point open in this city)": " （该城市没有开放的代收点）",
