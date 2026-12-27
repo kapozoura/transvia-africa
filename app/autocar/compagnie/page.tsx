@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 type Space = { id: string; name: string; phone: string | null; address: string | null; my_role: string };
 type Dep = { id: string; origin: string; destination: string; departs_at: string; arrives_at: string; price_fcfa: number; status: string; delay_min: number; sales_open: boolean; vehicle_id: string; plate: string; seats: number; sold: number; boarded: number; driver_id: string | null; driver_name: string | null; amount_fcfa: number };
+type Card = { id: string; problem: string | null; stars: number | null; ratings: number; trips: number; on_time: number };
 type Person = { id: string; full_name: string; phone: string | null; kind: string };
 type Stats = { done: number; seats_done: number; sold_done: number; net_fcfa: number; commission_fcfa: number; refunded_fcfa: number; upcoming: number; sold_upcoming: number; held_fcfa: number };
 type Rating = { booking_id: string; route: string; departs_at: string; stars: number; comment: string; reply: string | null; hidden: boolean; average: number; ratings: number };
@@ -40,20 +41,25 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
     : [[] as Dep[], [] as Person[], undefined, [] as Vehicle[], [] as Doc[]];
   const ratings = manager ? (((await supabase.rpc("bus_company_ratings")).data ?? []) as Rating[]) : [];
   const station = manager ? ((await supabase.rpc("bus_station_get")).data as string | null) : null;
+  const cards = new Map(manager ? (((await supabase.rpc("bus_driver_cards")).data ?? []) as Card[]).map((x) => [x.id, x]) : []);
   const drivers = people.filter((p) => p.kind === "chauffeur");
   const team = people.filter((p) => p.kind !== "chauffeur");
   const approved = cars.filter((v) => v.approved);
   const open = deps.filter((d) => ["programme", "en_route"].includes(d.status));
   const past = deps.filter((d) => !["programme", "en_route"].includes(d.status));
   const DriverSelect = ({ value }: { value?: string | null }) => (
-    <select name="driver" defaultValue={value ?? ""} aria-label={tr("Chauffeur", "Driver")} className="rounded border px-2 py-2"><option value="">{tr("Sans chauffeur", "No driver")}</option>{drivers.map((p) => <option key={p.id} value={p.id}>{p.full_name || tr("Sans nom", "No name")}</option>)}</select>
+    <select name="driver" defaultValue={value ?? ""} aria-label={tr("Chauffeur", "Driver")} className="w-44 max-w-full rounded border px-2 py-2"><option value="">{tr("Sans chauffeur", "No driver")}</option>{drivers.map((p) => <option key={p.id} value={p.id} disabled={Boolean(cards.get(p.id)?.problem) && p.id !== value}>{p.full_name || tr("Sans nom", "No name")}{cards.get(p.id)?.problem ? ` (${tr("dossier incomplet", "file incomplete")})` : ""}</option>)}</select>
   );
+
+  const DriverLine = ({ c }: { c?: Card }) => c ? (
+    <span className="block text-xs">{c.problem ? <b className="text-red-700">{tx(c.problem)}</b> : <span className="text-green-700">{tr("Dossier validé", "File approved")}</span>} · {c.stars ? `${c.stars} ★ (${c.ratings})` : tr("pas encore de note", "no rating yet")} · {c.trips} {tr("trajet(s) en 30 jours", "trip(s) in 30 days")}{c.trips > 0 ? `, ${Math.round((c.on_time / c.trips) * 100)} % ${tr("à l'heure", "on time")}` : ""}</span>
+  ) : null;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">{space?.name ?? tr("Espace compagnie", "Company space")}</h1>
-        <div className="flex gap-3 text-sm font-semibold"><Link href="/autocar/chauffeur" className="underline">{tr("Embarquement", "Boarding")}</Link>{space && <Link href="/autocar/gare" className="underline">{tr("Quais et objets trouvés", "Platforms and lost property")}</Link>}<Link href="/colis/gare" className="underline">{tr("Colis en gare", "Parcels at the station")}</Link></div>
+        <div className="flex flex-wrap gap-3 text-sm font-semibold"><Link href="/autocar/chauffeur" className="underline">{tr("Embarquement", "Boarding")}</Link>{space && <Link href="/autocar/gare" className="underline">{tr("Quais et objets trouvés", "Platforms and lost property")}</Link>}<Link href="/colis/gare" className="underline">{tr("Colis en gare", "Parcels at the station")}</Link>{space && <Link href="/colis/tournees" className="underline">{tr("Tournées des coursiers", "Courier rounds")}</Link>}</div>
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
@@ -164,7 +170,8 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
 
           <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
             <h2 className="text-base font-bold">{tr("Chauffeurs (", "Drivers (")}{drivers.length})</h2>
-            {drivers.map((p) => <form key={p.id} action={removeDriver} className="flex justify-between gap-2 border-t pt-2"><input type="hidden" name="person" value={p.id} /><span><b>{p.full_name || tr("Sans nom", "No name")}</b>{p.phone ? ` · ${p.phone}` : ""}</span><button className="font-semibold underline" type="submit">{tr("Retirer", "Remove")}</button></form>)}
+            {drivers.map((p) => <form key={p.id} action={removeDriver} className="flex justify-between gap-2 border-t pt-2"><input type="hidden" name="person" value={p.id} /><span><b>{p.full_name || tr("Sans nom", "No name")}</b>{p.phone ? ` · ${p.phone}` : ""}<DriverLine c={cards.get(p.id)} /></span><button className="self-start font-semibold underline" type="submit">{tr("Retirer", "Remove")}</button></form>)}
+            <p className="text-xs text-navy/60">{tr("Un chauffeur doit faire valider son permis et son certificat médical par Transvia avant un nouveau départ. Vous voyez l'état du dossier, pas les documents.", "A driver must have their licence and medical certificate approved by Transvia before a new departure. You see the state of the file, not the documents.")}</p>
             <form action={addDriver} className="flex flex-wrap gap-2 border-t pt-3"><input name="email" type="email" required aria-label={tr("E-mail du chauffeur", "Driver's e-mail")} placeholder={tr("E-mail de son compte Transvia", "E-mail of their Transvia account")} className="min-w-0 flex-1 rounded border px-2 py-2" /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Ajouter", "Add")}</button></form>
           </section>
         </>

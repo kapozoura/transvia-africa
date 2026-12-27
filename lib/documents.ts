@@ -7,5 +7,5 @@ export const findDoc = (docs: Doc[], subject: string, ref: string, label: string
   docs.find((d) => d.subject === subject && d.subject_ref === ref && d.label === label);
 // Même règle que doc_needs_expiry en base.
 export const needsExpiry = (subject: string, label: string) =>
-  subject !== "identite" && (/^(Assurance|Permis)/.test(label) || ["Visite technique", "Licence de transport", "Autorisation de l'autorité"].includes(label));
+  subject !== "identite" && (/^(Assurance|Permis)/.test(label) || ["Visite technique", "Licence de transport", "Autorisation de l'autorité", "Certificat médical"].includes(label));
 export const isBlocked = (doc: Doc, today: string) => doc.review === "refuse" || (doc.expires_on !== null && doc.expires_on < today);

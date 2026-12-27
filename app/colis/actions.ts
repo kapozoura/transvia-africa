@@ -66,8 +66,8 @@ export async function courierOnline(f: FormData) { const on = f.get("online") ==
 export async function takeMission(f: FormData) { await call(C, "colis_take_all", { p_leg: str(f, "leg") }, (n) => (Number(n) > 1 ? `${n} colis du même envoi acceptés : l'adresse est affichée ci-dessous.` : "Mission acceptée : l'adresse est affichée ci-dessous.")); }
 export async function untakeMission(f: FormData) { await call(C, "colis_untake", { p_leg: str(f, "leg") }, "Mission rendue : elle est proposée à d'autres coursiers."); }
 export async function pickParcel(f: FormData) { await call(C, "colis_pick", { p_leg: str(f, "leg"), p_code: str(f, "code"), p_weight: num(f, "weight") }, "Colis collecté : apportez-le à la gare."); }
-export async function deliverHome(f: FormData) { await call(C, "colis_deliver_signed", { p_mode: "domicile", p_departure: null, p_ref: null, p_leg: str(f, "leg"), p_otp: str(f, "otp"), p_name: str(f, "signer") || null, p_path: str(f, "signature") || null }, (n) => `Colis livré. ${n} FCFA sur votre Wallet.`); }
-export async function failDelivery(f: FormData) { await call(C, "colis_leg_fail", { p_leg: str(f, "leg"), p_reason: str(f, "reason") }, (back) => (back ? "Rapportez le colis à la gare : l'agent confirme et vous êtes payé." : "Échec noté. Repassez dans deux heures au plus tôt, l'expéditeur est prévenu.")); }
+export async function deliverHome(f: FormData) { await call(C, "colis_deliver_signed", { p_mode: "domicile", p_departure: null, p_ref: null, p_leg: str(f, "leg"), p_otp: str(f, "otp"), p_name: str(f, "signer") || null, p_path: str(f, "signature") || null }, (n) => (f.get("salaried") ? "Colis livré." : `Colis livré. ${n} FCFA sur votre Wallet.`)); }
+export async function failDelivery(f: FormData) { await call(C, "colis_leg_fail", { p_leg: str(f, "leg"), p_reason: str(f, "reason") }, (back) => (back ? (f.get("salaried") ? "Rapportez le colis à la gare : l'agent confirme." : "Rapportez le colis à la gare : l'agent confirme et vous êtes payé.") : "Échec noté. Repassez dans deux heures au plus tôt, l'expéditeur est prévenu.")); }
 
 // ---- Point relais ----
 const R = "/colis/relais";
@@ -77,3 +77,14 @@ export async function saveRelay(f: FormData) {
 export async function openRelay(f: FormData) { const on = f.get("active") === "oui"; await call(R, "colis_relay_open", { p_active: on }, on ? "Votre point relais accepte les nouveaux colis." : "Plus de nouveaux colis. Ceux déjà prévus restent à traiter."); }
 export async function relayReceive(f: FormData) { await call(R, "colis_relay_receive", { p_ref: str(f, "ref"), p_weight: num(f, "weight") }, (s) => (s === "depart" ? "Colis reçu : un coursier viendra le chercher." : "Colis reçu : remettez-le au destinataire contre son code.")); }
 export async function relayDeliver(f: FormData) { await call(R, "colis_deliver_signed", { p_mode: "relais", p_departure: null, p_ref: str(f, "ref"), p_leg: null, p_otp: str(f, "otp"), p_name: str(f, "signer") || null, p_path: str(f, "signature") || null }, "Colis remis. 200 FCFA sur votre Wallet."); }
+
+// ---- Coursiers salariés et tournées ----
+const back = (f: FormData) => `/colis/tournees?jour=${encodeURIComponent(str(f, "day"))}`;
+export async function saveStaff(f: FormData) { await call(back(f), "colis_staff_save", { p_email: str(f, "email"), p_profile: str(f, "person") || null, p_city: str(f, "city"), p_vehicle: str(f, "vehicle"), p_plate: str(f, "plate") }, "Coursier enregistré."); }
+export async function staffActive(f: FormData) { const on = f.get("active") === "oui"; await call(back(f), "colis_staff_active", { p_profile: str(f, "person"), p_active: on }, on ? "Coursier de retour." : "Coursier en congé : il termine ses colis, sans nouvelle tournée."); }
+export async function removeStaff(f: FormData) { await call(back(f), "colis_staff_remove", { p_profile: str(f, "person") }, "Coursier retiré de l'équipe."); }
+export async function assignRound(f: FormData) { await call(back(f), "colis_round_assign", { p_legs: f.getAll("leg").map(String), p_courier: str(f, "courier") || null, p_day: str(f, "day") || null }, (n) => `${n} colis ajouté(s) à la tournée. Le coursier est prévenu.`); }
+export async function dropFromRound(f: FormData) { await call(back(f), "colis_round_drop", { p_leg: str(f, "leg") }, "Colis retiré de la tournée."); }
+export async function releaseLeg(f: FormData) { await call(back(f), "colis_round_release", { p_leg: str(f, "leg") }, "Colis proposé aux coursiers indépendants."); }
+export async function moveInRound(f: FormData) { await call(back(f), "colis_round_move", { p_leg: str(f, "leg"), p_up: f.get("way") === "haut" }, "Ordre de la tournée modifié."); }
+export async function sortRound(f: FormData) { await call(back(f), "colis_round_sort", { p_courier: str(f, "courier"), p_day: str(f, "day") }, "Tournée classée par créneau."); }

@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const ADMIN = ["admin", "fondateur"];
 const PAGES: [string, string, string[]][] = [
-  ["/admin", "Validations", ADMIN], ["/admin/securite", "Sécurité", ADMIN], ["/admin/fret", "Litiges Fret", ADMIN], ["/admin/utilisateurs", "Utilisateurs", ADMIN], ["/admin/messages", "Messages reçus", ADMIN], ["/admin/ecrire", "Écrire", ADMIN], ["/admin/idees", "Idées", ADMIN],
+  ["/admin", "Validations", ADMIN], ["/admin/services", "Services", ADMIN], ["/admin/securite", "Sécurité", ADMIN], ["/admin/fret", "Litiges Fret", ADMIN], ["/admin/utilisateurs", "Utilisateurs", ADMIN], ["/admin/messages", "Messages reçus", ADMIN], ["/admin/ecrire", "Écrire", ADMIN], ["/admin/idees", "Idées", ADMIN],
   ["/admin/versements", "Versements", ADMIN], ["/admin/journal", "Journal", ADMIN], ["/admin/pilotage", "Tableaux de bord", [...ADMIN, "finance", "croissance"]], ["/admin/finance", "Finance", ["finance", "fondateur"]], ["/admin/croissance", "Croissance", ["croissance", "fondateur"]], ["/admin/avantages", "Avantages", ["croissance", "fondateur"]], ["/admin/fondateur", "Fondateur", ["fondateur"]],
 ];
 

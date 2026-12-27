@@ -2,11 +2,14 @@ import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { BUS_DEPARTURE_LABELS } from "@/lib/roles";
+import DocumentUpload from "@/components/DocumentUpload";
+import { DOC_COLUMNS, findDoc, type Doc } from "@/lib/documents";
 import { boardTicket, completeDeparture, reportDelay, startDeparture } from "../actions";
 
 export const dynamic = "force-dynamic";
 
 type Row = { booking_ref: string; seat_no: number; passenger_name: string; passenger_phone: string | null; baggage_extra: number; boarded_at: string | null };
+type Driving = { companies: string | null; problem: string | null; stars: number | null; ratings: number; trips: number; passengers: number; on_time: number };
 type Dep = { id: string; origin: string; destination: string; departs_at: string; status: string; delay_min: number };
 
 export default async function ChauffeurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
@@ -22,6 +25,9 @@ export default async function ChauffeurPage({ searchParams }: { searchParams: { 
       .or(company ? `driver_id.eq.${user!.id},company_id.eq.${company}` : `driver_id.eq.${user!.id}`).in("status", ["programme", "en_route"]).order("departs_at").limit(10),
     supabase.from("bus_departures").select("id, origin, destination, departs_at, status, delay_min").eq("driver_id", user!.id).eq("status", "termine").order("departs_at", { ascending: false }).limit(10),
   ]);
+  const card = (((await supabase.rpc("bus_my_driving")).data ?? []) as Driving[])[0];
+  const { data: papers } = card ? await supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).eq("subject", "role").eq("subject_ref", "chauffeur_autocar").is("replaced_at", null) : { data: null };
+  const docs = (papers ?? []) as Doc[];
   const deps = (open ?? []) as Dep[];
   const lists = await Promise.all(deps.map(async (d) => ((await supabase.rpc("bus_manifest", { p_departure: d.id })).data ?? []) as Row[]));
   return (
@@ -32,6 +38,20 @@ export default async function ChauffeurPage({ searchParams }: { searchParams: { 
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
+      {card && (
+        <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-base font-bold">{tr("Mon dossier de chauffeur", "My driver file")}</h2>{card.companies && <span>{card.companies}</span>}</div>
+          {card.problem ? <p className="rounded bg-amber/20 p-3 font-semibold">{tx(card.problem)}. {tr("Votre compagnie ne peut pas vous confier de nouveau départ.", "Your company cannot give you a new departure.")}</p> : <p className="font-semibold text-green-700">{tr("Dossier validé par Transvia.", "File approved by Transvia.")}</p>}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[[tr("Ma note", "My rating"), card.stars ? `${card.stars} ★ (${card.ratings})` : "—"], [tr("Trajets, 30 jours", "Trips, 30 days"), card.trips], [tr("Voyageurs, 30 jours", "Passengers, 30 days"), card.passengers], [tr("À l'heure", "On time"), card.trips > 0 ? `${Math.round((card.on_time / card.trips) * 100)} %` : "—"]].map(([l, v]) => <div key={l} className="rounded bg-sand p-2"><p className="text-xs">{l}</p><p className="font-extrabold">{v}</p></div>)}
+          </div>
+          <details open={Boolean(card.problem)}><summary className="cursor-pointer font-semibold">{tr("Mes documents", "My documents")}</summary>
+            {["Permis de conduire", "Certificat médical"].map((d) => <DocumentUpload key={d} subject="role" subjectRef="chauffeur_autocar" label={d} doc={findDoc(docs, "role", "chauffeur_autocar", d)} />)}
+            <p className="mt-2">{tr("Quand les deux documents sont ajoutés, envoyez votre demande de rôle « Chauffeur d'autocar » depuis", "Once both documents are added, send your request for the “Coach driver” role from")} <Link href="/compte" className="font-semibold underline">{tr("Mon compte", "My account")}</Link>. {tr("Pendant la vérification d'un document renouvelé, vous continuez à travailler.", "While a renewed document is being checked, you keep working.")}</p>
+          </details>
+          <p className="text-xs text-navy/60">{tr("Votre note vient des voyageurs, sans leur nom. À l'heure : 15 minutes de retard au plus.", "Your rating comes from passengers, without their names. On time: 15 minutes late at most.")}</p>
+        </section>
+      )}
       {deps.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun départ à venir. Votre compagnie doit vous rattacher (avec l'e-mail de ce compte), puis vous affecter à un départ.", "No upcoming departure. Your company must add you (with this account's e-mail), then assign you to a departure.")}</p>}
       {deps.map((d, i) => {
         const rows = lists[i];

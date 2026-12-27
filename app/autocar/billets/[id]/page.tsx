@@ -28,6 +28,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
   const [{ data: place }, { data: lostRows }] = await Promise.all([supabase.from("bus_departures").select("quay").eq("id", b.departure_id).maybeSingle(), supabase.rpc("bus_lost_mine", { p_booking: b.id })]);
   const lost = (lostRows ?? []) as { id: string; description: string; status: string; answer: string | null }[];
   const travelled = ["embarque", "arrive"].includes(b.status) && Date.parse(b.arrives_at) > Date.now() - 30 * 86400000;
+  const hasDriver = b.status === "arrive" && !rated && Boolean((await supabase.rpc("bus_has_driver", { p_booking: b.id })).data);
   const usable = ["confirme", "embarque"].includes(b.status);
   const origin = siteOrigin();
   return (
@@ -66,7 +67,9 @@ export default async function BilletPage({ params, searchParams }: { params: { i
           {rated ? <><p><b>{rated.stars} ★</b>{rated.comment ? ` · ${rated.comment}` : ""}</p>{rated.reply && <p>{tr("Réponse de la compagnie :", "Company's reply:")} {rated.reply}</p>}</> : (
             <form action={rateBus} className="space-y-2">
               <input type="hidden" name="booking" value={b.id} />
+              <p className="font-semibold">{tr("Le voyage", "The trip")}</p>
               <StarPick />
+              {hasDriver && <><p className="font-semibold">{tr("La conduite du chauffeur (facultatif)", "The driver's driving (optional)")}</p><StarPick name="driver_stars" required={false} /></>}
               <textarea name="comment" maxLength={300} rows={2} aria-label={tr("Commentaire", "Comment")} placeholder={tr("Commentaire (facultatif), visible sans votre nom", "Comment (optional), shown without your name")} className="w-full rounded border px-3 py-2" />
               <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Envoyer ma note", "Send my rating")}</button>
             </form>

@@ -148,4 +148,8 @@ export const CLIENT_WORDS: string[] = [
   "Top-up (simulation)",
   "Payment",
   "Refund",
+  "service paused for now.",
+  "Planned reopening:",
+  "What is already booked goes ahead.",
+  "Medical certificate",
 ];

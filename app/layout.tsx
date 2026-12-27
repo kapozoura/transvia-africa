@@ -11,8 +11,9 @@ import LangMenu from "@/components/LangMenu";
 import HeaderMenu from "@/components/HeaderMenu";
 import NotificationBell from "@/components/NotificationBell";
 import PwaSetup from "@/components/PwaSetup";
-import ServiceStripe from "@/components/ServiceStripe";
+import ServiceStripe, { type Closed } from "@/components/ServiceStripe";
 import { clientWords, getLang, getT } from "@/lib/i18n";
+import { getTr } from "@/lib/langue";
 import { dirOf } from "@/lib/langs";
 import { SERVICES } from "@/lib/services";
 
@@ -32,11 +33,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let blocked: string | null = null;
   let unread = 0;
   let latest = 0;
+  let closed: Closed[] = [];
   if (configured()) {
     const supabase = createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
+    const { fmtDate } = getTr();
+    closed = (((await supabase.rpc("svc_closed")).data ?? []) as Closed[]).map((c) => ({ ...c, until: c.until && fmtDate(c.until) }));
     signedIn = Boolean(user);
     if (user) {
       const [{ data }, { data: newest, count }] = await Promise.all([
@@ -90,7 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </HeaderMenu>
           </nav>
         </header>
-        <ServiceStripe />
+        <ServiceStripe closed={closed} />
         <main className="mx-auto max-w-4xl px-4 py-6">
           {blocked && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{t("Votre compte est bloqué :", "Your account is blocked:")} {blocked}. {t("Ce qui est déjà engagé va à son terme, mais rien de nouveau n'est possible.", "What is already booked goes ahead, but nothing new is possible.")} <Link href="/aide" className="underline">{t("Écrire à l'équipe", "Write to the team")}</Link></p>}
           {signedIn && <div className="print:hidden"><DocumentAlerts /></div>}

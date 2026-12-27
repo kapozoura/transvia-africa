@@ -27,7 +27,7 @@ export async function releaseSeats(formData: FormData) {
 }
 export async function rateBus(formData: FormData) {
   const id = str(formData, "booking");
-  const { error } = await createClient().rpc("bus_rate", { p_booking: id, p_stars: Number(formData.get("stars")), p_comment: str(formData, "comment") });
+  const { error } = await createClient().rpc("bus_rate", { p_booking: id, p_stars: Number(formData.get("stars")), p_comment: str(formData, "comment"), p_driver_stars: Number(formData.get("driver_stars")) || null });
   if (error) done(`/autocar/billets/${id}`, "error", frError(error));
   done(`/autocar/billets/${id}`, "ok", "Merci pour votre note.");
 }

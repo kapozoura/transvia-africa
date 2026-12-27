@@ -10,6 +10,7 @@ export const ROLE_LABELS: Record<string, string> = {
   point_relais: "Point relais",
   flotte_fret: "Entreprise de transport Fret (flotte)",
   chauffeur_fret_salarie: "Chauffeur Fret salarié",
+  chauffeur_autocar: "Chauffeur d'autocar",
 };
 
 export const ROLE_STATUS_LABELS: Record<string, string> = {

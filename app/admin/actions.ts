@@ -130,3 +130,14 @@ export async function decideDocument(formData: FormData) {
   if (error) done("error", frError(error));
   done("ok", "Décision sur le document enregistrée.");
 }
+
+async function service(fn: string, args: Record<string, unknown>, msg: string) {
+  const { error } = await createClient().rpc(fn, args);
+  revalidatePath("/", "layout");
+  redirect(`/admin/services?${error ? "error" : "ok"}=${encodeURIComponent(error ? frError(error) : msg)}`);
+}
+export async function closeService(f: FormData) {
+  const until = String(f.get("until") ?? "");
+  await service("svc_close", { p_service: String(f.get("service")), p_reason: String(f.get("reason") ?? ""), p_until: until ? `${until}:00Z` : null }, "Service suspendu. Les professionnels sont prévenus et le motif est affiché aux clients.");
+}
+export async function openService(f: FormData) { await service("svc_open", { p_service: String(f.get("service")) }, "Service rouvert."); }
