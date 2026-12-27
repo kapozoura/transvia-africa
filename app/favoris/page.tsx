@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getFavorites, type Favorite } from "@/lib/favoris";
 import { getTr } from "@/lib/langue";
-import { CITIES, VTC_ZONES } from "@/lib/roles";
+import { VTC_ZONES } from "@/lib/roles";
 import { removeFavorite, saveFavorite } from "./actions";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mes favoris — Transvia Africa" };
 
 export default async function FavoritesPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const { tr, tx } = getTr();
-  const list = await getFavorites();
+  const [list, towns] = await Promise.all([getFavorites(), getPlaces()]);
   const people = list.filter((x) => x.kind === "personne"), places = list.filter((x) => x.kind === "adresse");
   const field = "mt-1 block w-full rounded border px-3 py-2 font-normal";
   const save = <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>;
@@ -26,7 +28,7 @@ export default async function FavoritesPage({ searchParams }: { searchParams: { 
     <form action={saveFavorite} className="grid gap-2 text-sm font-semibold sm:grid-cols-2">
       <input type="hidden" name="kind" value="adresse" />{x && <input type="hidden" name="id" value={x.id} />}
       <label>{tr("Nom de l'adresse", "Name of the address")}<input name="name" required minLength={2} maxLength={60} defaultValue={x?.name} placeholder={tr("Maison, Bureau…", "Home, Office…")} className={field} /></label>
-      <label>{tr("Ville", "City")}<select name="city" defaultValue={x?.city ?? "Abidjan"} className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+      <label>{tr("Ville", "City")}<select name="city" defaultValue={x?.city ?? "Abidjan"} className={field}><CityOptions places={towns} /></select></label>
       <label>{tr("Quartier à Abidjan", "Area in Abidjan")}<select name="zone" defaultValue={x?.city === "Abidjan" ? x.zone ?? "" : ""} className={field}>{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select></label>
       <label>{tr("Quartier dans une autre ville", "Area in another city")}<input name="zone_other" maxLength={60} defaultValue={x && x.city !== "Abidjan" ? x.zone ?? "" : ""} className={field} /></label>
       <label>{tr("Adresse", "Address")}<input name="address" required minLength={5} maxLength={200} defaultValue={x?.address ?? ""} placeholder={tr("Rue, immeuble, porte", "Street, building, door")} className={field} /></label>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BorderNote from "@/components/BorderNote";
 import SeatMap from "@/components/SeatMap";
 import StationNav, { NotStation } from "@/components/StationNav";
 import type { BusInfo } from "@/lib/bus";
@@ -23,7 +24,7 @@ export default async function DeskPage({ searchParams }: { searchParams: { d?: s
 
   let step: React.ReactNode;
   if (searchParams.d) {
-    const [{ data: info }, { data: taken }] = await Promise.all([supabase.rpc("bus_departure_info", { p_departure: searchParams.d }), supabase.rpc("bus_taken_seats", { p_departure: searchParams.d })]);
+    const [{ data: info }, { data: taken }, { data: line }] = await Promise.all([supabase.rpc("bus_departure_info", { p_departure: searchParams.d }), supabase.rpc("bus_taken_seats", { p_departure: searchParams.d }), supabase.from("bus_departures").select("intl").eq("id", searchParams.d).maybeSingle()]);
     const d = ((info ?? []) as BusInfo[])[0];
     const seats = [...new Set([searchParams.seat ?? []].flat().map(Number))].filter((n) => Number.isInteger(n) && n > 0 && d && n <= d.seats).sort((a, b) => a - b).slice(0, 10);
     const price = d ? seats.reduce((t, n) => t + d.price_fcfa + ([0, 3].includes((n - 1) % 4) ? 500 : 0), 0) : 0;
@@ -48,6 +49,7 @@ export default async function DeskPage({ searchParams }: { searchParams: { d?: s
             ))}
             <label className="block font-semibold">{tr("Bagages en plus", "Extra bags")}<select name="baggage" className={`${input} mt-1 block font-normal`}>{[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} · {tr("à encaisser :", "to collect:")} {fcfa(price + n * 2000)}</option>)}</select></label>
             <p className="text-navy/70">{tr("Un bagage en soute est compris par voyageur. Chaque bagage en plus coûte 2 000 FCFA.", "One bag in the hold is included per traveller. Each extra bag costs 2,000 FCFA.")}</p>
+            {line?.intl && <BorderNote ask />}
             <div className="flex flex-wrap items-center gap-3"><button className="rounded bg-amber px-5 py-3 font-bold text-navy" type="submit">{tr("Espèces reçues : vendre", "Cash received: sell")}</button><Link href={`/autocar/guichet?d=${d.id}`} className="font-semibold underline">{tr("Choisir d'autres sièges", "Choose other seats")}</Link></div>
           </form>
         )}

@@ -2,6 +2,7 @@ import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BorderNote from "@/components/BorderNote";
 import BusRides from "@/components/BusRides";
 import KeepOffline from "@/components/KeepOffline";
 import PrintButton from "@/components/PrintButton";
@@ -25,7 +26,8 @@ export default async function BilletPage({ params, searchParams }: { params: { i
   const tickets = (rows ?? []) as BusTicket[];
   const { data: mark } = await supabase.rpc("bus_my_rating", { p_booking: b.id });
   const rated = ((mark ?? []) as { stars: number; comment: string; reply: string | null }[])[0];
-  const [{ data: place }, { data: lostRows }] = await Promise.all([supabase.from("bus_departures").select("quay").eq("id", b.departure_id).maybeSingle(), supabase.rpc("bus_lost_mine", { p_booking: b.id })]);
+  const [{ data: place }, { data: lostRows }] = await Promise.all([supabase.from("bus_departures").select("quay, intl").eq("id", b.departure_id).maybeSingle(), supabase.rpc("bus_lost_mine", { p_booking: b.id })]);
+  const { data: paid } = await supabase.from("bus_bookings").select("guarantee_fcfa").eq("id", b.id).maybeSingle();
   const bags = ((await supabase.rpc("bus_my_bags", { p_booking: b.id })).data ?? []) as { code: string; loaded: boolean; returned: boolean }[];
   const lost = (lostRows ?? []) as { id: string; description: string; status: string; answer: string | null }[];
   const travelled = ["embarque", "arrive"].includes(b.status) && Date.parse(b.arrives_at) > Date.now() - 30 * 86400000;
@@ -68,6 +70,8 @@ export default async function BilletPage({ params, searchParams }: { params: { i
           <p className="text-xs text-navy/60">{tr("Gardez ce billet : la référence", "Keep this ticket: the reference")} {b.ref} {tr("est demandée pour vous rendre vos bagages.", "is required to hand your bags back to you.")}</p>
         </section>
       )}
+      {usable && place?.intl && <BorderNote />}
+      {Boolean(paid?.guarantee_fcfa) && <p className="rounded-xl bg-green-50 p-4 text-sm font-semibold text-green-700">{tr("Correspondance garantie : votre VTC vous a fait rater l'autocar, Transvia vous a rendu", "Guaranteed connection: your ride made you miss the coach, Transvia gave you back")} {fcfa(paid!.guarantee_fcfa)}.</p>}
       <BusRides booking={b.id} query={searchParams} />
       {b.status === "arrive" && (
         <section id="note" className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm print:hidden">

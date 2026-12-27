@@ -5,14 +5,17 @@ import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
-import { CITIES, RENTAL_KIND_LABELS, RENTAL_LISTING_LABELS, RENTAL_STATUS_LABELS, dayPlus } from "@/lib/roles";
+import { RENTAL_KIND_LABELS, RENTAL_LISTING_LABELS, RENTAL_STATUS_LABELS, dayPlus } from "@/lib/roles";
 import { acceptRental, addRentalVehicle, cancelRental, confirmReturn, handoverRental, openDispute, rateRental, retireVehicle, updateRentalVehicle } from "../actions";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 
 export default async function LoueurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const { tr, tx, fmtDay, fcfa } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -151,7 +154,7 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
             <select name="kind" aria-label={tr("Type de véhicule", "Type of vehicle")} className={field}>{Object.entries(RENTAL_KIND_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
             <input name="plate" required placeholder={tr("Plaque", "Number plate")} aria-label={tr("Plaque", "Number plate")} className={field} />
             <input name="model" required placeholder={tr("Marque et modèle", "Make and model")} aria-label={tr("Marque et modèle", "Make and model")} className={field} />
-            <select name="city" aria-label={tr("Ville", "City")} className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
+            <select name="city" aria-label={tr("Ville", "City")} className={field}><CityOptions places={places} /></select>
             <input name="area" required placeholder={tr("Quartier de remise", "Handover area")} aria-label={tr("Quartier de remise", "Handover area")} className={field} />
             <input name="description" placeholder={tr("Description (climatisation, places…)", "Description (air conditioning, seats…)")} aria-label={tr("Description", "Description")} className={field} />
             <input name="price" type="number" required min={5000} max={1000000} placeholder={tr("Prix par jour (FCFA)", "Price per day (FCFA)")} aria-label={tr("Prix par jour", "Price per day")} className={field} />

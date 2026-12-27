@@ -2,6 +2,7 @@ import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import PayBy from "@/components/PayBy";
 import { notFound } from "next/navigation";
+import BorderNote from "@/components/BorderNote";
 import FavPick from "@/components/FavPick";
 import HoldTimer from "@/components/HoldTimer";
 import SeatMap from "@/components/SeatMap";
@@ -21,7 +22,7 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
   if (!dep) notFound();
   const { data: taken } = await supabase.rpc("bus_taken_seats", { p_departure: params.id });
 
-  const [{ data: held }, { data: notes }] = await Promise.all([supabase.rpc("bus_my_hold", { p_departure: params.id }), supabase.rpc("bus_ratings_public", { p_departure: params.id })]);
+  const [{ data: held }, { data: notes }, { data: line }] = await Promise.all([supabase.rpc("bus_my_hold", { p_departure: params.id }), supabase.rpc("bus_ratings_public", { p_departure: params.id }), supabase.from("bus_departures").select("intl").eq("id", params.id).maybeSingle()]);
   const hold = ((held ?? []) as { seats: number[]; expires_at: string }[])[0];
   const rating = ((notes ?? []) as { average: number; ratings: number; comments: Comment[] }[])[0];
   const people = (hold ? await getFavorites() : []).filter((f) => f.kind === "personne");
@@ -39,13 +40,14 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
       ) : (
         <>
           {!hold ? (
+            <>{line?.intl && <BorderNote />}
             <form action={holdSeats} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
               <input type="hidden" name="departure" value={dep.id} />
               <h2 className="font-bold">{tr("1. Choisissez vos sièges (4 maximum)", "1. Choose your seats (4 maximum)")}</h2>
               <SeatMap seats={dep.seats} taken={(taken ?? []) as number[]} />
               <button className="w-full rounded bg-amber px-5 py-3 font-bold text-navy" type="submit">{tr("Garder ces sièges", "Hold these seats")}</button>
               <p className="text-xs text-navy/60">{tr("Vos sièges sont gardés 10 minutes, le temps de payer. Rien n'est débité avant.", "Your seats are held for 10 minutes while you pay. Nothing is charged before that.")}</p>
-            </form>
+            </form></>
           ) : (
             <>
               <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-amber bg-white p-4 shadow-sm">
@@ -67,6 +69,7 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
                 <label className="block text-sm">{tr("Bagages supplémentaires (2 000 FCFA chacun) :", "Extra bags (2,000 FCFA each):")}{" "}
                   <select name="baggage" className="rounded border px-2 py-1">{[0, 1, 2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select>
                 </label>
+                {line?.intl && <BorderNote ask />}
                 <p className="text-sm">{tr("Prix des sièges :", "Seat price:")} <b>{fcfa(seatPrice)}</b></p>
                 <PayBy service="autocar" />
                 <button className="w-full rounded bg-amber px-5 py-3 font-bold text-navy" type="submit">{tr("Payer et réserver", "Pay and book")}</button>

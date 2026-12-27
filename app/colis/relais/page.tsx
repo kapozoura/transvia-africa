@@ -8,8 +8,10 @@ import TicketScanner from "@/components/TicketScanner";
 import { RELAY_STATUS } from "@/lib/colis";
 import SignaturePad from "@/components/SignaturePad";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, ROLE_STATUS, VTC_ZONES } from "@/lib/roles";
+import { ROLE_STATUS, VTC_ZONES } from "@/lib/roles";
 import { giveBack, handOver, openRelay, relayDeliver, relayReceive, saveRelay } from "../actions";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Point relais — Transvia Africa" };
@@ -19,6 +21,7 @@ type P = { leg_id: string; parcel_id: string; ref: string; kind: string; leg_sta
 export default async function RelayPage({ searchParams }: { searchParams: { ref?: string; ok?: string; error?: string } }) {
   const { tr, tx, fmtDate } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -83,7 +86,7 @@ export default async function RelayPage({ searchParams }: { searchParams: { ref?
           <summary className="cursor-pointer font-bold">{tr("Ma fiche", "My details")}</summary>
           <form action={saveRelay} className="mt-2 grid gap-2 sm:grid-cols-2">
             <label>{tr("Nom", "Name")}<input name="name" required minLength={2} maxLength={60} defaultValue={relay?.name} className={`${input} mt-1 block w-full`} /></label>
-            <label>{tr("Ville", "City")}<select name="city" defaultValue={relay?.city ?? "Abidjan"} className={`${input} mt-1 block w-full`}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+            <label>{tr("Ville", "City")}<select name="city" defaultValue={relay?.city ?? "Abidjan"} className={`${input} mt-1 block w-full`}><CityOptions places={places} /></select></label>
             <label>{tr("Quartier à Abidjan", "Area in Abidjan")}<select name="zone" defaultValue={relay?.zone} className={`${input} mt-1 block w-full`}>{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select></label>
             <label>{tr("Quartier dans une autre ville", "Area in another city")}<input name="zone_other" maxLength={60} defaultValue={relay && relay.city !== "Abidjan" ? relay.zone : ""} className={`${input} mt-1 block w-full`} /></label>
             <label>{tr("Adresse", "Address")}<input name="address" required minLength={5} maxLength={200} defaultValue={relay?.address} className={`${input} mt-1 block w-full`} /></label>

@@ -4,8 +4,10 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { TEAM_LABELS, toLocalInput } from "@/lib/bus";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { BUS_DEPARTURE_LABELS, CITIES, ROLE_STATUS, VTC_ZONES } from "@/lib/roles";
+import { BUS_DEPARTURE_LABELS, ROLE_STATUS, VTC_ZONES } from "@/lib/roles";
 import { addDriver, addTeam, addVehicle, assignDriver, cancelDeparture, publishDeparture, registerCompany, removeDriver, removeTeam, replyRating, saveCompany, setSales, setStation, updateDeparture } from "../actions";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,7 @@ type Vehicle = { id: string; plate: string; model: string; seats: number; approv
 export default async function CompagniePage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -152,15 +155,15 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
             {approved.length === 0 ? <p>{tr("Il faut d'abord un autocar approuvé par Transvia.", "You first need a coach approved by Transvia.")}</p> : (
               <>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <label>{tr("De", "From")}<select name="origin" className="mt-1 block w-full rounded border px-2 py-2">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-                  <label>{tr("À", "Destination")}<select name="destination" defaultValue="Bouaké" className="mt-1 block w-full rounded border px-2 py-2">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+                  <label>{tr("De", "From")}<select name="origin" className="mt-1 block w-full rounded border px-2 py-2"><CityOptions places={places} /></select></label>
+                  <label>{tr("À", "Destination")}<select name="destination" defaultValue="Bouaké" className="mt-1 block w-full rounded border px-2 py-2"><CityOptions places={places} /></select></label>
                   <label>{tr("Départ", "Departure")}<input name="departs_at" type="datetime-local" required className="mt-1 block w-full rounded border px-2 py-2" /></label>
                   <label>{tr("Arrivée", "Arrival")}<input name="arrives_at" type="datetime-local" required className="mt-1 block w-full rounded border px-2 py-2" /></label>
                   <label>{tr("Prix par siège", "Price per seat")}<input name="price" type="number" min={500} max={200000} step={100} required defaultValue={7000} className="mt-1 block w-full rounded border px-2 py-2" /></label>
                   <label>{tr("Autocar", "Coach")}<select name="vehicle" className="mt-1 block w-full rounded border px-2 py-2">{approved.map((v) => <option key={v.id} value={v.id}>{v.plate} ({v.seats} {tr("places)", "seats)")}</option>)}</select></label>
                 </div>
                 <div className="flex flex-wrap items-center gap-2"><DriverSelect /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Publier", "Publish")}</button></div>
-                <p className="text-xs text-navy/60">{tr("Horaires en heure d'Abidjan.", "Times are Abidjan time.")}</p>
+                <p className="text-xs text-navy/60">{tr("Horaires en heure d'Abidjan.", "Times are Abidjan time.")}{places.length > 1 ? ` ${tr("Entre deux pays : prévoyez le temps de la frontière, vos autorisations de transport international et l'assurance valable dans les deux pays. Les colis ne sont pas acceptés sur ces départs.", "Between two countries: allow time for the border, your international transport permits and insurance valid in both countries. Parcels are not accepted on these departures.")}` : ""}</p>
               </>
             )}
           </form>

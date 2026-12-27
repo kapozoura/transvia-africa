@@ -3,9 +3,11 @@ import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import { LEG_STATUS, VEHICLES } from "@/lib/colis";
 import { getTr } from "@/lib/langue";
-import { CITIES, dayPlus } from "@/lib/roles";
+import { dayPlus } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { assignRound, dropFromRound, moveInRound, releaseLeg, removeStaff, saveStaff, sortRound, staffActive } from "../actions";
+import CityOptions from "@/components/CityOptions";
+import { cityNames, getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Tournées des coursiers — Transvia Africa" };
@@ -18,6 +20,7 @@ type Stop = { id: string; courier_id: string; ref: string; kind: string; mode: s
 export default async function RoundsPage({ searchParams }: { searchParams: { jour?: string; ok?: string; error?: string } }) {
   const { tr, tx, fmtDate, fmtDay, fmtSlot, fcfa } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const today = dayPlus(0);
   const day = /^\d{4}-\d{2}-\d{2}$/.test(searchParams.jour ?? "") ? searchParams.jour! : today;
   const [{ data: spaces }, { data: staffRows }, { data: openRows }, { data: stopRows }] = await Promise.all([
@@ -27,7 +30,7 @@ export default async function RoundsPage({ searchParams }: { searchParams: { jou
   const manager = space && space.my_role !== "gare";
   const staff = (staffRows ?? []) as Staff[], open = (openRows ?? []) as Open[], stops = (stopRows ?? []) as Stop[];
   const ready = staff.filter((s) => s.active && !s.problem);
-  const cities = CITIES.filter((c) => staff.some((s) => s.city === c));
+  const cities = cityNames(places).filter((c) => staff.some((s) => s.city === c));
   const box = "space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm", field = "rounded border px-2 py-2";
   const what = (k: string) => (k === "collecte" ? tr("Collecte", "Collection") : tr("Livraison", "Delivery"));
   const live = (s: Stop) => ["prise", "recupere", "retour"].includes(s.status);
@@ -113,7 +116,7 @@ export default async function RoundsPage({ searchParams }: { searchParams: { jou
               {manager && (
                 <details><summary className="cursor-pointer font-semibold underline">{tr("Modifier", "Change")}</summary>
                   <form action={saveStaff} className="mt-2 flex flex-wrap gap-2">{hidden}<input type="hidden" name="person" value={s.id} />
-                    <select name="city" defaultValue={s.city} aria-label={tr("Ville", "City")} className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
+                    <select name="city" defaultValue={s.city} aria-label={tr("Ville", "City")} className={field}><CityOptions places={places} /></select>
                     <select name="vehicle" defaultValue={s.vehicle} aria-label={tr("Véhicule", "Vehicle")} className={field}>{Object.entries(VEHICLES).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
                     <input name="plate" required minLength={3} maxLength={20} defaultValue={s.plate} aria-label={tr("Plaque", "Number plate")} className={`${field} w-32`} />
                     <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button></form>
@@ -126,7 +129,7 @@ export default async function RoundsPage({ searchParams }: { searchParams: { jou
           {manager && (
             <form action={saveStaff} className="flex flex-wrap gap-2 border-t pt-3">{hidden}
               <input name="email" type="email" required aria-label={tr("E-mail de la personne", "Person's e-mail")} placeholder={tr("E-mail de son compte Transvia", "E-mail of their Transvia account")} className={`${field} w-full`} />
-              <select name="city" aria-label={tr("Ville", "City")} className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
+              <select name="city" aria-label={tr("Ville", "City")} className={field}><CityOptions places={places} /></select>
               <select name="vehicle" aria-label={tr("Véhicule", "Vehicle")} className={field}>{Object.entries(VEHICLES).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
               <input name="plate" required minLength={3} maxLength={20} aria-label={tr("Plaque", "Number plate")} placeholder={tr("Plaque", "Number plate")} className={`${field} w-32`} />
               <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Ajouter un coursier", "Add a courier")}</button>

@@ -6,8 +6,10 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { CIRCLE_KINDS, DAYS, LUGGAGE, LUGGAGE_SHORT, TRIP_NEEDS, TRIP_OPTIONS, TRIP_STATUS } from "@/lib/carpool";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { BOOKING_STATUS_LABELS, CITIES, ROLE_STATUS } from "@/lib/roles";
+import { BOOKING_STATUS_LABELS, ROLE_STATUS } from "@/lib/roles";
 import { addVehicle, boardPassenger, cancelSeries, cancelTrip, completeTrip, decideBooking, publishTrip, removeVehicle, updateTrip } from "../actions";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +20,7 @@ type Vehicle = { id: string; plate: string; model: string; color: string; year: 
 export default async function ConducteurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -86,11 +89,11 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
         <details open={(open ?? []).length === 0} className="rounded-xl bg-white p-4 shadow-sm"><summary className="cursor-pointer font-bold">{tr("Publier un trajet", "Publish a trip")}</summary>
           <form action={publishTrip} className="mt-3 space-y-3 text-sm font-semibold">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <label>{tr("Départ", "Departure")}<select name="origin" className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label>{tr("Arrivée", "Arrival")}<select name="destination" defaultValue="Bouaké" className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>{tr("Départ", "Departure")}<select name="origin" className={field}><CityOptions places={places} /></select></label>
+              <label>{tr("Arrivée", "Arrival")}<select name="destination" defaultValue="Bouaké" className={field}><CityOptions places={places} /></select></label>
               <label>{tr("Date et heure", "Date and time")}<input name="departs_at" type="datetime-local" required className={field} /></label>
-              <label>{tr("Étape 1", "Stop 1")}<select name="stop" className={field}><option value="">{tr("Aucune", "None")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label>{tr("Étape 2", "Stop 2")}<select name="stop" className={field}><option value="">{tr("Aucune", "None")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>{tr("Étape 1", "Stop 1")}<select name="stop" className={field}><option value="">{tr("Aucune", "None")}</option><CityOptions places={places} /></select></label>
+              <label>{tr("Étape 2", "Stop 2")}<select name="stop" className={field}><option value="">{tr("Aucune", "None")}</option><CityOptions places={places} /></select></label>
               <label>{tr("Véhicule", "Vehicle")}<select name="vehicle" className={field}>{approved.map((v) => <option key={v.id} value={v.id}>{v.plate} ({v.seats} {tr("places)", "seats)")}</option>)}</select></label>
               <label>{tr("Places", "Seats")}<input name="seats" type="number" required min={1} max={8} defaultValue={3} className={field} /></label>
               <label>{tr("Prix par place", "Price per seat")}<input name="price" type="number" required min={500} step={100} defaultValue={6000} className={field} /></label>

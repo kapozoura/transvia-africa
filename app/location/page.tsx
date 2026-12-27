@@ -4,8 +4,10 @@ import PayBy from "@/components/PayBy";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, RENTAL_KIND_LABELS, dayPlus } from "@/lib/roles";
+import { RENTAL_KIND_LABELS, dayPlus } from "@/lib/roles";
 import { requestRental } from "./actions";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,7 @@ type Offer = { id: string; kind: string; model: string; area: string; descriptio
 export default async function LocationPage({ searchParams }: { searchParams: SP }) {
   const { tr, tx, fmtDay, fcfa } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -48,7 +51,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
 
       <form className="grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-3">
         <label className="text-sm font-semibold">{tr("Ville", "City")}
-          <select name="city" defaultValue={city} className="mt-1 w-full rounded border px-2 py-2">{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
+          <select name="city" defaultValue={city} className="mt-1 w-full rounded border px-2 py-2"><CityOptions places={places} /></select>
         </label>
         <label className="text-sm font-semibold">{tr("Du", "First day")}
           <input name="start" type="date" required min={dayPlus(0)} defaultValue={start} className="mt-1 w-full rounded border px-2 py-2" />

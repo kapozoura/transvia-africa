@@ -4,7 +4,9 @@ import CarpoolNav from "@/components/CarpoolNav";
 import { CIRCLE_KINDS, TRIP_OPTIONS, type Trip } from "@/lib/carpool";
 import { co2Saved } from "@/lib/co2";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, dayPlus } from "@/lib/roles";
+import { dayPlus } from "@/lib/roles";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +15,7 @@ type SP = { from?: string; to?: string; day?: string; time?: string; seats?: str
 export default async function CovoituragePage({ searchParams: s }: { searchParams: SP }) {
   const { tr, tx, fmtDate, driverLevel, fcfa } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const options = ([] as string[]).concat(s.option ?? []);
   const { data, error } = await supabase.rpc("carpool_search", {
     p_origin: s.from || null, p_destination: s.to || null, p_day: /^\d{4}-\d{2}-\d{2}$/.test(s.day ?? "") ? s.day : null, p_seats: Number(s.seats) || 1, p_time: /^\d{2}:\d{2}/.test(s.time ?? "") ? s.time : null, p_options: options, p_scope: s.scope || "tous",
@@ -29,8 +32,8 @@ export default async function CovoituragePage({ searchParams: s }: { searchParam
 
       <form className="space-y-3 rounded-xl bg-white p-4 text-sm font-semibold shadow-sm">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <label>{tr("Départ", "From")}<select name="from" defaultValue={s.from ?? ""} className={field}><option value="">{tr("Toutes les villes", "All cities")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-          <label>{tr("Arrivée", "To")}<select name="to" defaultValue={s.to ?? ""} className={field}><option value="">{tr("Toutes les villes", "All cities")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+          <label>{tr("Départ", "From")}<select name="from" defaultValue={s.from ?? ""} className={field}><option value="">{tr("Toutes les villes", "All cities")}</option><CityOptions places={places} /></select></label>
+          <label>{tr("Arrivée", "To")}<select name="to" defaultValue={s.to ?? ""} className={field}><option value="">{tr("Toutes les villes", "All cities")}</option><CityOptions places={places} /></select></label>
           <label>{tr("Jour", "Day")}<input name="day" type="date" min={dayPlus(0)} defaultValue={s.day} className={field} /></label>
           <label>{tr("Heure souhaitée", "Preferred time")}<input name="time" type="time" defaultValue={s.time} className={field} /></label>
           <label>{tr("Places", "Seats")}<input name="seats" type="number" min={1} max={8} defaultValue={s.seats ?? 1} className={field} /></label>

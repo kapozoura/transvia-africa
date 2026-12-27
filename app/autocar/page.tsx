@@ -1,7 +1,9 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES } from "@/lib/roles";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
+
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +14,12 @@ type Dep = {
 
 export default async function AutocarPage({ searchParams }: { searchParams: { from?: string; to?: string; ok?: string; error?: string } }) {
   const { tr, tx, fmtDate, fcfa } = getTr();
+  const places = await getPlaces();
   const { data } = await createClient().rpc("bus_search", {
     p_origin: searchParams.from || null, p_destination: searchParams.to || null, p_day: null,
   });
+  const land = (city: string) => places.find((p) => p.cities.includes(city))?.code;
+  const crosses = (a: string, b: string) => land(a) !== land(b);
   const deps = (data ?? []) as Dep[];
   return (
     <div className="space-y-5">
@@ -30,10 +35,10 @@ export default async function AutocarPage({ searchParams }: { searchParams: { fr
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       <form className="flex flex-wrap gap-2 rounded-xl bg-white p-4 shadow-sm">
         <select name="from" defaultValue={searchParams.from ?? ""} className="rounded border px-2 py-2">
-          <option value="">{tr("Départ (toutes)", "From (any city)")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}
+          <option value="">{tr("Départ (toutes)", "From (any city)")}</option><CityOptions places={places} />
         </select>
         <select name="to" defaultValue={searchParams.to ?? ""} className="rounded border px-2 py-2">
-          <option value="">{tr("Arrivée (toutes)", "To (any city)")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}
+          <option value="">{tr("Arrivée (toutes)", "To (any city)")}</option><CityOptions places={places} />
         </select>
         <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Rechercher", "Search")}</button>
       </form>
@@ -42,7 +47,7 @@ export default async function AutocarPage({ searchParams }: { searchParams: { fr
         {deps.map((d) => (
           <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
             <div>
-              <p className="font-bold">{d.origin} → {d.destination} <span className="text-sm font-normal">· {d.company_name}</span></p>
+              <p className="font-bold">{d.origin} → {d.destination}{crosses(d.origin, d.destination) && <span className="ms-2 rounded bg-navy px-2 py-1 text-xs text-white">{tr("International", "International")}</span>} <span className="text-sm font-normal">· {d.company_name}</span></p>
               <p className="text-sm text-navy/70">{fmtDate(d.departs_at)} → {fmtDate(d.arrives_at)} · {d.vehicle_model}</p>
               {d.delay_min > 0 && <p className="text-sm font-bold text-red-700">{tr("Retard annoncé : +", "Delay announced: +")}{d.delay_min} min</p>}
               <p className="text-xs text-navy/60">{d.seats_left} {tr("place(s) restante(s)", "seat(s) left")}</p>

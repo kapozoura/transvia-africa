@@ -8,8 +8,10 @@ import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import { LEG_FAILURES, VEHICLES } from "@/lib/colis";
 import SignaturePad from "@/components/SignaturePad";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, COLIS_SERVICE_LABELS, ROLE_STATUS, VTC_ZONES } from "@/lib/roles";
+import { COLIS_SERVICE_LABELS, ROLE_STATUS, VTC_ZONES } from "@/lib/roles";
 import { courierOnline, deliverHome, failDelivery, giveBack, pickParcel, saveCourier, takeMission, untakeMission } from "../actions";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Espace coursier — Transvia Africa" };
@@ -25,6 +27,7 @@ type Stat = { period: string; missions: number; net_fcfa: number; failed: number
 export default async function CourierPage({ searchParams }: { searchParams: { ref?: string; ok?: string; error?: string } }) {
   const { tr, tx, fmtDate, fmtDay, fmtSlot, fcfa } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -138,7 +141,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{((stats ?? []) as Stat[]).map((s) => <div key={s.period} className="rounded bg-sand p-2"><p className="text-xs">{tx(s.period)}</p>{(me || !job) && <p className="font-extrabold">{fcfa(s.net_fcfa)}</p>}<p className="text-xs">{s.missions} {tr("mission(s)", "job(s)")}{s.failed > 0 ? `, ${s.failed} ${tr("non livrée(s)", "not delivered")}` : ""}</p></div>)}</div>
           <details open={!me && !job}><summary className="cursor-pointer font-semibold">{job && !me ? tr("Travailler aussi comme coursier indépendant", "Also work as an independent courier") : me ? tr("Modifier ma ville ou mon véhicule", "Change my city or my vehicle") : tr("Ma ville et mon véhicule", "My city and my vehicle")}</summary>
             <form action={saveCourier} className="mt-2 grid gap-2 sm:grid-cols-2">
-              <label>{tr("Ville", "City")}<select name="city" defaultValue={me?.city ?? "Abidjan"} className={`${input} mt-1 block w-full`}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>{tr("Ville", "City")}<select name="city" defaultValue={me?.city ?? "Abidjan"} className={`${input} mt-1 block w-full`}><CityOptions places={places} /></select></label>
               <label>{tr("Quartier à Abidjan", "Area in Abidjan")}<select name="zone" defaultValue={me?.zone} className={`${input} mt-1 block w-full`}>{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select></label>
               <label>{tr("Quartier dans une autre ville", "Area in another city")}<input name="zone_other" maxLength={60} defaultValue={me && me.city !== "Abidjan" ? me.zone : ""} className={`${input} mt-1 block w-full`} /></label>
               <label>{tr("Véhicule", "Vehicle")}<select name="vehicle" defaultValue={me?.vehicle ?? "moto"} className={`${input} mt-1 block w-full`}>{Object.entries(VEHICLES).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select></label>

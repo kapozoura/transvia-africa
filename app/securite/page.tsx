@@ -4,6 +4,7 @@ import Link from "next/link";
 import ShareLink from "@/components/ShareLink";
 import SosPanel from "@/components/SosPanel";
 import { createClient } from "@/lib/supabase/server";
+import { EMERGENCY_LABELS, getPlaces } from "@/lib/pays";
 import { routeText } from "@/lib/roles";
 import { addContact, removeContact, shareTrip, stopSharing } from "./actions";
 
@@ -40,12 +41,17 @@ export default async function SecuritePage({ searchParams }: { searchParams: { o
   ].filter((t) => Date.parse(t.at) > Date.now() - 24 * 3600 * 1000).sort((a, b) => a.at.localeCompare(b.at));
   const current = trips.find((t) => Date.parse(t.at) <= Date.now() + 3600 * 1000); // trajet en cours ou imminent, joint au SOS
 
+  const places = await getPlaces();
+  const near = (cities: string[]) => (current && current.service !== "vtc" && cities.some((c) => current.label.includes(c)) ? 0 : 1); // pays du trajet en premier
+  const crossed = places.some((p) => near(p.cities) === 0);
+  const help = places.map((p, i) => ({ first: crossed ? near(p.cities) === 0 : i === 0, country: tx(p.country), numbers: Object.keys(EMERGENCY_LABELS).filter((k) => p.numbers[k]).map((k) => [tx(EMERGENCY_LABELS[k]), p.numbers[k]] as [string, string]) }));
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">{tr("Sécurité", "Safety")}</h1><Link href="/signalements" className="text-sm font-semibold underline">{tr("Mes signalements", "My reports")}</Link></div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
-      <SosPanel service={current?.service} objectId={current?.id} label={current?.label} contacts={contacts ?? []} open={(sos ?? []).length > 0} />
+      <SosPanel help={help} service={current?.service} objectId={current?.id} label={current?.label} contacts={contacts ?? []} open={(sos ?? []).length > 0} />
 
       <section className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
         <h2 className="font-bold">{tr("Partager mon trajet avec un proche", "Share my trip with someone")}</h2>

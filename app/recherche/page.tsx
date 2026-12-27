@@ -4,9 +4,11 @@ import { ServiceBadge } from "@/components/Icon";
 import SearchForm from "@/components/SearchForm";
 import { frError } from "@/lib/errors";
 import { getLang, getT, when } from "@/lib/i18n";
-import { CITIES, COLIS_SERVICE_LABELS, FRET_TRUCK_LABELS, RENTAL_KIND_LABELS, VTC_CATEGORY_LABELS, VTC_ZONES, dayPlus, fcfa } from "@/lib/roles";
+import { COLIS_SERVICE_LABELS, FRET_TRUCK_LABELS, RENTAL_KIND_LABELS, VTC_CATEGORY_LABELS, VTC_ZONES, dayPlus, fcfa } from "@/lib/roles";
 import { SERVICES } from "@/lib/services";
 import { createClient } from "@/lib/supabase/server";
+import CityOptions from "@/components/CityOptions";
+import { cityNames, getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Rechercher et voir les prix — Transvia Africa", description: "Horaires et prix des autocars, covoiturages, VTC, colis, fret et locations, sans créer de compte." };
@@ -19,7 +21,7 @@ const PARCEL_EN: Record<string, string> = { standard: "Standard", express: "Expr
 const KIND_EN: Record<string, string> = { voiture: "Car", utilitaire: "Van", camion: "Truck" };
 
 export default async function SearchPage({ searchParams: s }: { searchParams: SP }) {
-  const lang = getLang(), t = getT(lang), supabase = createClient();
+  const lang = getLang(), t = getT(lang), supabase = createClient(), places = await getPlaces(), names = cityNames(places);
   const type = ["vtc", "envoi", "location"].includes(s.type ?? "") ? s.type! : "voyage";
   const pick = (v: string | undefined, list: string[], fallback: string) => (v && list.includes(v) ? v : fallback);
   const day = (v: string | undefined) => (v && /^20\d\d-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
@@ -32,7 +34,7 @@ export default async function SearchPage({ searchParams: s }: { searchParams: SP
   const failed = (e: { message: string; code?: string }) => <p role="alert" className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{frError(e)}</p>;
 
   async function Trips() {
-    const from = pick(s.de, CITIES, "Abidjan"), to = pick(s.a, CITIES, "Bouaké"), on = day(s.jour);
+    const from = pick(s.de, names, "Abidjan"), to = pick(s.a, names, "Bouaké"), on = day(s.jour);
     const form = <SearchForm from={from} to={to} day={on ?? ""} />;
     if (from === to) return <>{form}<p className="text-sm">{t("Choisissez deux villes différentes.", "Choose two different cities.")}</p></>;
     const { data, error } = await supabase.rpc("vis_trips", { p_from: from, p_to: to, p_day: on });
@@ -64,13 +66,13 @@ export default async function SearchPage({ searchParams: s }: { searchParams: SP
     );
   }
   async function Goods() {
-    const from = pick(s.de, CITIES, "Abidjan"), to = pick(s.a, CITIES, "Bouaké"), kg = Number((s.kg ?? "5").replace(",", "."));
+    const from = pick(s.de, names, "Abidjan"), to = pick(s.a, names, "Bouaké"), kg = Number((s.kg ?? "5").replace(",", "."));
     const { data, error } = from === to ? { data: [], error: null } : await supabase.rpc("vis_goods", { p_from: from, p_to: to, p_kg: Number.isFinite(kg) ? kg : null });
     const list = (data ?? []) as { service: string; label: string; km: number; price_fcfa: number }[];
     const freight = list[0]?.service === "fret";
     return (
       <><form className={box}><input type="hidden" name="type" value="envoi" />
-        <label>{t("Départ", "From")}<select name="de" defaultValue={from} className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label><label>{t("Arrivée", "To")}<select name="a" defaultValue={to} className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+        <label>{t("Départ", "From")}<select name="de" defaultValue={from} className={field}><CityOptions places={places} /></select></label><label>{t("Arrivée", "To")}<select name="a" defaultValue={to} className={field}><CityOptions places={places} /></select></label>
         <label>{t("Poids en kg", "Weight in kg")}<input name="kg" required inputMode="decimal" defaultValue={s.kg ?? "5"} className={field} /></label><button className={go}>{t("Voir les prix", "See prices")}</button></form>
         {error && failed(error)}{from === to && <p className="text-sm">{t("Choisissez deux villes différentes.", "Choose two different cities.")}</p>}
         {list.length > 0 && <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm"><div className="flex items-center gap-3"><ServiceBadge name={list[0].service} color={color(list[0].service)} /><p className="font-bold">{freight ? t("Fret par camion", "Freight by truck") : t("Colis par autocar", "Parcel by coach")}<span className="block font-normal text-navy/70">{from} → {to} · {list[0].km} km</span></p></div>
@@ -80,12 +82,12 @@ export default async function SearchPage({ searchParams: s }: { searchParams: SP
     );
   }
   async function Rent() {
-    const city = pick(s.de, CITIES, "Abidjan"), start = day(s.jour) ?? dayPlus(1), end = day(s.fin) ?? dayPlus(2);
+    const city = pick(s.de, names, "Abidjan"), start = day(s.jour) ?? dayPlus(1), end = day(s.fin) ?? dayPlus(2);
     const { data, error } = await supabase.rpc("vis_rentals", { p_city: city, p_from: start, p_to: end });
     const list = (data ?? []) as { kind: string; model: string; area: string; price_day_fcfa: number; deposit_fcfa: number; self_drive: boolean; driver_fee_day_fcfa: number | null }[];
     return (
       <><form className={box}><input type="hidden" name="type" value="location" />
-        <label>{t("Ville", "City")}<select name="de" defaultValue={city} className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label><label>{t("Du", "First day")}<input name="jour" type="date" required min={dayPlus(0)} defaultValue={start} className={field} /></label><label>{t("Au (inclus)", "To (included)")}<input name="fin" type="date" required min={dayPlus(0)} defaultValue={end} className={field} /></label><button className={go}>{t("Rechercher", "Search")}</button></form>
+        <label>{t("Ville", "City")}<select name="de" defaultValue={city} className={field}><CityOptions places={places} /></select></label><label>{t("Du", "First day")}<input name="jour" type="date" required min={dayPlus(0)} defaultValue={start} className={field} /></label><label>{t("Au (inclus)", "To (included)")}<input name="fin" type="date" required min={dayPlus(0)} defaultValue={end} className={field} /></label><button className={go}>{t("Rechercher", "Search")}</button></form>
         {error && failed(error)}{!error && list.length === 0 && <p className="text-sm">{t("Aucun véhicule libre à ces dates.", "No vehicle available on these dates.")}</p>}
         {list.map((v, i) => <div key={i} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm"><div className="flex items-center gap-3"><ServiceBadge name="location" color={color("location")} /><div><p className="font-bold">{v.model}</p><p className="text-sm text-navy/70">{t(RENTAL_KIND_LABELS[v.kind], KIND_EN[v.kind])} · {v.area}{v.self_drive ? ` · ${t("caution", "deposit")} ${fcfa(v.deposit_fcfa)}` : ""}{v.driver_fee_day_fcfa !== null ? ` · ${t("chauffeur", "driver")} ${fcfa(v.driver_fee_day_fcfa)}${t(" par jour", " per day")}` : ""}</p></div></div>
           <div className="ms-auto text-end"><p className="mb-1 text-lg font-extrabold">{fcfa(v.price_day_fcfa)}<span className="text-xs font-normal">{t(" / jour", " / day")}</span></p>{book(`/location?${new URLSearchParams({ city, start, end, kind: v.kind, ...(v.self_drive ? {} : { driver: "1" }) })}`, t("Louer", "Rent"))}</div></div>)}</>

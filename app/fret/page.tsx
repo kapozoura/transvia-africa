@@ -10,10 +10,12 @@ import FretNav from "@/components/FretNav";
 import { ClaimForm, RateForm } from "@/components/FretParts";
 import { frError } from "@/lib/errors";
 import { num, type Offer, type Shipment } from "@/lib/fret";
-import { CITIES, FRET_CARGO_LABELS, FRET_CLAIM_LABELS, FRET_CLAIM_STATUS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS, dayPlus } from "@/lib/roles";
+import { FRET_CARGO_LABELS, FRET_CLAIM_LABELS, FRET_CLAIM_STATUS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS, dayPlus } from "@/lib/roles";
 import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
 import { cancelMission, chooseOffer, createMission } from "./actions";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Fret — Transvia Africa" };
@@ -24,6 +26,7 @@ type Claim = { id: string; ref: string; mission_ref: string; trip: string; kind:
 export default async function FretPage({ searchParams }: { searchParams: SP }) {
   const { tr, tx, fmtDay, starsText, fcfa } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   await supabase.rpc("fret_sweep");
   const from = searchParams.from ?? "Abidjan";
   const to = searchParams.to ?? "Bouaké";
@@ -50,8 +53,8 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
       <form className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
         <h2 className="font-bold">{tr("1. Trajet et type de camion", "1. Route and type of truck")}</h2>
         <div className="flex flex-wrap gap-2">
-          <select name="from" aria-label={tr("Départ", "From")} defaultValue={from} className="rounded border px-2 py-2">{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
-          <select name="to" aria-label={tr("Arrivée", "To")} defaultValue={to} className="rounded border px-2 py-2">{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
+          <select name="from" aria-label={tr("Départ", "From")} defaultValue={from} className="rounded border px-2 py-2"><CityOptions places={places} /></select>
+          <select name="to" aria-label={tr("Arrivée", "To")} defaultValue={to} className="rounded border px-2 py-2"><CityOptions places={places} /></select>
           <input name="weight" type="number" min={500} max={60000} step={100} defaultValue={weight} className="w-28 rounded border px-2 py-2" aria-label={tr("Poids en kg", "Weight in kg")} /> <span className="self-center text-sm">kg</span>
           <select name="truck" aria-label={tr("Type de camion", "Type of truck")} defaultValue={truck} className="rounded border px-2 py-2">{Object.entries(FRET_TRUCK_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
           <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Calculer le prix", "Calculate the price")}</button>

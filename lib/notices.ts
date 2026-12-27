@@ -4,6 +4,7 @@ import { toEnAll } from "@/lib/en-pro";
 // Un nom, un motif ou un message écrit par une personne reste dans sa langue.
 // Titres entiers. {} remplace une partie variable.
 const TITLES: Record<string, string> = {
+  "Correspondance garantie : {} rendus": "Guaranteed connection: {} returned",
   "C'est votre tour : guichet {}": "It is your turn: desk {}",
   "Bientôt votre tour": "Almost your turn",
   "Facture à payer : {}": "Invoice to pay: {}",
@@ -289,6 +290,9 @@ const PARTS: Record<string, string> = {
   "Mission close par l'équipe Transvia": "Job closed by the Transvia team",
   "Transporteur trouvé": "Carrier found",
   // Libellés du Wallet.
+  "Correspondance garantie": "Guaranteed connection",
+  "Votre VTC vous a fait rater l'autocar": "Your ride made you miss the coach",
+  "Choisissez un autre départ": "Choose another departure",
   "Numéro": "Number",
   "une personne avant vous": "one person ahead of you",
   "au plus tard le": "no later than",

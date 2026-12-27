@@ -5,9 +5,9 @@ import { useTr } from "@/components/Langue";
 import { createClient } from "@/lib/supabase/client";
 
 type Contact = { id: string; name: string; phone: string };
-const NUMBERS = [["Police", "110"], ["Pompiers", "180"], ["SAMU", "185"]];
+export type Help = { country: string; first: boolean; numbers: [string, string][] };
 
-export default function SosPanel({ service, objectId, label, contacts, open }: { service?: string; objectId?: string; label?: string; contacts: Contact[]; open: boolean }) {
+export default function SosPanel({ service, objectId, label, contacts, open, help }: { help: Help[]; service?: string; objectId?: string; label?: string; contacts: Contact[]; open: boolean }) {
   const { tr } = useTr();
   const [step, setStep] = useState<"idle" | "confirm" | "sent">(open ? "sent" : "idle");
   const [busy, setBusy] = useState(false);
@@ -51,14 +51,19 @@ export default function SosPanel({ service, objectId, label, contacts, open }: {
     setStep("idle");
   }
   const text = encodeURIComponent(`${tr("J'ai besoin d'aide.", "I need help.")} ${label ? `${label}. ` : ""}${place ? `${tr("Ma position :", "My location:")} ${place}` : tr("Appelle-moi tout de suite.", "Call me right now.")}`);
+  const row = (h: Help) => (
+    <div key={h.country} className="space-y-2">
+          {help.length > 1 && <p className="text-sm font-bold">{h.country}</p>}
+          <div className="flex flex-wrap gap-2">{h.numbers.map(([who, n]) => <a key={who} href={`tel:${n}`} className="rounded bg-red-600 px-4 py-3 font-bold text-white">{who} {n}</a>)}</div>
+        </div>
+  );
 
   return (
     <section className="space-y-3 rounded-xl border-2 border-red-600 bg-white p-4 shadow-sm">
       <h2 className="font-bold text-red-700">{tr("En cas de danger", "In case of danger")}</h2>
-      <p className="text-sm">{tr("Appelez d'abord les secours (Côte d'Ivoire) :", "First call the emergency services (Côte d'Ivoire):")}</p>
-      <div className="flex flex-wrap gap-2">
-        {NUMBERS.map(([who, n]) => <a key={n} href={`tel:${n}`} className="rounded bg-red-600 px-4 py-3 font-bold text-white">{who === "Pompiers" ? tr("Pompiers", "Fire") : who} {n}</a>)}
-      </div>
+      <p className="text-sm">{tr("Appelez d'abord les secours :", "First call the emergency services:")}</p>
+      {help.filter((h) => h.first).map((h) => row(h))}
+      {help.some((h) => !h.first) && <details className="space-y-2"><summary className="cursor-pointer text-sm font-semibold underline">{tr("Secours dans les autres pays", "Emergency services in other countries")}</summary>{help.filter((h) => !h.first).map((h) => row(h))}</details>}
       {step === "idle" && <button type="button" onClick={() => setStep("confirm")} className="w-full rounded border-2 border-red-600 px-4 py-3 font-bold text-red-700">{tr("SOS : alerter l'équipe Transvia", "SOS: alert the Transvia team")}</button>}
       {step === "confirm" && (
         <div className="space-y-2 rounded bg-red-50 p-3">

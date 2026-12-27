@@ -1,6 +1,7 @@
 import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
 import AutoRefresh from "@/components/AutoRefresh";
+import { EMERGENCY_LABELS, getPlaces } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
 import { BOOKING_STATUS_LABELS, BUS_BOOKING_LABELS, VTC_STATUS_LABELS } from "@/lib/roles";
 
@@ -15,6 +16,7 @@ const CANCELLED = ["annulee_passager", "annulee_conducteur", "annulee_chauffeur"
 export default async function TrajetPage({ params }: { params: { token: string } }) {
   const { tr, tx, fmtDate } = getTr();
   const { data } = await createClient().rpc("sec_shared", { p_token: params.token });
+  const places = await getPlaces();
   const t = ((data ?? []) as Shared[])[0];
   if (!t) return <div className="space-y-2"><h1 className="text-2xl font-extrabold">{tr("Trajet partagé", "Shared trip")}</h1><p className="rounded-xl bg-white p-4 shadow-sm">{tr("Ce lien n'est plus valable : le partage est terminé ou a été arrêté.", "This link is no longer valid: sharing has ended or was stopped.")}</p></div>;
   return (
@@ -29,7 +31,8 @@ export default async function TrajetPage({ params }: { params: { token: string }
         {t.vehicle && <p className="text-sm">{tr("Véhicule :", "Vehicle:")} <b>{t.vehicle}</b></p>}
         <p className="text-xs text-navy/60">{tr("Mis à jour :", "Updated:")} {fmtDate(t.updated_at)}{tr(". Cette page montre les étapes du trajet, pas la position en direct.", ". This page shows the stages of the trip, not the live position.")}</p>
       </section>
-      <p className="text-sm">{tr("Vous êtes inquiet ? Appelez d'abord votre proche. En cas de danger en Côte d'Ivoire :", "Worried? Call your friend or relative first. In case of danger in Côte d'Ivoire:")} <a href="tel:110" className="font-bold underline">Police 110</a>, <a href="tel:180" className="font-bold underline">{tr("Pompiers 180", "Fire service 180")}</a>, <a href="tel:185" className="font-bold underline">SAMU 185</a>.</p>
+      <p className="text-sm">{tr("Vous êtes inquiet ? Appelez d'abord votre proche. En cas de danger :", "Worried? Call your friend or relative first. In case of danger:")}</p>
+      {places.map((p) => <p key={p.code} className="text-sm">{places.length > 1 && <b>{tx(p.country)} : </b>}{Object.keys(EMERGENCY_LABELS).filter((k) => p.numbers[k]).map((k, i) => <span key={k}>{i > 0 ? ", " : ""}<a href={`tel:${p.numbers[k]}`} className="font-bold underline">{tx(EMERGENCY_LABELS[k])} {p.numbers[k]}</a></span>)}</p>)}
     </div>
   );
 }

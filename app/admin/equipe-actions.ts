@@ -25,3 +25,6 @@ export async function sendMessage(f: FormData) {
   const t = str(f, "target");
   await call("/admin/ecrire", "team_send", { p_target: t, p_value: t === "role" ? str(f, "role") : str(f, "email"), p_title: str(f, "title"), p_body: str(f, "body") }, (n) => `Message envoyé à ${n} personne(s).`);
 }
+export async function setCountry(f: FormData) { const open = str(f, "open") === "oui"; await call("/admin/pays", "country_set", { p_code: str(f, "code"), p_open: open }, (n) => (open ? `${n} est ouvert : ses villes apparaissent sur le site.` : `${n} est fermé : plus aucune nouvelle réservation. Ce qui est engagé continue.`)); }
+export async function setNumbers(f: FormData) { await call("/admin/pays", "country_numbers", { p_code: str(f, "code"), p_numbers: Object.fromEntries(["urgences", "police", "gendarmerie", "pompiers", "medical"].map((k) => [k, str(f, k)])) }, () => "Numéros de secours enregistrés."); }
+export async function setDistance(f: FormData) { await call("/admin/pays", "country_distance", { p_a: str(f, "a"), p_b: str(f, "b"), p_km: num(f, "km") }, () => "Distance enregistrée."); }

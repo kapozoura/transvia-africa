@@ -41,6 +41,8 @@ const LABELS: Record<string, string> = {
   "en attente": "pending", "actif": "active", "refusé": "declined", "suspendu": "suspended", "ouvert": "open", "Agent de gare": "Station agent", "Chauffeur d'autocar": "Coach driver", "Certificat médical": "Medical certificate",
   "Pièce d'identité (recto)": "ID (front)", "Pièce d'identité (verso)": "ID (back)", "Assurance": "Insurance", "Permis C": "Licence C", "Carte grise": "Vehicle registration", "Carte grise du camion": "Truck registration", "Assurance marchandises": "Goods insurance", "Registre de commerce": "Business registration", "Licence de transport": "Transport licence", "Documents du véhicule": "Vehicle documents", "Visite technique": "Technical inspection", "Assurance de flotte": "Fleet insurance", "Permis de conduire": "Driving licence", "Assurance passagers": "Passenger insurance", "Autorisation de l'autorité": "Authority permit",
   "Billet": "Ticket",
+  "Côte d'Ivoire": "Côte d’Ivoire", "Sénégal": "Senegal", "Mali": "Mali", "Burkina Faso": "Burkina Faso", "Ghana": "Ghana", "Guinée": "Guinea",
+  "Urgences": "Emergency", "Police": "Police", "Gendarmerie": "Gendarmerie", "Pompiers": "Fire", "Ambulance": "Ambulance",
   "Bagage": "Bag",
   "Autre question": "Other question",
   "Facture d'entreprise": "Company invoice",

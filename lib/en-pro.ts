@@ -3,6 +3,10 @@ import { toEn } from "@/lib/en";
 // Suite du dictionnaire anglais : libellés des espaces professionnels et messages de la base. Utilisé seulement par le serveur, pour ne pas alourdir les pages sur téléphone.
 // {} remplace une partie variable (un montant, un nom). Un texte absent reste en français.
 const MORE: Record<string, string> = {
+  "Voyage international : confirmez que tous les voyageurs ont leurs papiers.": "International trip: confirm that all travellers have their documents.",
+  "Transvia n'est pas ouvert dans ce pays pour le moment : {}": "Transvia is not open in this country for now: {}",
+  "Les colis ne passent pas encore les frontières": "Parcels do not cross borders yet",
+  "Téléphone du destinataire invalide : 10 chiffres, ou avec l'indicatif du pays (+221…)": "Invalid recipient phone: 10 digits, or with the country code (+221…)",
   "Billet vendu : imprimez-le ou montrez le QR code au voyageur.": "Ticket sold: print it or show the QR code to the traveller.",
   "Billet annulé. Rendez {} en espèces au voyageur.": "Ticket cancelled. Give {} back to the traveller in cash.",
   "Bagages enregistrés. Encaissez {} en espèces.": "Bags checked in. Collect {} in cash.",

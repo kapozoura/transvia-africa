@@ -6,7 +6,7 @@ import StationNav, { NotStation } from "@/components/StationNav";
 import { siteOrigin } from "@/lib/bus";
 import { QUEUE_TOPICS, type Board } from "@/lib/file";
 import { getTr } from "@/lib/langue";
-import { CITIES } from "@/lib/roles";
+import { cityNames, getPlaces } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
 import { closeNumber, giveNumber, nextNumber, openQueue } from "./actions";
 
@@ -17,6 +17,7 @@ type Queue = { id: string; city: string; open: boolean; waiting: number; served:
 export default async function QueuePage({ searchParams }: { searchParams: { f?: string; g?: string; m?: string; ok?: string; error?: string } }) {
   const { tr, tx } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const [{ data: spaces }, { data }] = await Promise.all([supabase.rpc("bus_my_space"), supabase.rpc("queue_mine")]);
   if (!spaces || spaces.length === 0) return <NotStation />;
   const queues = (data ?? []) as Queue[];
@@ -59,7 +60,7 @@ export default async function QueuePage({ searchParams }: { searchParams: { f?: 
       )}
       <section className={card}>
         <h2 className="text-base font-bold">{tr("Mes gares", "My stations")}</h2>
-        {CITIES.map((city) => { const x = queues.find((y) => y.city === city); return (
+        {cityNames(places).map((city) => { const x = queues.find((y) => y.city === city); return (
           <form key={city} action={openQueue} className="flex flex-wrap items-center justify-between gap-2 border-t pt-2"><input type="hidden" name="city" value={city} />
             <span><b>{city}</b> · {x?.open ? tr("file ouverte", "queue open") : tr("file fermée", "queue closed")}</span>
             <span className="flex gap-2">{x?.open && x.id !== q?.id && <Link href={`/autocar/file?f=${x.id}`} className="rounded border px-3 py-1 font-bold">{tr("Voir", "View")}</Link>}<button name="open" value={x?.open ? "non" : "oui"} className="rounded border px-3 py-1 font-bold">{x?.open ? tr("Fermer", "Close") : tr("Ouvrir", "Open")}</button></span>

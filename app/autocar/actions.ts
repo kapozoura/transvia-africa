@@ -45,6 +45,8 @@ export async function bookBus(formData: FormData) {
   const id = str(formData, "departure");
   const seats = formData.getAll("seat").map((s) => Number(s)).sort((a, b) => a - b);
   const payload = seats.map((seat, i) => ({ seat, name: str(formData, `name_${i + 1}`), phone: str(formData, `phone_${i + 1}`) }));
+  const { data: line } = await createClient().from("bus_departures").select("intl").eq("id", id).maybeSingle();
+  if (line?.intl && formData.get("papers") !== "oui") done(`/autocar/${id}`, "error", "Voyage international : confirmez que tous les voyageurs ont leurs papiers.");
   const { data, error, note } = await buy(formData, "autocar", "bus_book", {
     p_departure: id, p_seats: payload, p_baggage_extra: Number(formData.get("baggage") ?? 0),
   });

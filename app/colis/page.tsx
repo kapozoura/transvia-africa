@@ -8,8 +8,10 @@ import { HomeFields } from "@/components/PlaceFields";
 import { siteOrigin } from "@/lib/bus";
 import { LEG_STATUS, parcelText, type Leg } from "@/lib/colis";
 import { smsLink, waLink } from "@/lib/phone";
-import { CITIES, COLIS_CLAIM_LABELS, COLIS_PLACE_LABELS, COLIS_SERVICE_LABELS, COLIS_STATUS_LABELS, dayPlus } from "@/lib/roles";
+import { COLIS_CLAIM_LABELS, COLIS_PLACE_LABELS, COLIS_SERVICE_LABELS, COLIS_STATUS_LABELS, dayPlus } from "@/lib/roles";
 import { cancelParcel, changeLeg, legToStation, openClaim } from "./actions";
+import CityOptions from "@/components/CityOptions";
+import { getPlaces } from "@/lib/pays";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,7 @@ const day = (iso: string, plus = 0) => new Date(Date.parse(iso) + plus * 8640000
 export default async function ColisPage({ searchParams }: { searchParams: { from?: string; to?: string; ok?: string; error?: string } }) {
   const { tr, tx, fmtDate, fmtSlot, fcfa } = getTr();
   const supabase = createClient();
+  const places = await getPlaces();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -62,8 +65,8 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
         <h2 className="font-bold">{tr("Envoyer un colis (30 kg maximum)", "Send a parcel (30 kg maximum)")}</h2>
         <p className="text-sm text-navy/70">{tr("Votre colis voyage dans l'autocar du départ choisi. Déposez-le en gare ou dans un point relais, ou faites venir un coursier. Au-delà de 30 kg, utilisez Transvia Fret.", "Your parcel travels on the coach you choose. Drop it at the station or a pick-up point, or have a courier collect it. Above 30 kg, use Transvia Freight.")}</p>
         <form className="flex flex-wrap gap-2">
-          <select name="from" aria-label={tr("Ville de départ", "Departure city")} defaultValue={searchParams.from ?? ""} className="rounded border px-2 py-2"><option value="">{tr("Départ (toutes)", "From (any city)")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
-          <select name="to" aria-label={tr("Ville d'arrivée", "Arrival city")} defaultValue={searchParams.to ?? ""} className="rounded border px-2 py-2"><option value="">{tr("Arrivée (toutes)", "To (any city)")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
+          <select name="from" aria-label={tr("Ville de départ", "Departure city")} defaultValue={searchParams.from ?? ""} className="rounded border px-2 py-2"><option value="">{tr("Départ (toutes)", "From (any city)")}</option><CityOptions places={places} /></select>
+          <select name="to" aria-label={tr("Ville d'arrivée", "Arrival city")} defaultValue={searchParams.to ?? ""} className="rounded border px-2 py-2"><option value="">{tr("Arrivée (toutes)", "To (any city)")}</option><CityOptions places={places} /></select>
           <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Rechercher", "Search")}</button>
         </form>
         {((deps ?? []) as Dep[]).length === 0 && <p className="text-sm text-navy/60">{tr("Aucun départ ouvert aux colis pour le moment (le dépôt ferme 1 h avant le départ).", "No departure open to parcels for now (drop-off closes 1 h before departure).")}</p>}
