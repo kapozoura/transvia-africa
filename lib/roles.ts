@@ -142,5 +142,5 @@ export const INCIDENT_STATUS: Record<string, string> = { ouvert: "En cours d'exa
 export const ROLE_STATUS: Record<string, string> = { en_attente: "en attente", actif: "actif", refuse: "refusé", suspendu: "suspendu" };
 
 export const WALLET_KINDS: Record<string, string> = {
-  recharge_simulee: "Recharge (simulation)", paiement: "Paiement", remboursement: "Remboursement", revenu: "Revenu", ajustement_equipe: "Ajustement par l'équipe Transvia", commission: "Commission", entreprise: "Compte entreprise", avantage: "Avantage Transvia",
+  recharge_simulee: "Recharge (simulation)", paiement: "Paiement", remboursement: "Remboursement", revenu: "Revenu", ajustement_equipe: "Ajustement par l'équipe Transvia", commission: "Commission", entreprise: "Compte entreprise", avantage: "Avantage Transvia", credit_entreprise: "Facture d'entreprise",
 };

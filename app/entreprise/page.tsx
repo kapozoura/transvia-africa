@@ -7,10 +7,11 @@ import { SERVICE_LABELS, sum } from "@/lib/pilotage";
 import { dayPlus } from "@/lib/roles";
 import PinField from "@/components/PinField";
 import { createClient } from "@/lib/supabase/server";
-import { answerCompany, askFret, cancelRequest, decide, inviteMember, removeMember, saveCompany, saveRules, setCap, setRole, confirmApproval } from "./actions";
+import { answerCompany, askCredit, askFret, cancelRequest, decide, inviteMember, removeMember, saveCompany, saveRules, setCap, setRole, confirmApproval } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Compte entreprise — Transvia Africa" };
+type Credit = { status: string; asked: number; limit: number; left: number; note: string | null; open: number; invoices: { id: string; number: string; month: string; due_on: string; paid_at: string | null; late: boolean; amount: number }[] };
 const card = "rounded-xl bg-white p-4 text-sm shadow-sm", dark = "rounded bg-navy px-3 py-2 font-bold text-white", light = "rounded border px-3 py-2 font-bold";
 
 function Totals({ title, rows, by }: { title: string; rows: CorpTotal[]; by: (r: CorpTotal) => string }) {
@@ -20,7 +21,7 @@ function Totals({ title, rows, by }: { title: string; rows: CorpTotal[]; by: (r:
 }
 
 export default async function CompanyPage({ searchParams }: { searchParams: { c?: string; mois?: string; ok?: string; error?: string } }) {
-  const { tr, tx, fmtDate, fcfa } = getTr();
+  const { tr, tx, fmtDate, fmtDay, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -38,6 +39,8 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
     mine ? supabase.rpc("corp_people").then((r) => (r.data ?? []) as Member[]) : ([] as Member[]),
     shown ? supabase.rpc("corp_totals", { p_company: shown.id, p_from: range.from, p_to: range.to }).then((r) => (r.data ?? []) as CorpTotal[]) : ([] as CorpTotal[]),
   ]);
+  const credit = boss ? ((await supabase.rpc("corp_credit_state", { p_company: shown.id })).data as Credit | null) : null;
+  const late = credit?.invoices.some((i) => i.late);
   const todo = requests.filter((r) => r.can_decide), others = requests.filter((r) => !r.can_decide);
   const fretAsk = active.filter((a) => a.my_role !== "proprietaire" && a.threshold_fcfa !== null && a.services.includes("fret"));
   const loadError = accountRows.error ?? requestRows.error;
@@ -46,7 +49,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
       <h1 className="text-2xl font-extrabold">{tr("Compte entreprise", "Company account")}</h1>
       <p className="text-sm text-navy/70">{tr("Vos collaborateurs voyagent et expédient au compte de l'entreprise, dans les limites que vous fixez. Tout est payé par le Wallet du propriétaire, et tout remboursement y revient.", "Your staff travel and ship on the company's account, within the limits you set. Everything is paid from the owner's Wallet, and every refund goes back to it.")}</p>
       {searchParams.ok && <p role="status" className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
-      {(searchParams.error || loadError) && <p role="alert" className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error ?? tr("Certaines informations n'ont pas pu être chargées : rechargez la page.", "Some information could not be loaded: reload the page.")}</p>}
+      {(searchParams.error || loadError) && <p role="alert" className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error ? tx(searchParams.error) : tr("Certaines informations n'ont pas pu être chargées : rechargez la page.", "Some information could not be loaded: reload the page.")}</p>}
 
       {accounts.filter((a) => a.my_role !== "proprietaire").map((a) => (
         <div key={a.id} className={`${card} flex flex-wrap items-center justify-between gap-2`}>
@@ -89,6 +92,24 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
         </section>
       )}
 
+      {shown && boss && (credit || shown.id === mine?.id) && (
+        <section className={`${card} space-y-3`}>
+          <h2 className="text-base font-bold">{tr("Payer en fin de mois", "Pay at the end of the month")}</h2>
+          {credit?.status === "actif" ? (
+            <>
+              <p>{tr("Les achats de l'entreprise vont sur une facture mensuelle, à payer sous 15 jours.", "The company's purchases go on a monthly invoice, payable within 15 days.")} {tr("Reste disponible :", "Still available:")} <b>{fcfa(credit.left)}</b> {tr("sur", "out of")} {fcfa(credit.limit)}. {tr("À facturer :", "To be invoiced:")} <b>{fcfa(credit.open)}</b>.</p>
+              {late && <p role="alert" className="rounded bg-red-50 p-3 font-semibold text-red-700">{tr("Une facture est en retard : les achats sont payés par le Wallet jusqu'à son paiement.", "An invoice is overdue: purchases are paid from the Wallet until it is paid.")}</p>}
+              <p className="text-xs text-navy/60">{tr("Quand le plafond est atteint, l'achat est payé par le Wallet du propriétaire. Le Fret reste toujours payé par le Wallet.", "When the limit is reached, the purchase is paid from the owner's Wallet. Freight is always paid from the Wallet.")}</p>
+            </>
+          ) : <p>{credit?.status === "demande" ? `${tr("Demande à l'étude :", "Request under review:")} ${fcfa(credit.asked)}.` : credit ? `${credit.status === "refuse" ? tr("Demande refusée.", "Request declined.") : tr("Facturation suspendue.", "Invoicing suspended.")}${credit.note ? ` ${credit.note}` : ""}` : tr("Au lieu de recharger le Wallet avant chaque achat, recevez une seule facture par mois. Transvia fixe un plafond après étude.", "Instead of topping up the Wallet before each purchase, get a single invoice per month. Transvia sets a limit after review.")}</p>}
+          {credit?.invoices.map((i) => <p key={i.id} className="flex flex-wrap justify-between gap-2 border-t pt-2"><Link href={`/entreprise/facture/${i.id}`} className="font-bold underline">{i.number}</Link><span className={i.late ? "font-bold text-red-700" : ""}>{fcfa(i.amount)} · {i.paid_at ? tr("payée", "paid") : i.late ? tr("en retard", "overdue") : `${tr("à payer au plus tard le", "to be paid by")} ${fmtDay(i.due_on)}`}</span></p>)}
+          {shown.id === mine?.id && credit?.status !== "demande" && (
+            <details open={!credit}><summary className="cursor-pointer font-semibold">{credit?.status === "actif" ? tr("Demander un autre plafond", "Request another limit") : tr("Faire une demande", "Make a request")}</summary>
+              <form action={askCredit} className="mt-2 flex flex-wrap gap-2"><input name="amount" type="number" required min={10000} max={50000000} aria-label={tr("Plafond souhaité en FCFA", "Limit wanted in FCFA")} placeholder={tr("Plafond souhaité FCFA", "Limit wanted FCFA")} className="w-52 rounded border px-2 py-2" /><input name="reason" required minLength={5} maxLength={300} aria-label={tr("Votre besoin", "Your need")} placeholder={tr("Votre besoin : qui voyage, combien de fois", "Your need: who travels, how often")} className="min-w-0 flex-1 rounded border px-2 py-2" /><button className={dark} type="submit">{tr("Demander", "Request")}</button></form></details>
+          )}
+        </section>
+      )}
+
       {fretAsk.length > 0 && (
         <details className={card}>
           <summary className="cursor-pointer font-bold">{tr("Demander un accord pour du Fret", "Request approval for Freight")}</summary>
@@ -124,7 +145,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
         <h2 className="text-base font-bold">{mine ? tr("Mon entreprise", "My company") : tr("Créer mon entreprise", "Create my company")}</h2>
         {!mine && <p>{tr("Vous en serez le propriétaire : les achats de vos collaborateurs seront payés par votre Wallet.", "You will be its owner: your staff's purchases will be paid from your Wallet.")}</p>}
         <div className="flex flex-wrap gap-2">
-          <input name="name" required minLength={2} maxLength={80} defaultValue={mine?.name ?? ""} aria-label={tr("Nom de l'entreprise", "Company name")} placeholder={tr("Nom de l'entreprise", "Company name")} className="min-w-0 flex-1 rounded border px-3 py-2" />
+          <input name="name" required minLength={2} maxLength={80} defaultValue={mine?.name ?? ""} aria-label={tr("Nom de l'entreprise", "Company name")} placeholder={tr("Nom de l'entreprise", "Company name")} className="min-w-[12rem] flex-1 rounded border px-3 py-2" />
           <input name="rccm" maxLength={40} defaultValue={mine?.rccm ?? ""} aria-label={tr("Numéro RCCM", "RCCM number")} placeholder={tr("Numéro RCCM (facultatif)", "RCCM number (optional)")} className="rounded border px-3 py-2" />
           <button className={dark} type="submit">{tr("Enregistrer", "Save")}</button>
         </div>

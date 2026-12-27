@@ -26,6 +26,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
   const { data: mark } = await supabase.rpc("bus_my_rating", { p_booking: b.id });
   const rated = ((mark ?? []) as { stars: number; comment: string; reply: string | null }[])[0];
   const [{ data: place }, { data: lostRows }] = await Promise.all([supabase.from("bus_departures").select("quay").eq("id", b.departure_id).maybeSingle(), supabase.rpc("bus_lost_mine", { p_booking: b.id })]);
+  const bags = ((await supabase.rpc("bus_my_bags", { p_booking: b.id })).data ?? []) as { code: string; loaded: boolean; returned: boolean }[];
   const lost = (lostRows ?? []) as { id: string; description: string; status: string; answer: string | null }[];
   const travelled = ["embarque", "arrive"].includes(b.status) && Date.parse(b.arrives_at) > Date.now() - 30 * 86400000;
   const hasDriver = b.status === "arrive" && !rated && Boolean((await supabase.rpc("bus_has_driver", { p_booking: b.id })).data);
@@ -60,6 +61,13 @@ export default async function BilletPage({ params, searchParams }: { params: { i
         </div>
       )}
       {usable && <p className="text-sm text-navy/70 print:hidden">{tr("Montrez un QR code par voyageur à l'embarquement, ouvert 2 h avant le départ. Ne le partagez pas : la première personne qui le présente embarque.", "Show one QR code per traveller when boarding, open 2 h before departure. Do not share it: the first person to show it boards.")}</p>}
+      {bags.length > 0 && (
+        <section className="space-y-1 rounded-xl bg-white p-4 text-sm shadow-sm">
+          <h2 className="font-bold">{tr("Vos bagages en soute", "Your bags in the hold")}</h2>
+          {bags.map((g) => <p key={g.code} className="flex flex-wrap justify-between gap-2 border-t py-1"><b>{g.code}</b><span>{g.returned ? tr("Rendu", "Handed back") : g.loaded ? tr("En soute", "In the hold") : tr("Enregistré, pas encore en soute", "Checked in, not in the hold yet")}</span></p>)}
+          <p className="text-xs text-navy/60">{tr("Gardez ce billet : la référence", "Keep this ticket: the reference")} {b.ref} {tr("est demandée pour vous rendre vos bagages.", "is required to hand your bags back to you.")}</p>
+        </section>
+      )}
       <BusRides booking={b.id} query={searchParams} />
       {b.status === "arrive" && (
         <section id="note" className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm print:hidden">

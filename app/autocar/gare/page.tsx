@@ -25,7 +25,7 @@ export default async function StationPage({ searchParams }: { searchParams: { ok
   const who = (i: Item) => (i.passenger ? `${i.passenger} · ${i.route}, ${fmtDate(i.departs_at!)}${i.seats ? `${tr(", siège", ", seat")} ${i.seats}` : ""}` : tr("Propriétaire inconnu", "Unknown owner"));
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">{tr("Quais et objets trouvés", "Platforms and lost property")}</h1><div className="flex gap-3 text-sm font-semibold"><Link href="/autocar/compagnie" className="underline">{space.name}</Link><Link href="/colis/gare" className="underline">{tr("Colis en gare", "Parcels at the station")}</Link></div></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">{tr("Quais et objets trouvés", "Platforms and lost property")}</h1><div className="flex gap-3 text-sm font-semibold"><Link href="/autocar/compagnie" className="underline">{space.name}</Link><Link href="/autocar/guichet" className="underline">{tr("Guichet", "Ticket desk")}</Link><Link href="/colis/gare" className="underline">{tr("Colis en gare", "Parcels at the station")}</Link></div></div>
       {searchParams.ok && <p role="status" className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p role="alert" className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">

@@ -18,6 +18,7 @@ async function call(path: string, fn: string, args: Record<string, unknown>, ok:
 const signed = (f: FormData) => Math.abs(num(f, "amount")) * (str(f, "sense") === "reprise" ? -1 : 1);
 
 export async function fund(f: FormData) { await call("/admin/finance", "fin_fund", { p_amount: signed(f), p_reason: str(f, "reason") }, (n) => `C'est fait. Budget de l'équipe : ${fcfa(Number(n))}.`); }
+export async function setCredit(f: FormData) { const n = str(f, "answer") === "non" ? 0 : num(f, "limit"); await call("/admin/finance", "corp_credit_set", { p_company: str(f, "company"), p_limit: n, p_note: str(f, "note") || null }, () => (n > 0 ? `Plafond de ${fcfa(n)} accordé, l'entreprise est prévenue.` : "C'est fait, l'entreprise est prévenue.")); }
 export async function pay(f: FormData) { const n = signed(f); await call("/admin/versements", "fin_pay", { p_email: str(f, "email"), p_amount: n, p_reason: str(f, "reason") }, (who) => (n > 0 ? `${fcfa(n)} versés à ${who}.` : `${fcfa(-n)} repris à ${who}.`)); }
 export async function setAccess(f: FormData) { const r = str(f, "role") || null; await call("/admin/fondateur", "team_set", { p_email: str(f, "email"), p_role: r }, (who) => (r ? `${who} a maintenant l'accès ${STAFF_LABELS[r] ?? r}.` : `${who} ne fait plus partie de l'équipe.`)); }
 export async function sendMessage(f: FormData) {

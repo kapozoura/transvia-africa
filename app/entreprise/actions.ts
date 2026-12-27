@@ -29,4 +29,13 @@ export async function confirmApproval(f: FormData) {
   if (wrong) redirect(`/entreprise?error=${encodeURIComponent(wrong)}`);
   await call("corp_use", { p_request: str(f, "request") }, (d) => { const r = d as { label: string; amount: number }; return `C'est réservé : ${r.label}, ${fcfa(r.amount)} payés par votre entreprise.`; });
 }
+export async function askCredit(f: FormData) { await call("corp_credit_ask", { p_amount: num(f, "amount"), p_reason: str(f, "reason") }, "Demande envoyée. Vous serez prévenu de la réponse."); }
+export async function payInvoice(f: FormData) {
+  const path = `/entreprise/facture/${encodeURIComponent(str(f, "invoice"))}`;
+  const wrong = await unlockPin(f);
+  if (wrong) redirect(`${path}?error=${encodeURIComponent(wrong)}`);
+  const { error } = await createClient().rpc("corp_invoice_pay", { p_invoice: str(f, "invoice") });
+  revalidatePath("/entreprise", "layout");
+  redirect(`${path}?${error ? "error" : "ok"}=${encodeURIComponent(error ? frError(error) : "Facture payée. Merci.")}`);
+}
 export async function cancelRequest(f: FormData) { await call("corp_request_cancel", { p_request: str(f, "request") }, "Demande annulée."); }

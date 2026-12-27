@@ -162,4 +162,7 @@ export const CLIENT_WORDS: string[] = [
   "Pick-up code:",
   "Parcel QR code",
   "Parcel release code:",
+  "Scan a bag label",
+  "This QR code is not a Transvia bag.",
+  "the TVG bag code",
 ];

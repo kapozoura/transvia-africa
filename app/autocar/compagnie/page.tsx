@@ -61,7 +61,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">{space?.name ?? tr("Espace compagnie", "Company space")}</h1>
-        <div className="flex flex-wrap gap-3 text-sm font-semibold"><Link href="/autocar/chauffeur" className="underline">{tr("Embarquement", "Boarding")}</Link>{space && <Link href="/autocar/gare" className="underline">{tr("Quais et objets trouvés", "Platforms and lost property")}</Link>}<Link href="/colis/gare" className="underline">{tr("Colis en gare", "Parcels at the station")}</Link>{space && <Link href="/colis/tournees" className="underline">{tr("Tournées des coursiers", "Courier rounds")}</Link>}</div>
+        <div className="flex flex-wrap gap-3 text-sm font-semibold"><Link href="/autocar/chauffeur" className="underline">{tr("Embarquement", "Boarding")}</Link>{space && <><Link href="/autocar/guichet" className="underline">{tr("Vente au guichet", "Ticket desk sales")}</Link><Link href="/autocar/bagages" className="underline">{tr("Bagages en soute", "Bags in the hold")}</Link><Link href="/autocar/file" className="underline">{tr("File d'attente en gare", "Station queue")}</Link></>}{space && <Link href="/autocar/gare" className="underline">{tr("Quais et objets trouvés", "Platforms and lost property")}</Link>}<Link href="/colis/gare" className="underline">{tr("Colis en gare", "Parcels at the station")}</Link>{space && <Link href="/colis/tournees" className="underline">{tr("Tournées des coursiers", "Courier rounds")}</Link>}</div>
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
@@ -113,7 +113,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
                 <p className="font-semibold">{d.status === "programme" && !d.sales_open ? tr("Vente suspendue", "Sales paused") : tx(BUS_DEPARTURE_LABELS[d.status])}</p>
               </div>
               <p>{fmtDate(d.departs_at)}{d.delay_min > 0 ? ` ${tr("· retard +", "· delay +")}${d.delay_min} min` : ""} · {fcfa(d.price_fcfa)} {tr("par siège ·", "per seat ·")} {d.plate} · {d.driver_name ?? tr("sans chauffeur", "no driver")}</p>
-              <p><b>{d.sold}/{d.seats}</b> {tr("sièges vendus", "seats sold")}{d.boarded > 0 ? `, ${d.boarded} ${tr("embarqué(s)", "boarded")}` : ""}{manager ? ` · ${fcfa(d.amount_fcfa)}` : ""}</p>
+              <p><b>{d.sold}/{d.seats}</b> {tr("sièges vendus", "seats sold")}{d.boarded > 0 ? `, ${d.boarded} ${tr("embarqué(s)", "boarded")}` : ""}{manager ? ` · ${fcfa(d.amount_fcfa)} ${tr("payés en ligne", "paid online")}` : ""}</p>
               {manager && d.status === "programme" && (
                 <>
                   <div className="flex flex-wrap gap-2">
@@ -221,7 +221,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
 
       {past.length > 0 && (
         <details className="rounded-xl bg-white p-4 text-sm shadow-sm"><summary className="cursor-pointer font-bold">{tr("Départs passés (", "Past departures (")}{past.length})</summary>
-          <ul className="divide-y">{past.map((d) => <li key={d.id} className="py-2">{fmtDate(d.departs_at)} · {d.origin} → {d.destination} · {tx(BUS_DEPARTURE_LABELS[d.status])} · {d.sold}/{d.seats}{manager ? ` · ${fcfa(d.amount_fcfa)}` : ""}</li>)}</ul></details>
+          <ul className="divide-y">{past.map((d) => <li key={d.id} className="py-2">{fmtDate(d.departs_at)} · {d.origin} → {d.destination} · {tx(BUS_DEPARTURE_LABELS[d.status])} · {d.sold}/{d.seats}{manager ? ` · ${fcfa(d.amount_fcfa)} ${tr("payés en ligne", "paid online")}` : ""}</li>)}</ul></details>
       )}
       {ratings.length > 0 && (
         <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">

@@ -4,6 +4,13 @@ import { toEnAll } from "@/lib/en-pro";
 // Un nom, un motif ou un message écrit par une personne reste dans sa langue.
 // Titres entiers. {} remplace une partie variable.
 const TITLES: Record<string, string> = {
+  "C'est votre tour : guichet {}": "It is your turn: desk {}",
+  "Bientôt votre tour": "Almost your turn",
+  "Facture à payer : {}": "Invoice to pay: {}",
+  "Facture en retard : {}": "Overdue invoice: {}",
+  "Facturation en fin de mois accordée": "End-of-month invoicing approved",
+  "Facturation en fin de mois refusée": "End-of-month invoicing declined",
+  "Facturation en fin de mois suspendue": "End-of-month invoicing suspended",
   "Accord demandé : {}": "Approval requested: {}",
   "Accord donné : confirmez sous {} h": "Approved: confirm within {} h",
   "Accès « entre femmes » activé": "Women-only access is active",
@@ -282,6 +289,16 @@ const PARTS: Record<string, string> = {
   "Mission close par l'équipe Transvia": "Job closed by the Transvia team",
   "Transporteur trouvé": "Carrier found",
   // Libellés du Wallet.
+  "Numéro": "Number",
+  "une personne avant vous": "one person ahead of you",
+  "au plus tard le": "no later than",
+  "Commission guichet": "Desk commission",
+  "Commission bagage": "Bag commission",
+  "Commission rendue": "Commission returned",
+  "À facturer en fin de mois": "To be invoiced at the end of the month",
+  "Avoir": "Credit note",
+  "Avoir sur la facture": "Credit on the invoice",
+  "Facture": "Invoice",
   "Remboursement": "Refund",
   "Parrainage de": "Referral of",
   "Livraison annulée": "Delivery cancelled",
