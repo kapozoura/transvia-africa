@@ -28,8 +28,8 @@ export default function DayChart({ title, unit, points }: { title: string; unit:
   const total = points.reduce((t, x) => t + x.value, 0);
   return (
     <figure className="rounded-xl bg-white p-4 text-sm shadow-sm">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-2"><b>{title}</b><span aria-live="polite">{p ? <>{p.label} : <b>{nf.format(p.value)} {unit}</b>{p.note ? ` · ${p.note}` : ""}</> : <>Total : <b>{nf.format(total)} {unit}</b></>}</span></figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={`${title}, total ${nf.format(total)} ${unit}. ${tr("Le détail est dans le tableau en dessous.", "Details are in the table below.")}`} onMouseLeave={() => setAt(null)}>
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-2"><b>{title}</b><span aria-live="polite">{p ? <>{p.label} : <b>{nf.format(p.value)} {unit}</b>{p.note ? ` · ${p.note}` : ""}</> : <>{tr("Total", "Total")} : <b>{nf.format(total)} {unit}</b></>}</span></figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={`${title}, ${tr("total", "total")} ${nf.format(total)} ${unit}. ${tr("Le détail est dans le tableau en dessous.", "Details are in the table below.")}`} onMouseLeave={() => setAt(null)}>
         {ticks.map((t) => <g key={t}><line x1={L} x2={W} y1={y(t)} y2={y(t)} stroke="#12213B" strokeOpacity={t === 0 ? 0.35 : 0.1} /><text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#12213B" fillOpacity="0.65">{short(t)}</text></g>)}
         {points.map((d, i) => {
           const x = L + i * slot + (slot - w) / 2, up = d.value >= 0, h = Math.abs(y(d.value) - y(0)), r = Math.min(4, w / 2, h), yb = y(0), ye = y(d.value), c = up ? r : -r;

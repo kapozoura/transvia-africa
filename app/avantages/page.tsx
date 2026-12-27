@@ -32,7 +32,7 @@ export default async function AdvantagesPage({ searchParams }: { searchParams: {
 
       <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-base font-bold">{tr("Mes points", "My points")}</h2><span className="rounded bg-navy px-3 py-1 font-bold text-white">{tr("Niveau", "Level")} {tx(LEVELS[at][1])}</span></div>
-        <p className="text-3xl font-extrabold">{num(m.points)} <span className="text-base font-semibold">points</span></p>
+        <p className="text-3xl font-extrabold">{num(m.points)} <span className="text-base font-semibold">{tr("points", "points")}</span></p>
         {next && (
           <div><div className="h-2 overflow-hidden rounded bg-sand" role="progressbar" aria-label={`${tr("Vers le niveau", "Towards the level")} ${tx(next[1])}`} aria-valuemin={0} aria-valuemax={next[2]} aria-valuenow={Math.min(m.year_points, next[2])}><div className="h-full bg-amber" style={{ width: `${Math.min((m.year_points / next[2]) * 100, 100)}%` }} /></div>
             <p className="mt-1">{tr("Encore", "Another")} {num(next[2] - m.year_points)} {tr("points gagnés sur 12 mois pour le niveau", "points earned over 12 months for the level")} {tx(next[1])}.</p></div>

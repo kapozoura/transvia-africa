@@ -12,7 +12,7 @@ const EVERY = 20000;
 
 // Compteur dans l'en-tête : vérifie toutes les 20 s, et tout de suite au retour sur l'onglet.
 export default function NotificationBell({ initial, latest, label }: { initial: number; latest: number; label: string }) {
-  const { tr } = useTr();
+  const { lang, tr } = useTr();
   const router = useRouter();
   const [count, setCount] = useState(initial);
   const [toast, setToast] = useState<Notif | null>(null);
@@ -61,8 +61,8 @@ export default function NotificationBell({ initial, latest, label }: { initial: 
         {toast && (
           <div className="flex items-start justify-between gap-3 rounded-xl bg-navy p-4 text-white shadow-lg ring-1 ring-white/20">
             <button type="button" className="min-w-0 text-start" onClick={() => { setToast(null); router.push("/notifications"); }}>
-              <span className="block font-bold">{toast.title}</span>
-              <span className="block break-words text-sm text-white/80">{toast.body}</span>
+              <span className="block font-bold">{lang === "fr" ? toast.title : tr("", "New notification")}</span>
+              <span className="block break-words text-sm text-white/80">{lang === "fr" ? toast.body : ""}</span>
             </button>
             <button type="button" aria-label={tr("Fermer", "Close")} className="px-2 text-xl leading-none" onClick={() => setToast(null)}>×</button>
           </div>

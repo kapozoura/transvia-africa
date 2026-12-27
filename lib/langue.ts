@@ -4,6 +4,7 @@ import { toEnAll } from "@/lib/en-pro";
 import { starsText as stars } from "@/lib/fret";
 import { getLang, getT, when, wordOf } from "@/lib/i18n";
 import { LOCALES } from "@/lib/langs";
+import { noticeBody, noticeTitle } from "@/lib/notices";
 import * as R from "@/lib/roles";
 
 // Outils de langue des pages. tr("Payer", "Pay") : texte écrit dans la page ; tx(…) : libellé ou message venu d'ailleurs. fr : vrai en français.
@@ -15,6 +16,9 @@ export function getTr() {
     // En arabe, un montant reste groupé et se lit dans le bon sens au milieu de la phrase.
     fcfa: (n: number | string | null | undefined) => (lang === "ar" ? `\u2066${R.fcfa(n as number)}\u2069` : R.fcfa(n as number)),
     tx: <T extends string | undefined | null>(text: T) => (!fr && text ? toEnAll(text, w) : text) as T,
+    // Notification ou étape de suivi, écrite en français par la base.
+    noteTitle: (text: string) => (fr ? text : noticeTitle(text, w)),
+    note: (text: string, title?: string) => (fr ? text : noticeBody(text, w, title)),
     fmtDate: (iso: string) => (fr ? R.fmtDate(iso) : when(iso, lang)),
     fmtDay: (d: string) => (fr ? R.fmtDay(d) : day(d)),
     fmtSlot: (iso: string) => { const h = new Date(iso).getUTCHours(); return fr ? slot(iso) : `${day(iso)}, ${h}:00–${h + 2}:00`; },

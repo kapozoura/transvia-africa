@@ -35,7 +35,7 @@ export default async function CovoituragePage({ searchParams: s }: { searchParam
           <label>{tr("Places", "Seats")}<input name="seats" type="number" min={1} max={8} defaultValue={s.seats ?? 1} className={field} /></label>
           <label>{tr("Trajets", "Trips")}<select name="scope" defaultValue={s.scope ?? "tous"} className={field}><option value="tous">{tr("Tous", "All")}</option><option value="femmes">{tr("Entre femmes", "Women only")}</option><option value="groupes">{tr("Mes groupes", "My groups")}</option></select></label>
         </div>
-        <details open={options.length > 0}><summary className="cursor-pointer underline">Options</summary>
+        <details open={options.length > 0}><summary className="cursor-pointer underline">{tr("Options", "Options")}</summary>
           <div className="mt-2 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_OPTIONS).map(([k, l]) => <label key={k}><input type="checkbox" name="option" value={k} defaultChecked={options.includes(k)} className="me-1" />{tx(l)}</label>)}</div>
         </details>
         <button className="w-full rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Rechercher", "Search")}</button>

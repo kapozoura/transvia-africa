@@ -43,7 +43,7 @@ export function ClaimForm({ mission, from }: { mission: string; from: string }) 
       <form action={openClaim} className="mt-2 space-y-2">
         <input type="hidden" name="mission" value={mission} /><input type="hidden" name="from" value={from} />
         <select name="kind" aria-label={tr("Motif", "Reason")} className={field}>{Object.entries(FRET_CLAIM_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
-        <textarea name="description" required minLength={10} maxLength={1000} rows={3} aria-label="Description" placeholder={tr("Expliquez ce qui s'est passé. Ajoutez aussi des photos sur la mission.", "Explain what happened. Add photos to the shipment too.")} className="w-full rounded border px-3 py-2" />
+        <textarea name="description" required minLength={10} maxLength={1000} rows={3} aria-label={tr("Description", "Description")} placeholder={tr("Expliquez ce qui s'est passé. Ajoutez aussi des photos sur la mission.", "Explain what happened. Add photos to the shipment too.")} className="w-full rounded border px-3 py-2" />
         <button className={navy} type="submit">{tr("Ouvrir un litige", "Open a dispute")}</button>
       </form>
     </details>
@@ -62,7 +62,7 @@ export function TruckList({ trucks, docs, from, money }: { trucks: Truck[]; docs
           {(t.loads ?? []).map((l) => (
             <p key={l.origin + l.destination + l.date} className="rounded bg-sand p-2"><b>{l.origin} → {l.destination}</b>, {l.started ? tr("en route depuis le", "on the way since") : tr("enlèvement le", "pick-up on")} {fmtDay(l.date)} · {l.missions} {tr("mission(s) ·", "job(s) ·")} {l.started ? "" : `${tr("il reste", "left:")} ${num(l.left_m3)} ${tr("m³ et", "m³ and")} ${num(l.left_kg)} kg · `}{tr("libre vers le", "free around")} {fmtDay(l.free_on)}</p>
           ))}
-          {money && t.missions + Number(t.gross_fcfa) > 0 && <p>{tr("Ce mois :", "This month:")} {t.missions} {tr("livraison(s),", "delivery(ies),")} {num(t.km)} {tr("km · encaissé", "km · collected")} {fcfa(t.gross_fcfa)} · commission {fcfa(t.commission_fcfa)} · net <b>{fcfa(t.net_fcfa)}</b></p>}
+          {money && t.missions + Number(t.gross_fcfa) > 0 && <p>{tr("Ce mois :", "This month:")} {t.missions} {tr("livraison(s),", "delivery(ies),")} {num(t.km)} {tr("km · encaissé", "km · collected")} {fcfa(t.gross_fcfa)} · {tr("commission", "commission")} {fcfa(t.commission_fcfa)} · {tr("net", "net")} <b>{fcfa(t.net_fcfa)}</b></p>}
           {t.approved && <form action={pauseTruck}><input type="hidden" name="truck" value={t.id} /><input type="hidden" name="from" value={from} /><button name="paused" value={t.paused ? "non" : "oui"} className="font-semibold underline">{t.paused ? tr("Remettre en service", "Put back in service") : tr("Immobiliser (panne, entretien)", "Take out of service (breakdown, maintenance)")}</button></form>}
           <VehicleDocuments vehicleId={t.id} docs={docs} />
         </div>
@@ -72,7 +72,7 @@ export function TruckList({ trucks, docs, from, money }: { trucks: Truck[]; docs
         <input name="plate" required aria-label={tr("Plaque", "Number plate")} placeholder={tr("Plaque", "Number plate")} className={field} />
         <input name="model" required aria-label={tr("Modèle", "Model")} placeholder={tr("Modèle", "Model")} className={field} />
         <select name="truck_type" aria-label={tr("Type de camion", "Type of truck")} className={field}>{Object.entries(FRET_TRUCK_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
-        <input name="volume" required inputMode="decimal" aria-label={tr("Volume en m³", "Volume in m³")} placeholder="Volume m³" className={`w-28 ${field}`} />
+        <input name="volume" required inputMode="decimal" aria-label={tr("Volume en m³", "Volume in m³")} placeholder={tr("Volume m³", "Volume m³")} className={`w-28 ${field}`} />
         <input name="payload" required type="number" min={500} max={60000} aria-label={tr("Charge utile en kg", "Payload in kg")} placeholder={tr("Charge utile kg", "Payload kg")} className={`w-36 ${field}`} />
         <button className={navy} type="submit">{tr("Ajouter un camion", "Add a truck")}</button>
       </form>
@@ -120,7 +120,7 @@ export function JobCard({ m, from, photos, trucks, drivers }: { m: Job; from: st
     <section className={`${card} ${active ? "border-2 border-amber" : ""}`}>
       <p className="font-bold text-amber-700">{tx(FRET_STATUS_LABELS[m.status])}{m.held ? tr(" · argent gardé : litige du client", " · money held: customer's dispute") : ""}{m.end_reason === "manquee" ? tr(" · enlèvement jamais fait", " · never picked up") : ""}</p>
       <p className="text-base font-bold">{m.origin} → {m.destination} <span className="text-sm font-normal">· {m.description} · {num(m.measured_weight_kg ?? m.weight_kg)} kg · {num(m.volume_m3)} m³ · {m.ref}</span></p>
-      <p>{m.plate} {tr("· conduit par", "· driven by")} {m.i_drive ? tr("vous", "you") : m.driver}{m.fleet ? ` ${tr("pour", "for")} ${m.fleet}` : ""}{m.net_fcfa !== null ? <> · net <b>{fcfa(m.net_fcfa)}</b></> : ""}</p>
+      <p>{m.plate} {tr("· conduit par", "· driven by")} {m.i_drive ? tr("vous", "you") : m.driver}{m.fleet ? ` ${tr("pour", "for")} ${m.fleet}` : ""}{m.net_fcfa !== null ? <> · {tr("net", "net")} <b>{fcfa(m.net_fcfa)}</b></> : ""}</p>
       {active && (
         <p>{tr("Enlèvement le", "Pick-up on")} {fmtDay(m.pickup_date)} : {m.pickup_address}{tr(", chez", ", from")} {m.client}{m.client_phone ? <> (<a href={`tel:${m.client_phone}`} className="underline">{m.client_phone}</a>)</> : ""}<br />
           {tr("Livraison :", "Delivery:")} {m.delivery_address}{tr(", à", ", to")} {m.recipient_name}{m.recipient_phone ? <> (<a href={`tel:${m.recipient_phone}`} className="underline">{m.recipient_phone}</a>)</> : ""}</p>

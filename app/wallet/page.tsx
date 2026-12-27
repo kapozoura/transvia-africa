@@ -1,3 +1,4 @@
+import { LOCALES } from "@/lib/langs";
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +7,7 @@ import { topUp } from "@/app/compte/actions";
 export const dynamic = "force-dynamic";
 
 export default async function WalletPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
-  const { tr, tx, fcfa } = getTr();
+  const { lang, note, tr, tx, fcfa } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -42,7 +43,7 @@ export default async function WalletPage({ searchParams }: { searchParams: { ok?
         <ul className="mt-2 divide-y text-sm">
           {(entries ?? []).map((e) => (
             <li key={e.id} className="flex justify-between py-2">
-              <span>{e.label} <span className="text-xs text-navy/50">· {new Date(e.created_at).toLocaleDateString("fr-FR", { timeZone: "Africa/Abidjan" })} · <Link href={`/wallet/recu/${e.id}`} className="underline">{tr("Reçu", "Receipt")}</Link></span></span>
+              <span><bdi>{note(e.label)}</bdi> <span className="text-xs text-navy/50">· <bdi>{new Date(e.created_at).toLocaleDateString(LOCALES[lang], { timeZone: "Africa/Abidjan" })}</bdi> · <Link href={`/wallet/recu/${e.id}`} className="underline">{tr("Reçu", "Receipt")}</Link></span></span>
               <span className={e.amount_fcfa < 0 ? "font-bold text-red-700" : "font-bold text-green-700"}>{fcfa(e.amount_fcfa)}</span>
             </li>
           ))}

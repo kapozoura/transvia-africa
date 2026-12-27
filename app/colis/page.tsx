@@ -140,7 +140,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                   <form action={openClaim} className="mt-2 flex flex-wrap gap-2">
                     <input type="hidden" name="parcel" value={p.id} />
                     <select name="kind" aria-label={tr("Type de problème", "Type of problem")} className="rounded border px-2 py-1">{Object.entries(COLIS_CLAIM_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
-                    <input name="description" required minLength={5} aria-label="Description" placeholder={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 rounded border px-2 py-1" />
+                    <input name="description" required minLength={5} aria-label={tr("Description", "Description")} placeholder={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 rounded border px-2 py-1" />
                     <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Envoyer", "Send")}</button>
                   </form>
                 </details>

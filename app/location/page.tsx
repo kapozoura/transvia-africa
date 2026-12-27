@@ -76,7 +76,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
               <p className="font-bold">{o.model}</p>
               <p className="text-sm text-navy/70">{tx(RENTAL_KIND_LABELS[o.kind])} · {o.area} · {o.professional ? tr("Loueur professionnel", "Professional") : tr("Particulier", "Private owner")} · {o.ratings > 0 ? `${o.stars}/5 (${o.ratings} ${tr("avis)", "reviews)")}` : tr("Pas encore noté", "Not rated yet")}</p>
             </div>
-            <p className="font-extrabold">{fcfa(o.rental_fcfa)} <span className="text-sm font-normal">{tr("pour", "for")} {o.days} {tr("jour", "day")}{o.days > 1 ? "s" : ""}</span></p>
+            <p className="font-extrabold">{fcfa(o.rental_fcfa)} <span className="text-sm font-normal">{tr("pour", "for")} {o.days} {tr(o.days > 1 ? "jours" : "jour", o.days > 1 ? "days" : "day")}</span></p>
           </div>
           <RentalPhotos photos={photosOf(o.id)} alt={o.model} removable={["admin", "fondateur"].includes(me?.staff_role ?? "") ? "admin" : undefined} />
           {o.description && <p className="text-sm">{o.description}</p>}

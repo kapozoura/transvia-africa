@@ -44,7 +44,7 @@ export default async function GroupsPage({ searchParams }: { searchParams: { ok?
         <form action={joinCircle} className="flex flex-wrap gap-2"><input name="code" required minLength={6} maxLength={9} aria-label={tr("Code du groupe", "Group code")} placeholder={tr("Code du groupe", "Group code")} className="min-w-0 flex-1 rounded border px-3 py-2 uppercase" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Rejoindre", "Join")}</button></form>
         <form action={createCircle} className="flex flex-wrap gap-2 border-t pt-3">
           <input name="name" required minLength={3} maxLength={60} aria-label={tr("Nom du nouveau groupe", "Name of the new group")} placeholder={tr("Nom du nouveau groupe", "Name of the new group")} className="min-w-0 flex-1 rounded border px-3 py-2" />
-          <select name="kind" aria-label="Type" className="rounded border px-2 py-2">{Object.entries(CIRCLE_KINDS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
+          <select name="kind" aria-label={tr("Type", "Type")} className="rounded border px-2 py-2">{Object.entries(CIRCLE_KINDS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
           <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Créer", "Create")}</button>
         </form>
       </section>

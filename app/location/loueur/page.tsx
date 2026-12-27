@@ -64,7 +64,7 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
         return (
           <section key={b.id} className="space-y-2 rounded-xl border-2 border-amber bg-white p-4 shadow-sm">
             <p className="font-bold">{car(b.vehicle_id)?.model} ({car(b.vehicle_id)?.plate}) <span className="text-sm font-normal">{tr("· du", "· from")} {fmtDay(b.start_date)} {tr("au", "to")} {fmtDay(b.end_date)} · {b.ref}</span></p>
-            <p className="text-sm">{b.with_driver ? tr("Avec chauffeur", "With driver") : `${tr("Sans chauffeur · permis", "Without driver · licence")} ${b.license_number}`} {tr("· vous gagnez", "· you earn")} <b>{fcfa(b.rental_fcfa - Math.round(b.rental_fcfa * 0.1))}</b>{b.deposit_fcfa > 0 ? ` ${tr("· caution bloquée", "· deposit held")} ${fcfa(b.deposit_fcfa)}` : ""}</p>
+            <p className="text-sm">{b.with_driver ? tr("Avec chauffeur", "With driver") : `${tr("Sans chauffeur · permis", "Without driver · licence")} ${b.license_number ?? "—"}`} {tr("· vous gagnez", "· you earn")} <b>{fcfa(b.rental_fcfa - Math.round(b.rental_fcfa * 0.1))}</b>{b.deposit_fcfa > 0 ? ` ${tr("· caution bloquée", "· deposit held")} ${fcfa(b.deposit_fcfa)}` : ""}</p>
             <p className="text-sm font-bold">{b.status === "demandee" ? tr("Nouvelle demande : répondez sous 24 h", "New request: answer within 24 h") : tx(RENTAL_STATUS_LABELS[b.status])}</p>
             {c && <p className="text-sm">{tr("Locataire :", "Renter:")} <b>{c.full_name}</b>{c.phone ? <> · <a href={`tel:${c.phone}`} className="underline">{c.phone}</a></> : null}</p>}
             {["acceptee", "en_cours", "litige", "terminee"].includes(b.status) && (
@@ -98,7 +98,7 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
                 {b.return_declared_at && <p className="rounded bg-amber/20 p-2 text-sm font-semibold">{tr("Le locataire déclare avoir rendu le véhicule. Sans réponse de votre part sous 48 h, la caution lui est rendue.", "The renter says the vehicle has been returned. If you do not answer within 48 h, the deposit goes back to them.")}</p>}
                 <form action={confirmReturn} className="flex flex-wrap gap-2">
                   <input type="hidden" name="booking" value={b.id} />
-                  <input name="km" required type="number" min={b.start_km ?? 0} placeholder={`${tr("Kilométrage au retour (départ", "Mileage on return (start")} ${b.start_km})`} aria-label={tr("Kilométrage au retour", "Mileage on return")} className={`${field} min-w-0 flex-1`} />
+                  <input name="km" required type="number" min={b.start_km ?? 0} placeholder={`${tr("Kilométrage au retour (départ", "Mileage on return (start")} ${b.start_km ?? "—"})`} aria-label={tr("Kilométrage au retour", "Mileage on return")} className={`${field} min-w-0 flex-1`} />
                   <input name="note" placeholder={tr("État au retour", "Condition on return")} aria-label={tr("État au retour", "Condition on return")} className={`${field} min-w-0 flex-1`} />
                   <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Véhicule rendu, tout va bien", "Vehicle returned, all good")}</button>
                 </form>
@@ -153,7 +153,7 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
             <input name="model" required placeholder={tr("Marque et modèle", "Make and model")} aria-label={tr("Marque et modèle", "Make and model")} className={field} />
             <select name="city" aria-label={tr("Ville", "City")} className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
             <input name="area" required placeholder={tr("Quartier de remise", "Handover area")} aria-label={tr("Quartier de remise", "Handover area")} className={field} />
-            <input name="description" placeholder={tr("Description (climatisation, places…)", "Description (air conditioning, seats…)")} aria-label="Description" className={field} />
+            <input name="description" placeholder={tr("Description (climatisation, places…)", "Description (air conditioning, seats…)")} aria-label={tr("Description", "Description")} className={field} />
             <input name="price" type="number" required min={5000} max={1000000} placeholder={tr("Prix par jour (FCFA)", "Price per day (FCFA)")} aria-label={tr("Prix par jour", "Price per day")} className={field} />
             <input name="deposit" type="number" required min={0} max={5000000} placeholder={tr("Caution (FCFA)", "Deposit (FCFA)")} aria-label={tr("Caution", "Deposit")} className={field} />
           </div>

@@ -2,6 +2,7 @@ export const TRIP_OPTIONS: Record<string, string> = {
   climatisation: "Climatisation", musique: "Musique", discussion: "On discute", recharge: "Recharge téléphone", animaux: "Animaux acceptés", non_fumeur: "Non-fumeur", pmr: "Accès fauteuil roulant", siege_enfant: "Siège enfant",
 };
 export const TRIP_NEEDS: Record<string, string> = { pmr: "Fauteuil roulant", siege_enfant: "Siège enfant", animaux: "Animal" };
+export const LUGGAGE_SHORT: Record<string, [string, string]> = { petit: ["petit", "small"], moyen: ["moyen", "medium"], grand: ["grand", "large"] };
 export const LUGGAGE: Record<string, string> = { petit: "Petit (sac à dos)", moyen: "Moyen (valise cabine)", grand: "Grand (grosse valise)" };
 export const CIRCLE_KINDS: Record<string, string> = { campus: "Campus", entreprise: "Entreprise", evenement: "Événement", quotidien: "Domicile-travail", prive: "Groupe privé" };
 export const DAYS: [number, string][] = [[1, "Lun"], [2, "Mar"], [3, "Mer"], [4, "Jeu"], [5, "Ven"], [6, "Sam"], [7, "Dim"]];

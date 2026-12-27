@@ -3,7 +3,7 @@ import Link from "next/link";
 import CarpoolNav from "@/components/CarpoolNav";
 import CarpoolRating from "@/components/CarpoolRating";
 import VehicleDocuments from "@/components/VehicleDocuments";
-import { CIRCLE_KINDS, DAYS, LUGGAGE, TRIP_NEEDS, TRIP_OPTIONS, TRIP_STATUS } from "@/lib/carpool";
+import { CIRCLE_KINDS, DAYS, LUGGAGE, LUGGAGE_SHORT, TRIP_NEEDS, TRIP_OPTIONS, TRIP_STATUS } from "@/lib/carpool";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import { BOOKING_STATUS_LABELS, CITIES, ROLE_STATUS } from "@/lib/roles";
@@ -97,7 +97,7 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
               <label>{tr("Bagage par personne", "Luggage per person")}<select name="luggage" defaultValue="moyen" className={field}>{Object.entries(LUGGAGE).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select></label>
             </div>
             <label className="block">{tr("Point de rencontre", "Meeting point")}<input name="meeting" required minLength={5} maxLength={200} placeholder={tr("Lieu connu et éclairé : station, gare, grande enseigne", "Well-known, well-lit place: petrol station, coach station, big store")} className={field} /></label>
-            <fieldset><legend>Options</legend><div className="mt-1 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_OPTIONS).map(([k, l]) => <label key={k}><input type="checkbox" name="option" value={k} className="me-1" />{tx(l)}</label>)}</div></fieldset>
+            <fieldset><legend>{tr("Options", "Options")}</legend><div className="mt-1 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_OPTIONS).map(([k, l]) => <label key={k}><input type="checkbox" name="option" value={k} className="me-1" />{tx(l)}</label>)}</div></fieldset>
             <label className="block">{tr("Visible par", "Visible to")}<select name="audience" className={field}><option value="">{tr("Tout le monde", "Everyone")}</option>{women?.status === "valide" && <option value="femmes">{tr("Entre femmes", "Women only")}</option>}{circles.map((c) => <option key={c.id} value={c.id}>{tx(CIRCLE_KINDS[c.kind])} : {c.name}</option>)}</select></label>
             <fieldset><legend>{tr("Trajet régulier (facultatif)", "Regular trip (optional)")}</legend>
               <div className="mt-1 flex flex-wrap items-center gap-3 font-normal">{DAYS.map(([n, l]) => <label key={n}><input type="checkbox" name="day" value={n} className="me-1" />{tx(l)}</label>)}<label>{tr("pendant", "for")} <select name="weeks" className="rounded border px-2 py-1">{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} {tr("semaine(s)", "week(s)")}</option>)}</select></label></div>
@@ -130,7 +130,7 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
                   return (
                     <li key={p.booking_id} className="space-y-1 py-2">
                       <p><b>{p.passenger_name}</b>{p.verified ? " ✓" : ""}{r?.stars ? ` · ${r.stars} ★ (${r.ratings} ${tr("avis)", "reviews)")}` : ""} · {p.seats} {tr("place(s) ·", "seat(s) ·")} {p.from_city} → {p.to_city}{p.phone ? <> · <a href={`tel:${p.phone}`} className="underline">{p.phone}</a></> : ""}</p>
-                      <p><em>{p.boarded_at && p.status === "confirmee" ? tr("À bord", "On board") : p.status === "confirmee" && t.status === "termine" ? tr("Payé 24 h après le départ, sauf signalement", "Paid 24 h after departure, unless a problem is reported") : tx(BOOKING_STATUS_LABELS[p.status])}</em> {tr("· bagage", "· luggage")} {p.luggage}{p.needs.length > 0 ? <b> {tr("· besoin :", "· needs:")} {p.needs.map((n) => tx(TRIP_NEEDS[n])).join(", ")}</b> : ""}</p>
+                      <p><em>{p.boarded_at && p.status === "confirmee" ? tr("À bord", "On board") : p.status === "confirmee" && t.status === "termine" ? tr("Payé 24 h après le départ, sauf signalement", "Paid 24 h after departure, unless a problem is reported") : tx(BOOKING_STATUS_LABELS[p.status])}</em> {tr("· bagage", "· luggage")} {tr(LUGGAGE_SHORT[p.luggage][0], LUGGAGE_SHORT[p.luggage][1])}{p.needs.length > 0 ? <b> {tr("· besoin :", "· needs:")} {p.needs.map((n) => tx(TRIP_NEEDS[n])).join(", ")}</b> : ""}</p>
                       <div className="flex flex-wrap items-center gap-2">
                         {p.status === "en_attente" && t.status === "ouvert" && (
                           <form action={decideBooking} className="flex gap-1"><input type="hidden" name="booking" value={p.booking_id} /><button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="decision" value="refuse" className="rounded bg-red-600 px-3 py-1 font-bold text-white">{tr("Refuser", "Decline")}</button></form>
@@ -138,7 +138,7 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
                         {boarding && p.status === "confirmee" && !p.boarded_at && (
                           <form action={boardPassenger} className="flex gap-1"><input type="hidden" name="booking" value={p.booking_id} /><input name="code" required inputMode="numeric" maxLength={6} aria-label={tr("Code du passager", "Passenger's code")} placeholder={tr("Code du passager", "Passenger's code")} className="w-40 rounded border px-2 py-1" /><button className="rounded bg-green-600 px-3 py-1 font-bold text-white" type="submit">{tr("À bord", "On board")}</button></form>
                         )}
-                        <Link href={`/covoiturage/messages/${t.id}?p=${p.passenger_id}`} className="font-semibold underline">Messages{p.unread > 0 ? ` (${p.unread})` : ""}</Link>
+                        <Link href={`/covoiturage/messages/${t.id}?p=${p.passenger_id}`} className="font-semibold underline">{tr("Messages", "Messages")}{p.unread > 0 ? ` (${p.unread})` : ""}</Link>
                         {departs <= Date.now() && ["confirmee", "terminee"].includes(p.status) && <Link href={`/signalements?service=covoiturage&id=${p.booking_id}`} className="font-semibold underline">{tr("Signaler", "Report")}</Link>}
                       </div>
                       {p.status === "terminee" && !r?.rated && <CarpoolRating booking={p.booking_id} label={tr("Noter ce passager", "Rate this passenger")} from="conducteur" />}

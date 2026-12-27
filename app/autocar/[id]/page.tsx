@@ -49,7 +49,7 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
           ) : (
             <>
               <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-amber bg-white p-4 shadow-sm">
-                <div><p className="font-bold">{`${tr("Siège", "Seat")}${hold.seats.length > 1 ? "s" : ""} ${hold.seats.join(", ")} ${tr("pour vous", "for you")}`}</p><HoldTimer until={hold.expires_at} /></div>
+                <div><p className="font-bold">{`${tr(hold.seats.length > 1 ? "Sièges" : "Siège", hold.seats.length > 1 ? "Seats" : "Seat")} ${hold.seats.join(", ")} ${tr("pour vous", "for you")}`}</p><HoldTimer until={hold.expires_at} /></div>
                 <form action={releaseSeats}><input type="hidden" name="departure" value={dep.id} /><button className="text-sm font-semibold underline" type="submit">{tr("Changer de sièges", "Change seats")}</button></form>
               </section>
               <form action={bookBus} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">

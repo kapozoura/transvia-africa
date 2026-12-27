@@ -140,7 +140,7 @@ export default async function FleetPage({ searchParams }: { searchParams: { mois
                 <select name="kind" aria-label={tr("Type d'entretien", "Type of maintenance")} className="rounded border px-2 py-2">{Object.entries(VTC_MAINT_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
                 <label>{tr("Prévu le", "Planned on")} <input name="due" type="date" required className="rounded border px-2 py-2" /></label>
                 <input name="cost" type="number" min={0} max={50000000} aria-label={tr("Coût estimé en FCFA", "Estimated cost in FCFA")} placeholder={tr("Coût estimé", "Estimated cost")} className="w-32 rounded border px-2 py-2" />
-                <input name="note" maxLength={200} aria-label={tr("Note", "Rating")} placeholder="Garage, note" className="min-w-0 flex-1 rounded border px-2 py-2" />
+                <input name="note" maxLength={200} aria-label={tr("Garage, note", "Garage, note")} placeholder={tr("Garage, note", "Garage, note")} className="min-w-0 flex-1 rounded border px-2 py-2" />
                 <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Programmer", "Schedule")}</button>
               </form>
               {done.length > 0 && (

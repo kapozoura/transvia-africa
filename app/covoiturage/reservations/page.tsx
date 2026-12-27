@@ -52,7 +52,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
               </div>
             )}
             <div className="flex flex-wrap items-center gap-3 font-semibold">
-              <Link href={`/covoiturage/messages/${b.trip_id}`} className="underline">Messages{b.unread > 0 ? ` (${b.unread} ${tr("non lus)", "unread)")}` : ""}</Link>
+              <Link href={`/covoiturage/messages/${b.trip_id}`} className="underline">{tr("Messages", "Messages")}{b.unread > 0 ? ` (${b.unread} ${tr("non lus)", "unread)")}` : ""}</Link>
               {b.status === "confirmee" && !waiting && <Link href="/securite" className="underline">{tr("Partager mon trajet", "Share my trip")}</Link>}
               {gone && ["confirmee", "terminee"].includes(b.status) && <Link href={`/signalements?service=covoiturage&id=${b.id}`} className="underline">{tr("Signaler un problème", "Report a problem")}</Link>}
               {b.refund_now !== null && (

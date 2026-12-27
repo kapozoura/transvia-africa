@@ -57,7 +57,7 @@ export default async function OperateurPage({ searchParams }: { searchParams: { 
             <>
               <section className="rounded-xl bg-white p-4 text-sm shadow-sm">
                 <h2 className="text-base font-bold">{tr("Ventes", "Sales")}</h2>
-                <p>{sold.length} {tr("titre", "ticket")}{sold.length > 1 ? "s" : ""} {tr("vendu", "sold")}{sold.length > 1 ? "s" : ""} · <b>{fcfa(net)}</b> {tr("versés sur votre Wallet (commission de 5 % déduite) ·", "paid to your Wallet (5% commission deducted) ·")} {fcfa(waiting)} {tr("en attente d'utilisation", "waiting to be used")}</p>
+                <p>{sold.length} {tr(sold.length > 1 ? "titres vendus" : "titre vendu", sold.length > 1 ? "tickets sold" : "ticket sold")} · <b>{fcfa(net)}</b> {tr("versés sur votre Wallet (commission de 5 % déduite) ·", "paid to your Wallet (5% commission deducted) ·")} {fcfa(waiting)} {tr("en attente d'utilisation", "waiting to be used")}</p>
                 {sold.length > 0 && <p className="text-navy/70">{Object.keys(TP_KIND_LABELS).map((k) => [k, sold.filter((p) => p.kind === k).length] as const).filter(([, n]) => n > 0).map(([k, n]) => `${tx(TP_KIND_LABELS[k])} : ${n}`).join(" · ")}</p>}
               </section>
 
@@ -100,7 +100,7 @@ export default async function OperateurPage({ searchParams }: { searchParams: { 
                 <h2 className="font-bold">{tr("Ajouter une ligne", "Add a line")}</h2>
                 <div className="flex flex-wrap items-end gap-3 text-sm">
                   <label>{tr("Numéro", "Number")}<input name="code" required maxLength={12} className={`${field} mt-1 block w-24`} /></label>
-                  <label>Type<select name="mode" className={`${field} mt-1 block`}>{Object.entries(TP_MODE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                  <label>{tr("Type", "Type")}<select name="mode" className={`${field} mt-1 block`}>{Object.entries(TP_MODE_LABELS).map(([k, v]) => <option key={k} value={k}>{tx(v)}</option>)}</select></label>
                   <label>{tr("Premier départ", "First departure")}<input name="first" type="time" required defaultValue="05:30" className={`${field} mt-1 block`} /></label>
                   <label>{tr("Dernier départ", "Last departure")}<input name="last" type="time" required defaultValue="21:00" className={`${field} mt-1 block`} /></label>
                   <label>{tr("Toutes les (min)", "Every (min)")}<input name="freq" type="number" required min={2} max={180} className={`${field} mt-1 block w-24`} /></label>

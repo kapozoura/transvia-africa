@@ -27,7 +27,7 @@ export default async function SearchPage({ searchParams: s }: { searchParams: SP
     data: { user },
   } = await supabase.auth.getUser();
   const tabs: [string, string][] = [["voyage", t("Entre villes", "Between cities")], ["vtc", t("Course à Abidjan", "Ride in Abidjan")], ["envoi", t("Envoyer", "Send goods")], ["location", t("Louer", "Rent")]];
-  const box = "grid gap-3 rounded-xl bg-white p-4 text-sm font-semibold shadow-sm sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end", field = "mt-1 block w-full rounded border px-3 py-2 font-normal", go = "rounded bg-amber px-5 py-2 text-base font-bold text-navy";
+  const box = "grid gap-3 rounded-xl bg-white p-4 text-sm font-semibold shadow-sm sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] sm:items-end", field = "mt-1 block w-full rounded border px-3 py-2 font-normal", go = "rounded bg-amber px-5 py-2 text-base font-bold text-navy";
   const book = (href: string, label: string) => <Link href={href} className="inline-block rounded bg-navy px-4 py-2 text-sm font-bold text-white">{label}</Link>;
   const failed = (e: { message: string; code?: string }) => <p role="alert" className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{frError(e)}</p>;
 

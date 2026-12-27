@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 type Row = { ref: string; status: string; origin: string; destination: string; departs_at?: string; pickup_date?: string; delay_min?: number; event_status: string; event_note: string; event_at: string };
 
 export default async function SuiviPage({ searchParams }: { searchParams: { ref?: string } }) {
-  const { tr, tx, fmtDate } = getTr();
+  const { note, tr, tx, fmtDate } = getTr();
   const ref = (searchParams.ref ?? "").trim();
   const isFret = ref.toUpperCase().startsWith("TVF");
   const rows = ref ? (((await createClient().rpc(isFret ? "fret_track" : "colis_track", { p_ref: ref })).data ?? []) as Row[]) : [];
@@ -25,7 +25,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: { ref?
           {!isFret && (rows[0].delay_min ?? 0) > 0 && <p className="text-sm font-bold text-red-700">{tr("Retard annoncé : +", "Delay announced: +")}{rows[0].delay_min} min</p>}
           <p className="text-sm font-bold text-amber-700">{tx((isFret ? FRET_STATUS_LABELS : COLIS_STATUS_LABELS)[rows[0].status])}</p>
           <ol className="space-y-1 border-s-2 border-amber ps-3 text-sm">
-            {rows.map((r, i) => <li key={i}><b>{fmtDate(r.event_at)}</b> — {r.event_note}</li>)}
+            {rows.map((r, i) => <li key={i}><b>{fmtDate(r.event_at)}</b> — {note(r.event_note)}</li>)}
           </ol>
           <p className="text-xs text-navy/60">{tr("La remise se fait contre le code fourni à l'expéditeur.", "Handed over against the code given to the sender.")}</p>
         </section>

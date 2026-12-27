@@ -133,7 +133,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
               <>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <label>{tr("De", "From")}<select name="origin" className="mt-1 block w-full rounded border px-2 py-2">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-                  <label>À<select name="destination" defaultValue="Bouaké" className="mt-1 block w-full rounded border px-2 py-2">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+                  <label>{tr("À", "Destination")}<select name="destination" defaultValue="Bouaké" className="mt-1 block w-full rounded border px-2 py-2">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
                   <label>{tr("Départ", "Departure")}<input name="departs_at" type="datetime-local" required className="mt-1 block w-full rounded border px-2 py-2" /></label>
                   <label>{tr("Arrivée", "Arrival")}<input name="arrives_at" type="datetime-local" required className="mt-1 block w-full rounded border px-2 py-2" /></label>
                   <label>{tr("Prix par siège", "Price per seat")}<input name="price" type="number" min={500} max={200000} step={100} required defaultValue={7000} className="mt-1 block w-full rounded border px-2 py-2" /></label>

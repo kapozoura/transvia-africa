@@ -47,7 +47,7 @@ export default function ColisPhotos({ parcelId, photos, service = "colis" }: { p
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      {photos.map((p, i) => <a key={p.id} href={`/${service}/photo/${p.id}?${S.param}=${parcelId}`} target="_blank" rel="noreferrer" className="underline">Photo {i + 1} ({tx(S.labels[p.place])})</a>)}
+      {photos.map((p, i) => <a key={p.id} href={`/${service}/photo/${p.id}?${S.param}=${parcelId}`} target="_blank" rel="noreferrer" className="underline">{tr("Photo", "Photo")} {i + 1} ({tx(S.labels[p.place])})</a>)}
       <label className={`cursor-pointer rounded border border-navy px-3 py-1 font-bold focus-within:ring-2 focus-within:ring-amber ${busy ? "opacity-50" : ""}`}>
         {busy ? tr("Envoi…", "Sending…") : tr("Ajouter une photo", "Add a photo")}
         <input type="file" accept="image/*" capture="environment" disabled={busy} aria-label={tr(S.name, "Photo")} className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void send(file); }} />

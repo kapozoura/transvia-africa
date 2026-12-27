@@ -33,7 +33,7 @@ export default async function StatementPage({ searchParams }: { searchParams: { 
               {rows.map((r, i) => <tr key={i} className="break-inside-avoid border-t align-top"><td className="py-1 pe-2">{fmtDate(r.paid_at)}</td><td className="py-1 pe-2">{r.who}</td><td className="py-1">{r.label}{r.reason ? <><br /><span className="text-navy/60">{r.reason}</span></> : ""}</td><td className={cells}>{num(r.paid_fcfa)}</td><td className={cells}>{num(r.returned_fcfa)}</td><td className={cells}>{num(r.cost_fcfa)}</td></tr>)}
               {rows.length === 0 && <tr><td colSpan={6} className="border-t py-2 text-navy/60">{tr("Aucune dépense ce mois-ci.", "No spending this month.")}</td></tr>}
             </tbody>
-            <tfoot><tr className="border-t-2 font-bold"><th scope="row" colSpan={3} className="py-1 text-start">Total, {rows.length} {tr("achat(s)", "purchase(s)")}</th><td className={cells}>{num(sum(rows, (r) => r.paid_fcfa))}</td><td className={cells}>{num(sum(rows, (r) => r.returned_fcfa))}</td><td className={cells}>{fcfa(sum(rows, (r) => r.cost_fcfa))}</td></tr></tfoot>
+            <tfoot><tr className="border-t-2 font-bold"><th scope="row" colSpan={3} className="py-1 text-start">{tr("Total", "Total")}, {rows.length} {tr("achat(s)", "purchase(s)")}</th><td className={cells}>{num(sum(rows, (r) => r.paid_fcfa))}</td><td className={cells}>{num(sum(rows, (r) => r.returned_fcfa))}</td><td className={cells}>{fcfa(sum(rows, (r) => r.cost_fcfa))}</td></tr></tfoot>
           </table>
         </div>
         <p className="text-xs text-navy/60">{tr("Montants en FCFA. Ce relevé n'est pas une facture. Version de test : aucun paiement réel.", "Amounts in FCFA. This statement is not an invoice. Test version: no real payment.")}</p>

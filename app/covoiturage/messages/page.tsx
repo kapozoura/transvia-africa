@@ -16,7 +16,7 @@ export default async function ThreadsPage() {
   return (
     <div className="space-y-4">
       <AutoRefresh seconds={30} />
-      <h1 className="text-2xl font-extrabold">Messages</h1>
+      <h1 className="text-2xl font-extrabold">{tr("Messages", "Messages")}</h1>
       <CarpoolNav current="/covoiturage/messages" />
       {threads.length === 0 && <p className="text-sm">{tr("Aucune conversation. Ouvrez un trajet pour poser une question au conducteur.", "No conversation. Open a trip to ask the driver a question.")}</p>}
       {threads.map((t) => (

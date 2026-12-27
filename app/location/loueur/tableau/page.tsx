@@ -40,7 +40,7 @@ export default async function RentalBoardPage({ searchParams }: { searchParams: 
   const days = Array.from({ length: DAYS }, (_, i) => dayPlus(i));
   const blocks = (b?.calendar ?? []).filter((s) => s.block);
   const car = (id: string) => cars.find((c) => c.id === id);
-  const at = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T00:00:00Z`).toLocaleDateString(tr("fr-FR", "en-GB"), { timeZone: "UTC", ...o });
+  const at = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T00:00:00Z`).toLocaleDateString(LOCALES[lang], { timeZone: "UTC", ...o });
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -74,7 +74,7 @@ export default async function RentalBoardPage({ searchParams }: { searchParams: 
             <h2 className="text-base font-bold">{tr("Par véhicule", "By vehicle")}</h2>
             {cars.map((c) => (
               <div key={c.id} className="flex flex-wrap items-baseline justify-between gap-x-3 border-t pt-2">
-                <p className="min-w-0"><b>{c.model}</b> · {c.plate}{c.status === "retiree" ? ` · ${tr("annonce retirée", "listing removed")}` : ""}<span className="block text-navy/70">{c.trips} {tr("location(s) terminée(s)", "rental(s) completed")} · {tr("occupé", "in use")} {rate(c.days_rented, c.days_open)} ({c.days_rented} / {c.days_open} {tr("j", "d")}) · {c.stars ? `${c.stars} ★ (${c.ratings})` : tr("pas encore d'avis", "no review yet")}</span></p>
+                <p className="min-w-0"><b>{c.model}</b> · {c.plate}{c.status === "retiree" ? ` · ${tr("annonce retirée", "listing removed")}` : ""}<span className="block text-navy/70">{c.trips} {tr("location(s) terminée(s)", "rental(s) completed")} · {tr("occupé", "in use")} {rate(c.days_rented, c.days_open)} ({c.days_rented} / {c.days_open} {tr("j", "d.")}) · {c.stars ? `${c.stars} ★ (${c.ratings})` : tr("pas encore d'avis", "no review yet")}</span></p>
                 <b className="tabular-nums">{fcfa(c.net + c.kept)}</b>
               </div>
             ))}
