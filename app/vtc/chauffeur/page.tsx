@@ -3,6 +3,8 @@ import Link from "next/link";
 import VehicleDocuments from "@/components/VehicleDocuments";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
+import { TrustCard } from "@/components/Trust";
+import type { TrustDetail } from "@/lib/confiance";
 import AutoRefresh from "@/components/AutoRefresh";
 import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, routeText } from "@/lib/roles";
 import { acceptRide, acceptScheduled, addVtcVehicle, answerAssignment, answerLost, arriveRide, completeRide, driverCancel, goOnline, launchRide, leaveVehicle, startRide } from "../actions";
@@ -24,6 +26,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
   } = await supabase.auth.getUser();
   const uid = user!.id;
   await supabase.rpc("vtc_sweep");
+  const trust = (((await supabase.rpc("trust_mine", { p_service: "vtc" })).data ?? []) as TrustDetail[])[0];
   const { data: role } = await supabase.from("profile_roles").select("status").eq("profile_id", uid).eq("role", "chauffeur_vtc").eq("status", "actif").limit(1);
   const hasRole = (role ?? []).length > 0;
   const [cars, me, rating, mine, past, stats, demand, lost, docs] = await Promise.all([
@@ -223,6 +226,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
           </section>
         </>
       )}
+      {hasRole && <TrustCard t={trust} />}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Tableaux de bord — Transvia Africa" };
 type People = { accounts: number; new_accounts: number; verified: number; buyers: number; back: number; blocked: number; roles: { role: string; active: number; waiting: number }[] };
+type CountryRow = { code: string; name: string; open: boolean; accounts: number; partners: number; orders: number; volume_fcfa: number; margin_fcfa: number; cancelled: number; services: { service: string; orders: number; volume: number }[] };
 type Alert = { kind: string; email: string; full_name: string; detail: string };
 const ALERTS: Record<string, string> = { telephone: "Téléphone partagé", annulations: "Annulations répétées", recharges: "Recharges répétées", litiges: "Litiges confirmés" };
 
@@ -29,15 +30,16 @@ export default async function PilotagePage({ searchParams }: { searchParams: { d
   const args = { p_from: from, p_to: to };
   const role = (await supabase.rpc("pil_role")).data as string | null;
   const seesAlerts = role === "admin" || role === "fondateur";
-  const [services, days, routes, people, alerts] = await Promise.all([
-    supabase.rpc("pil_services", args), supabase.rpc("pil_days", { ...args, p_service: service || null }), supabase.rpc("pil_routes", { ...args, p_service: service || null }), supabase.rpc("pil_people", args),
+  const [services, days, routes, people, countries, alerts] = await Promise.all([
+    supabase.rpc("pil_services", args), supabase.rpc("pil_days", { ...args, p_service: service || null }), supabase.rpc("pil_routes", { ...args, p_service: service || null }), supabase.rpc("pil_people", args), supabase.rpc("pil_countries", args),
     seesAlerts ? supabase.rpc("pil_alerts") : null,
   ]);
-  const failed = [services, days, routes, people, alerts].find((r) => r?.error)?.error;
+  const failed = [services, days, routes, people, countries, alerts].find((r) => r?.error)?.error;
   const rows = (services.data ?? []) as ServiceRow[];
   const shown = service ? rows.filter((r) => r.service === service) : rows;
   const p = (people.data ?? [])[0] as People | undefined;
   const list = (alerts?.data ?? []) as Alert[];
+  const every = (countries.data ?? []) as CountryRow[], lands = every.filter((c) => c.open || c.accounts + c.orders + c.partners > 0), unknown = p && every.length ? p.accounts - sum(every, (c) => c.accounts) : 0;
   const daily = (days.data ?? []) as DayRow[];
   const closed = sum(shown, (r) => r.done + r.cancelled);
   const tiles: [string, string][] = [["Opérations payées", num(sum(shown, (r) => r.orders))], ["Volume payé par les clients", fcfa(sum(shown, (r) => r.volume_fcfa))], ["Marge de Transvia", fcfa(sum(shown, (r) => r.margin_fcfa))],
@@ -66,6 +68,17 @@ export default async function PilotagePage({ searchParams }: { searchParams: { d
           </table>
         </div>
         <p className="mt-2 text-xs text-navy/60">Montants en FCFA. « Payées » et « Volume » comptent le jour du paiement ; le reste compte le jour où l&apos;opération se termine. Les cautions de location ne sont pas dans le volume.</p>
+      </section>
+
+      <section className="rounded-xl bg-white p-4 text-sm shadow-sm">
+        <h2 className="text-base font-bold">Par pays</h2>
+        {lands.map((c) => (
+          <div key={c.code} className="mt-2 border-t pt-2">
+            <p className="flex flex-wrap justify-between gap-2"><span><b>{c.name}</b>{c.open ? "" : " · fermé"} · {num(c.accounts)} compte(s), {num(c.partners)} partenaire(s)</span><span className="tabular-nums">{num(c.orders)} opération(s) · {fcfa(c.volume_fcfa)} · marge {fcfa(c.margin_fcfa)}{c.cancelled ? ` · ${num(c.cancelled)} annulée(s)` : ""}</span></p>
+            {c.services.length > 0 && <p className="text-xs text-navy/70">{c.services.map((x) => `${SERVICE_LABELS[x.service]} ${num(x.orders)}`).join(" · ")}</p>}
+          </div>
+        ))}
+        <p className="mt-2 text-xs text-navy/60">Le pays est celui de la ville de départ. Un compte compte dans le pays de la ville écrite dans son profil{unknown > 0 ? ` ; ${num(unknown)} compte(s) sans ville reconnue` : ""}. Les pays fermés et sans activité ne sont pas affichés.</p>
       </section>
 
       <section className="rounded-xl bg-white p-4 text-sm shadow-sm">

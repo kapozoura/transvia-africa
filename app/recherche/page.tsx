@@ -13,6 +13,7 @@ import { cityNames, getPlaces } from "@/lib/pays";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Rechercher et voir les prix — Transvia Africa", description: "Horaires et prix des autocars, covoiturages, VTC, colis, fret et locations, sans créer de compte." };
 type SP = { type?: string; de?: string; a?: string; jour?: string; fin?: string; kg?: string };
+type Combo = { via: string; s1: string; id1: string; company1: string | null; dep1: string; arr1: string; price1: number; s2: string; id2: string; company2: string | null; dep2: string; arr2: string; price2: number; wait_min: number; total_fcfa: number };
 type Trip = { service: string; id: string; company: string | null; departs_at: string; arrives_at: string | null; price_fcfa: number; seats_left: number; verified: boolean };
 const color = (key: string) => SERVICES.find((s) => s.key === key)!.color;
 const TRUCK_EN: Record<string, string> = { plateau: "Flatbed / tipper", semi: "Semi-trailer", citerne: "Tanker", grue: "Crane truck", curage: "Drain cleaning truck" };
@@ -37,7 +38,10 @@ export default async function SearchPage({ searchParams: s }: { searchParams: SP
     const from = pick(s.de, names, "Abidjan"), to = pick(s.a, names, "Bouaké"), on = day(s.jour);
     const form = <SearchForm from={from} to={to} day={on ?? ""} />;
     if (from === to) return <>{form}<p className="text-sm">{t("Choisissez deux villes différentes.", "Choose two different cities.")}</p></>;
-    const { data, error } = await supabase.rpc("vis_trips", { p_from: from, p_to: to, p_day: on });
+    const [{ data, error }, combos] = await Promise.all([supabase.rpc("vis_trips", { p_from: from, p_to: to, p_day: on }), supabase.rpc("vis_combo", { p_from: from, p_to: to, p_day: on }).then((r) => (r.data ?? []) as Combo[])]);
+    const part = (service: string, id: string, company: string | null, a: string, b: string, dep: string, arr: string, price: number) => (
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2"><div className="flex min-w-0 items-center gap-3"><ServiceBadge name={service} color={color(service)} /><p className="min-w-0"><b>{a} → {b}</b><span className="block text-navy/70">{when(dep, lang)} → {when(arr, lang)} · {service === "autocar" ? company : t("Covoiturage", "Carpool")} · {fcfa(price)}</span></p></div>
+        {book(service === "autocar" ? `/autocar/${id}` : `/covoiturage/trajet/${id}?${new URLSearchParams({ from: a, to: b })}`, t("Réserver", "Book"))}</div>);
     const list = ((data ?? []) as Trip[]).sort((a, b) => a.departs_at.localeCompare(b.departs_at));
     return (
       <>{form}{error && failed(error)}
@@ -50,6 +54,18 @@ export default async function SearchPage({ searchParams: s }: { searchParams: SP
             <div className="ms-auto text-end"><p className="mb-1 text-lg font-extrabold">{fcfa(d.price_fcfa)}</p>{book(d.service === "autocar" ? `/autocar/${d.id}` : `/covoiturage/trajet/${d.id}?${new URLSearchParams({ from, to })}`, t("Réserver", "Book"))}</div>
           </div>
         ))}
+        {!error && combos.length > 0 && (
+          <details open={list.length === 0} className="space-y-3"><summary className="cursor-pointer font-bold">{t("Voyages avec un changement", "Trips with one change")} ({combos.length})</summary>
+            <p className="mt-2 rounded bg-amber/20 p-3 text-sm">{t("Ce sont deux réservations séparées. Si le premier trajet a du retard et que vous ratez le second, le second n'est pas remboursé.", "These are two separate bookings. If the first trip is late and you miss the second one, the second one is not refunded.")}</p>
+            {combos.map((c) => (
+              <div key={c.id1 + c.id2} className="mt-3 space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
+                <p className="flex flex-wrap justify-between gap-2"><span className="font-bold">{t("Changement à", "Change in")} {c.via} · {Math.floor(c.wait_min / 60)} h {String(c.wait_min % 60).padStart(2, "0")} {t("d'attente", "wait")}</span><span className="text-lg font-extrabold">{fcfa(c.total_fcfa)}</span></p>
+                {part(c.s1, c.id1, c.company1, from, c.via, c.dep1, c.arr1, c.price1)}
+                {part(c.s2, c.id2, c.company2, c.via, to, c.dep2, c.arr2, c.price2)}
+              </div>
+            ))}
+          </details>
+        )}
       </>
     );
   }

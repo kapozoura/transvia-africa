@@ -7,6 +7,8 @@ import CarpoolNav from "@/components/CarpoolNav";
 import { CIRCLE_KINDS, LUGGAGE, TRIP_NEEDS, TRIP_OPTIONS, type Trip } from "@/lib/carpool";
 import { co2Saved } from "@/lib/co2";
 import { createClient } from "@/lib/supabase/server";
+import { TrustBadges } from "@/components/Trust";
+import type { Trust } from "@/lib/confiance";
 import { bookTrip } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +18,9 @@ export default async function TripPage({ params, searchParams }: { params: { id:
   const { tr, tx, fmtDate, fmtDay, driverLevel, fcfa } = getTr();
   if (!/^[0-9a-f-]{36}$/.test(params.id)) notFound();
   const supabase = createClient();
-  const [{ data }, { data: ratingRows }] = await Promise.all([
+  const [{ data }, { data: ratingRows }, { data: trustRows }] = await Promise.all([
     supabase.rpc("carpool_search", { p_trip: params.id, p_origin: searchParams.from || null, p_destination: searchParams.to || null }),
-    supabase.rpc("sec_driver_ratings", { p_trips: [params.id] }),
+    supabase.rpc("sec_driver_ratings", { p_trips: [params.id] }), supabase.rpc("trust_trips", { p_trips: [params.id] }),
   ]);
   const t = ((data ?? []) as Trip[])[0];
   if (!t) notFound();
@@ -35,6 +37,7 @@ export default async function TripPage({ params, searchParams }: { params: { id:
         <p className="text-green-700">{tr("Environ", "About")} {co2Saved(t.km)} kg {tr("de CO2 évités par passager, par rapport à un trajet seul dans sa voiture.", "of CO2 avoided per passenger, compared with driving alone.")}</p>
         <p>{tr("Rendez-vous :", "Meeting point:")} <b>{t.meeting_point ?? tr("à convenir avec le conducteur", "to agree with the driver")}</b></p>
         <p>{t.driver_name}{t.driver_verified ? tr(" ✓ identité vérifiée", " ✓ identity checked") : ""} · {rating ? `${rating.stars} ★ (${rating.ratings} ${tr("avis) ·", "reviews) ·")} ` : ""}{driverLevel(t)} {tr("· sur Transvia depuis le", "· on Transvia since")} {fmtDay(t.driver_since)}</p>
+        <TrustBadges t={((trustRows ?? []) as Trust[])[0]} />
         {t.vehicle && <p>{tr("Véhicule vérifié par Transvia :", "Vehicle checked by Transvia:")} {t.vehicle}, {t.vehicle_year}{tr(". La plaque s'affiche après confirmation.", ". The plate is shown after confirmation.")}</p>}
         <p>{tr("Bagage par personne :", "Luggage per person:")} {tx(LUGGAGE[t.luggage])}{t.options.length > 0 ? ` · ${t.options.map((o) => tx(TRIP_OPTIONS[o])).join(" · ")}` : ""}</p>
         {t.women_only && <p className="font-semibold">{tr("Trajet entre femmes.", "Women-only trip.")}</p>}

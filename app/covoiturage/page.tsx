@@ -5,6 +5,8 @@ import { CIRCLE_KINDS, TRIP_OPTIONS, type Trip } from "@/lib/carpool";
 import { co2Saved } from "@/lib/co2";
 import { createClient } from "@/lib/supabase/server";
 import { dayPlus } from "@/lib/roles";
+import { TrustBadges } from "@/components/Trust";
+import type { Trust } from "@/lib/confiance";
 import CityOptions from "@/components/CityOptions";
 import { getPlaces } from "@/lib/pays";
 
@@ -21,7 +23,8 @@ export default async function CovoituragePage({ searchParams: s }: { searchParam
     p_origin: s.from || null, p_destination: s.to || null, p_day: /^\d{4}-\d{2}-\d{2}$/.test(s.day ?? "") ? s.day : null, p_seats: Number(s.seats) || 1, p_time: /^\d{2}:\d{2}/.test(s.time ?? "") ? s.time : null, p_options: options, p_scope: s.scope || "tous",
   });
   const trips = (data ?? []) as Trip[];
-  const { data: ratingRows } = await supabase.rpc("sec_driver_ratings", { p_trips: trips.map((t) => t.id) });
+  const [{ data: ratingRows }, { data: trustRows }] = await Promise.all([supabase.rpc("sec_driver_ratings", { p_trips: trips.map((t) => t.id) }), supabase.rpc("trust_trips", { p_trips: trips.map((t) => t.id) })]);
+  const trust = new Map(((trustRows ?? []) as (Trust & { trip_id: string })[]).map((r) => [r.trip_id, r]));
   const ratings = new Map(((ratingRows ?? []) as { trip_id: string; stars: number; ratings: number }[]).map((r) => [r.trip_id, `${r.stars} ★ (${r.ratings} ${tr("avis)", "reviews)")}`]));
   const field = "mt-1 block w-full rounded border px-2 py-2 font-normal";
 
@@ -54,6 +57,7 @@ export default async function CovoituragePage({ searchParams: s }: { searchParam
               <span className="text-lg font-extrabold">{fcfa(t.price_fcfa)}<span className="text-xs font-normal"> {tr("/ place", "/ seat")}</span></span>
             </span>
             <span className="block text-sm text-navy/70">{t.driver_name || tr("Conducteur", "Driver")}{t.driver_verified ? tr(" ✓ identité vérifiée", " ✓ identity checked") : ""} · {ratings.get(t.id) ?? driverLevel(t)}{t.vehicle ? ` · ${t.vehicle}` : ""}</span>
+            <TrustBadges t={trust.get(t.id)} />
             <span className="block text-xs">
               {t.booked ? <b className="text-green-700">{tr("Déjà réservé ·", "Already booked ·")} </b> : t.mine ? <b>{tr("Votre trajet ·", "Your trip ·")} </b> : null}{t.seats_left} {tr("place(s) ·", "seat(s) ·")} {t.instant_booking ? tr("réservation immédiate", "instant booking") : tr("le conducteur accepte", "the driver accepts")}{t.series_id ? tr(" · trajet régulier", " · regular trip") : ""}{t.women_only ? tr(" · entre femmes", " · women only") : ""}{t.circle ? ` · ${tx(CIRCLE_KINDS[t.circle_kind!])} : ${t.circle}` : ""}
               {(t.trip_origin !== t.origin || t.trip_destination !== t.destination) ? ` ${tr("· étape d'un trajet", "· part of a trip")} ${t.trip_origin} → ${t.trip_destination}` : ""}

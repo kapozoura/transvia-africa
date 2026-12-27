@@ -6,6 +6,8 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { CIRCLE_KINDS, DAYS, LUGGAGE, LUGGAGE_SHORT, TRIP_NEEDS, TRIP_OPTIONS, TRIP_STATUS } from "@/lib/carpool";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
+import { TrustCard } from "@/components/Trust";
+import type { TrustDetail } from "@/lib/confiance";
 import { BOOKING_STATUS_LABELS, ROLE_STATUS } from "@/lib/roles";
 import { addVehicle, boardPassenger, cancelSeries, cancelTrip, completeTrip, decideBooking, publishTrip, removeVehicle, updateTrip } from "../actions";
 import CityOptions from "@/components/CityOptions";
@@ -27,12 +29,13 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
   await supabase.rpc("carpool_release");
   const cols = "id, origin, destination, stops, departs_at, seats_total, price_fcfa, instant_booking, status, meeting_point, note, women_only, circle_id, series_id";
   const mine = () => supabase.from("carpool_trips").select(cols).eq("driver_id", user!.id);
-  const [{ data: role }, { data: open }, { data: past }, { data: cars }, { data: docRows }, { data: statRows }, { data: circleRows }, { data: women }] = await Promise.all([
+  const [{ data: role }, { data: open }, { data: past }, { data: cars }, { data: docRows }, { data: statRows }, { data: circleRows }, { data: women }, { data: trustRows }] = await Promise.all([
     supabase.from("profile_roles").select("status").eq("profile_id", user!.id).eq("role", "conducteur_covoiturage").maybeSingle(),
     mine().eq("status", "ouvert").order("departs_at").limit(40), mine().neq("status", "ouvert").order("departs_at", { ascending: false }).limit(10),
     supabase.from("carpool_vehicles").select("id, plate, model, color, year, seats, approved").eq("owner_id", user!.id).eq("active", true).order("created_at"),
     supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).eq("subject", "vehicule").is("replaced_at", null),
     supabase.rpc("carpool_driver_stats"), supabase.rpc("carpool_my_circles"), supabase.from("carpool_women").select("status").eq("profile_id", user!.id).maybeSingle(),
+    supabase.rpc("trust_mine", { p_service: "covoiturage" }),
   ]);
   const trips = [...(open ?? []), ...(past ?? [])];
   const vehicles = (cars ?? []) as Vehicle[];
@@ -63,6 +66,8 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
           {([[tr("Gagné sur 30 jours", "Earned in 30 days"), fcfa(s.net_fcfa)], [tr("En attente", "Pending"), fcfa(s.pending_fcfa)], [tr("Places vendues", "Seats sold"), s.seats_offered > 0 ? `${s.seats_sold} ${tr("sur", "out of")} ${s.seats_offered}` : "—"], [tr("Note", "Rating"), s.stars ? `${s.stars} ★ (${s.ratings} ${tr("avis)", "reviews)")}` : tr("pas encore d'avis", "no review yet")]] as [string, string][]).map(([l, v]) => <div key={tx(l)} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs">{tx(l)}</p><p className="font-extrabold">{v}</p></div>)}
         </section>
       )}
+
+      {active && <TrustCard t={((trustRows ?? []) as TrustDetail[])[0]} />}
 
       {active && (
         <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">

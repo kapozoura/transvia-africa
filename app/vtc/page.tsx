@@ -4,6 +4,8 @@ import FavPick from "@/components/FavPick";
 import PayBy from "@/components/PayBy";
 import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
+import { TrustBadges } from "@/components/Trust";
+import type { Trust } from "@/lib/confiance";
 import AutoRefresh from "@/components/AutoRefresh";
 import { smsLink, waLink } from "@/lib/phone";
 import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, routeText } from "@/lib/roles";
@@ -40,8 +42,8 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
   const past = (pastRows ?? []) as Ride[];
   const lost = (lostRows ?? []) as Lost[];
   const details = await Promise.all(open.map(async (r) => {
-    const [card, pin, fee] = await Promise.all([supabase.rpc("vtc_ride_card", { p_ride: r.id }), supabase.rpc("vtc_my_pin", { p_ride: r.id }), supabase.rpc("vtc_cancel_fee", { p_ride: r.id })]);
-    return { card: ((card.data ?? []) as Card[])[0], pin: (pin.data as string) ?? null, fee: fee.data as number | null };
+    const [card, pin, fee, trust] = await Promise.all([supabase.rpc("vtc_ride_card", { p_ride: r.id }), supabase.rpc("vtc_my_pin", { p_ride: r.id }), supabase.rpc("vtc_cancel_fee", { p_ride: r.id }), supabase.rpc("trust_rides", { p_rides: [r.id] })]);
+    return { card: ((card.data ?? []) as Card[])[0], pin: (pin.data as string) ?? null, fee: fee.data as number | null, trust: ((trust.data ?? []) as Trust[])[0] };
   }));
   const people = (await getFavorites()).filter((f) => f.kind === "personne");
   const immediate = open.some((r) => !r.scheduled_at);
@@ -67,7 +69,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
 
       {open.map((r, n) => {
-        const { card, pin, fee } = details[n];
+        const { card, pin, fee, trust } = details[n];
         const booked = r.status === "acceptee" && !r.launched;
         const label = r.status === "demande" && r.scheduled_at ? tr("Recherche d'un chauffeur : vous serez prévenu", "Looking for a driver: we will notify you") : booked ? VTC_STATUS_LABELS.programmee : tx(VTC_STATUS_LABELS[r.status]);
         const message = `${tr("Bonjour", "Hello")} ${r.passenger_name}${tr(", votre VTC Transvia", ", your Transvia ride")} ${routeText(r)}${r.scheduled_at ? ` ${tr("est prévu le", "is planned for")} ${fmtDate(r.scheduled_at)}` : tr(" arrive", " is on its way")}${tr(". Véhicule :", ". Vehicle:")} ${card?.vehicle}${tr(". Code à donner au chauffeur une fois sur place :", ". Code to give the driver once at the car:")} ${pin}`;
@@ -78,6 +80,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
             {r.scheduled_at && <p className="text-sm">{tr("Prise en charge :", "Pick-up:")} <b>{fmtDate(r.scheduled_at)}</b> {tr("(heure d'Abidjan)", "(Abidjan time)")}</p>}
             {r.passenger_name && <p className="text-sm">{tr("Pour", "For")} <b>{r.passenger_name}</b>{card?.phone ? `, ${card.phone}` : ""}</p>}
             {r.status !== "demande" && card && <p className="text-sm">{tr("Chauffeur :", "Driver:")} <b>{card.driver_name}</b>{card.driver_stars ? ` (${card.driver_stars} ★, ${card.driver_ratings} ${tr("avis)", "reviews)")}` : ""} · {card.vehicle}</p>}
+            {r.status !== "demande" && <TrustBadges t={trust} />}
             {pin && r.status !== "demande" && (
               <p className="rounded bg-amber/20 p-3 text-center">{tr("Code de prise en charge, à donner au chauffeur seulement une fois devant le véhicule :", "Pick-up code, to give the driver only once you are at the car:")} <b className="text-2xl tracking-widest">{pin}</b></p>
             )}
