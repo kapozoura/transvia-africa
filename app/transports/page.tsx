@@ -1,5 +1,7 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
+import { ServiceBadge } from "@/components/Icon";
+import { SERVICES } from "@/lib/services";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import { TP_MODE_LABELS, VTC_ZONES, configured } from "@/lib/roles";
@@ -11,6 +13,8 @@ type Passage = { line_id: string; code: string; mode: string; official: boolean;
 type Plan = { minutes: number; fare_fcfa: number; code1: string; board1: string; alight1: string; toward1: string; next1: string | null;
   code2: string | null; board2: string; alight2: string; toward2: string; transfer_zone: string };
 type SP = { zone?: string; from?: string; to?: string; ok?: string; error?: string };
+
+const OTHERS = ["vtc", "covoiturage", "autocar"];
 
 export default async function TransportsPage({ searchParams }: { searchParams: SP }) {
   const { tr, tx, fmtNext, fcfa } = getTr();
@@ -83,6 +87,12 @@ export default async function TransportsPage({ searchParams }: { searchParams: S
           <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Afficher", "Show")}</button>
         </form>
         {passages.length === 0 && <p className="rounded-xl bg-white p-4 text-sm shadow-sm">{tr("Aucune ligne publiée à", "No line published in")} {zone} {tr("pour le moment. Les horaires apparaissent dès qu'un opérateur partenaire les publie.", "for now. Timetables appear as soon as a partner operator publishes them.")}</p>}
+        {passages.length === 0 && (
+          <div className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
+            <p className="font-bold">{tr("En attendant, vous pouvez vous déplacer avec :", "In the meantime, you can travel with:")}</p>
+            {OTHERS.map((k) => { const s = SERVICES.find((x) => x.key === k)!; return <Link key={k} href={k === "vtc" ? `/vtc?from=${encodeURIComponent(zone)}` : `/recherche?type=voyage`} className="flex items-center gap-3 rounded border p-2 hover:border-amber"><ServiceBadge name={s.key} color={s.color} size={32} /><span><b className="block">{tr(s.fr, s.en)}</b>{k === "vtc" ? tr("Dans Abidjan, tout de suite ou à l'heure choisie", "Within Abidjan, now or at a chosen time") : k === "covoiturage" ? tr("Vers une autre ville, avec un conducteur vérifié", "To another city, with a checked driver") : tr("Vers une autre ville, avec une compagnie", "To another city, with a coach company")}</span></Link>; })}
+          </div>
+        )}
         {passages.map((p) => (
           <div key={p.line_id + p.stop_name + p.toward} className="space-y-1 rounded-xl bg-white p-4 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CarpoolNav from "@/components/CarpoolNav";
 import { CIRCLE_KINDS, LUGGAGE, TRIP_NEEDS, TRIP_OPTIONS, type Trip } from "@/lib/carpool";
+import { co2Saved } from "@/lib/co2";
 import { createClient } from "@/lib/supabase/server";
 import { bookTrip } from "../../actions";
 
@@ -31,6 +32,7 @@ export default async function TripPage({ params, searchParams }: { params: { id:
       <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
         <p className="text-base font-bold">{fmtDate(t.departs_at)} · {t.km} km · {fcfa(t.price_fcfa)} {tr("par place", "per seat")}</p>
         {t.stops.length > 0 && <p>{tr("Trajet complet :", "Full trip:")} {path.map((c, i) => <span key={c}>{i > 0 ? " → " : ""}{c === t.origin || c === t.destination ? <b>{c}</b> : c}</span>)}{tr(". L'heure de passage à une étape est estimée.", ". The time at a stop is an estimate.")}</p>}
+        <p className="text-green-700">{tr("Environ", "About")} {co2Saved(t.km)} kg {tr("de CO2 évités par passager, par rapport à un trajet seul dans sa voiture.", "of CO2 avoided per passenger, compared with driving alone.")}</p>
         <p>{tr("Rendez-vous :", "Meeting point:")} <b>{t.meeting_point ?? tr("à convenir avec le conducteur", "to agree with the driver")}</b></p>
         <p>{t.driver_name}{t.driver_verified ? tr(" ✓ identité vérifiée", " ✓ identity checked") : ""} · {rating ? `${rating.stars} ★ (${rating.ratings} ${tr("avis) ·", "reviews) ·")} ` : ""}{driverLevel(t)} {tr("· sur Transvia depuis le", "· on Transvia since")} {fmtDay(t.driver_since)}</p>
         {t.vehicle && <p>{tr("Véhicule vérifié par Transvia :", "Vehicle checked by Transvia:")} {t.vehicle}, {t.vehicle_year}{tr(". La plaque s'affiche après confirmation.", ". The plate is shown after confirmation.")}</p>}

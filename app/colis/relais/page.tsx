@@ -2,6 +2,7 @@ import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
+import CodeFromQr from "@/components/CodeFromQr";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import TicketScanner from "@/components/TicketScanner";
 import { RELAY_STATUS } from "@/lib/colis";
@@ -39,6 +40,7 @@ export default async function RelayPage({ searchParams }: { searchParams: { ref?
       {relay && <AutoRefresh seconds={30} />}
       <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">{relay?.name ?? tr("Point relais", "Pick-up point")}</h1><Link href="/colis" className="text-sm font-semibold underline">{tr("Colis", "Parcels")}</Link></div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
+      {searchParams.ref && <CodeFromQr parcel={searchParams.ref.toUpperCase()} />}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       {!active && <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">{tr("Vous avez un commerce ? Recevez et remettez des colis : 200 FCFA par colis. Le rôle « Point relais » n'est pas actif (", "Do you have a shop? Receive and hand over parcels: 200 FCFA per parcel. The “Pick-up point” role is not active (")}{role ? tx(ROLE_STATUS[role.status]) : tr("non demandé", "not requested")}{tr("). Demandez-le depuis", "). Request it from")} <Link href="/compte" className="underline">{tr("Mon compte", "My account")}</Link>.</p>}
 

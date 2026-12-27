@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 type Space = { id: string; name: string; phone: string | null; address: string | null; my_role: string };
 type Dep = { id: string; origin: string; destination: string; departs_at: string; arrives_at: string; price_fcfa: number; status: string; delay_min: number; sales_open: boolean; vehicle_id: string; plate: string; seats: number; sold: number; boarded: number; driver_id: string | null; driver_name: string | null; amount_fcfa: number };
+type Net = { others: number; trips: number; fill: number | null; on_time: number | null; cancelled: number | null; stars: number | null; net_fill: number | null; net_on_time: number | null; net_cancelled: number | null; net_stars: number | null };
 type Card = { id: string; problem: string | null; stars: number | null; ratings: number; trips: number; on_time: number };
 type Person = { id: string; full_name: string; phone: string | null; kind: string };
 type Stats = { done: number; seats_done: number; sold_done: number; net_fcfa: number; commission_fcfa: number; refunded_fcfa: number; upcoming: number; sold_upcoming: number; held_fcfa: number };
@@ -40,6 +41,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
       ])
     : [[] as Dep[], [] as Person[], undefined, [] as Vehicle[], [] as Doc[]];
   const ratings = manager ? (((await supabase.rpc("bus_company_ratings")).data ?? []) as Rating[]) : [];
+  const net = manager ? ((await supabase.rpc("bus_network_compare", { p_days: 30 })).data ?? [])[0] as Net | undefined : undefined;
   const station = manager ? ((await supabase.rpc("bus_station_get")).data as string | null) : null;
   const cards = new Map(manager ? (((await supabase.rpc("bus_driver_cards")).data ?? []) as Card[]).map((x) => [x.id, x]) : []);
   const drivers = people.filter((p) => p.kind === "chauffeur");
@@ -85,6 +87,18 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
           {[[tr("Départs à venir", "Upcoming departures"), String(stats.upcoming)], [tr("Sièges vendus à venir", "Seats sold, upcoming"), String(stats.sold_upcoming)], [tr("Argent gardé en attente", "Money held for now"), fcfa(stats.held_fcfa)], [tr("Reçu en 30 jours, net", "Received in 30 days, net"), fcfa(stats.net_fcfa)],
             [tr("Départs terminés, 30 jours", "Departures completed, 30 days"), String(stats.done)], [tr("Remplissage, 30 jours", "Seats filled, 30 days"), stats.seats_done > 0 ? `${Math.round((100 * stats.sold_done) / stats.seats_done)} %` : "—"], [tr("Commission Transvia", "Transvia commission"), fcfa(stats.commission_fcfa)], [tr("Remboursé aux voyageurs", "Refunded to passengers"), fcfa(stats.refunded_fcfa)],
           ].map(([l, v]) => <div key={tx(l)} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs text-navy/60">{tx(l)}</p><p className="text-lg font-extrabold">{v}</p></div>)}
+        </section>
+      )}
+
+      {net && net.trips > 0 && (
+        <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
+          <h2 className="text-base font-bold">{tr("Ma compagnie et le réseau, 30 jours", "My company and the network, 30 days")}</h2>
+          <table className="w-full"><thead className="text-xs text-navy/70"><tr><th scope="col" className="py-1 text-start font-normal"><span className="sr-only">{tr("Mesure", "Measure")}</span></th><th scope="col" className="text-end font-normal">{tr("Vous", "You")}</th><th scope="col" className="text-end font-normal">{tr("Moyenne des autres", "Average of the others")}</th></tr></thead>
+            <tbody>{([[tr("Remplissage", "Seats filled"), net.fill, net.net_fill, 1, " %"], [tr("À l'heure (15 min au plus)", "On time (15 min at most)"), net.on_time, net.net_on_time, 1, " %"], [tr("Départs annulés", "Departures cancelled"), net.cancelled, net.net_cancelled, -1, " %"], [tr("Note des voyageurs", "Passenger rating"), net.stars, net.net_stars, 1, " ★"]] as [string, number | null, number | null, number, string][]).map(([l, a, b, way, u]) => {
+              const gap = a !== null && b !== null ? Math.sign(Number(a) - Number(b)) * way : 0;
+              return <tr key={l} className="border-t"><th scope="row" className="py-2 text-start font-normal">{l}</th><td className={`text-end font-bold ${gap > 0 ? "text-green-700" : gap < 0 ? "text-red-700" : ""}`}>{a === null ? "—" : `${a}${u}`}{gap !== 0 && <span className="block text-xs font-normal">{gap > 0 ? tr("mieux", "better") : tr("moins bien", "worse")}</span>}</td><td className="text-end align-top pt-2">{b === null ? "—" : `${b}${u}`}</td></tr>;
+            })}</tbody></table>
+          {net.others < 3 && <p className="text-xs text-navy/60">{tr("La moyenne s'affiche quand au moins trois autres compagnies ont roulé sur la période, pour que personne ne devine les chiffres d'une seule.", "The average appears once at least three other companies have run trips over the period, so that nobody can guess the figures of a single one.")}</p>}
         </section>
       )}
 

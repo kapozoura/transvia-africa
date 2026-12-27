@@ -1,6 +1,7 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
+import CodeFromQr from "@/components/CodeFromQr";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import TicketScanner from "@/components/TicketScanner";
 import { ARRIVAL_LABELS } from "@/lib/colis";
@@ -85,6 +86,7 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
         <Link href="/autocar/compagnie" className="text-sm font-semibold underline">{tr("Espace compagnie", "Company space")}</Link>
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
+      {searchParams.ref && <CodeFromQr parcel={searchParams.ref.toUpperCase()} />}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       {deps.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun départ. Cet espace est réservé aux compagnies Autocar, à leurs agents de gare et à leurs chauffeurs.", "No departure. This space is for coach companies, their station agents and their drivers.")}</p>}
       {deps.length > 0 && (

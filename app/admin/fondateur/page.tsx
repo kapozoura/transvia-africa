@@ -14,6 +14,18 @@ const WHAT: Record<string, string> = {
   fondateur: "Voit et fait tout, donne les accès", admin: "Validations, litiges, utilisateurs, messages, versements dans la limite du budget", finance: "Tableaux de bord, comptabilité, dotation du budget. Ne voit pas les dossiers et ne paie personne", croissance: "Tableaux de bord, campagnes et codes promo, à faire valider par le Fondateur",
 };
 
+const DUTIES: Record<string, string> = { fondateur: "Direction, accès de l'équipe, validation des campagnes", admin: "Services, validations, litiges, utilisateurs", finance: "Comptabilité et budget de l'équipe", croissance: "Campagnes et codes promo" };
+function Box({ role, members }: { role: string; members: Member[] }) {
+  const list = members.filter((m) => m.staff_role === role);
+  return (
+    <div className={`h-full rounded border-2 p-3 text-center ${list.length > 0 ? "border-navy" : "border-dashed border-navy/30"}`}>
+      <p className="font-extrabold">{STAFF_LABELS[role]}</p>
+      <p className="text-xs text-navy/70">{DUTIES[role]}</p>
+      {list.length > 0 ? <ul className="mt-2 space-y-1">{list.map((m) => <li key={m.id} className="break-words font-semibold">{m.full_name || m.email}{m.me ? " (vous)" : ""}</li>)}</ul> : <p className="mt-2 text-navy/60">Poste vide</p>}
+    </div>
+  );
+}
+
 export default async function FondateurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const supabase = createClient();
   const month = `${dayPlus(0).slice(0, 7)}-01`;
@@ -37,6 +49,13 @@ export default async function FondateurPage({ searchParams }: { searchParams: { 
       <h1 className="text-2xl font-extrabold">Espace Fondateur</h1>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{tiles.map(([l, v, n]) => <div key={l} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs text-navy/70">{l}</p><p className="mt-1 text-lg font-extrabold">{v}</p><p className="text-xs text-navy/60">{n}</p></div>)}</div>
       {f && <p className={`rounded-xl p-4 text-sm font-semibold ${good ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{good ? "✓ Comptabilité juste : chaque franc est retrouvé." : "⚠ Écart dans la comptabilité."} <Link href="/admin/finance" className="underline">Voir la Finance</Link></p>}
+      <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
+        <h2 className="text-base font-bold">Organigramme</h2>
+        <div className="mx-auto max-w-xs"><Box role="fondateur" members={members} /></div>
+        <div aria-hidden="true" className="mx-auto h-4 w-px bg-navy/30" />
+        <ul className="grid gap-3 border-t border-navy/30 pt-4 sm:grid-cols-3">{["admin", "finance", "croissance"].map((r) => <li key={r}><Box role={r} members={members} /></li>)}</ul>
+        <p className="text-xs text-navy/60">Un poste vide est tenu par le Fondateur. Les accès se changent juste en dessous.</p>
+      </section>
       <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
         <h2 className="text-base font-bold">Mon équipe ({members.length})</h2>
         {members.map((m) => (

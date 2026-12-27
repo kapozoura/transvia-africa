@@ -5,6 +5,7 @@ import CarpoolRating from "@/components/CarpoolRating";
 import KeepOffline from "@/components/KeepOffline";
 import QrCode from "@/components/QrCode";
 import { siteOrigin } from "@/lib/bus";
+import { co2Saved } from "@/lib/co2";
 import { createClient } from "@/lib/supabase/server";
 import { BOOKING_STATUS_LABELS } from "@/lib/roles";
 import { cancelBooking } from "../actions";
@@ -25,12 +26,17 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   await supabase.rpc("carpool_release");
   const [{ data }, { data: rated }] = await Promise.all([supabase.rpc("carpool_my_bookings"), supabase.from("sec_ratings").select("booking_id, stars").eq("rater_id", user!.id)]);
   const bookings = (data ?? []) as Booking[];
+  const done = bookings.filter((b) => b.status === "terminee");
+  const { data: roads } = done.length > 0 ? await supabase.from("carpool_routes").select("city_a, city_b, distance_km") : { data: [] };
+  const km = (b: Booking) => (roads ?? []).find((r) => (r.city_a === b.from_city && r.city_b === b.to_city) || (r.city_a === b.to_city && r.city_b === b.from_city))?.distance_km ?? 0;
+  const saved = done.reduce((n, b) => n + co2Saved(km(b), b.seats), 0);
   const origin = siteOrigin();
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">{tr("Mes réservations", "My bookings")}</h1>
       <CarpoolNav current="/covoiturage/reservations" ok={searchParams.ok} error={searchParams.error} />
       {bookings.some((b) => b.status === "confirmee") && <KeepOffline title={tr("Mes covoiturages", "My carpools")} />}
+      {saved > 0 && <section className="rounded-xl bg-green-50 p-4 text-sm text-green-700"><p className="text-base font-bold">{tr("Environ", "About")} {saved.toLocaleString("fr-FR")} kg {tr("de CO2 évités en", "of CO2 avoided over")} {done.length} {tr("trajet(s) terminé(s)", "completed trip(s)")}</p><p>{tr("Estimation : ce que vous auriez émis seul dans une voiture à essence, 218 g par km et par place (source : ADEME).", "Estimate: what you would have emitted alone in a petrol car, 218 g per km and per seat (source: ADEME).")}</p></section>}
       {bookings.length === 0 && <p className="text-sm">{tr("Aucune réservation.", "No booking.")} <Link href="/covoiturage" className="font-semibold underline">{tr("Chercher un trajet", "Find a trip")}</Link></p>}
       {bookings.map((b) => {
         const gone = Date.parse(b.trip_departs_at) <= Date.now();

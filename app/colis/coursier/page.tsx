@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
 import AutoRefresh from "@/components/AutoRefresh";
+import CodeFromQr from "@/components/CodeFromQr";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import { LEG_FAILURES, VEHICLES } from "@/lib/colis";
 import SignaturePad from "@/components/SignaturePad";
@@ -45,6 +46,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
       {active && <AutoRefresh seconds={20} />}
       <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">{tr("Espace coursier", "Courier space")}</h1><Link href="/colis" className="text-sm font-semibold underline">{tr("Colis", "Parcels")}</Link></div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
+      {searchParams.ref && <CodeFromQr parcel={searchParams.ref.toUpperCase()} />}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       {job && (
         <section className="space-y-1 rounded-xl bg-white p-4 text-sm shadow-sm">
@@ -97,7 +99,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
                   : m.mode === "relais" ? <p className="font-semibold">{salaried ? tr("Colis en main. Au point relais, la personne confirme la réception.", "Parcel in hand. At the pick-up point, the person confirms receiving it.") : tr("Colis en main. Au point relais, la personne confirme la réception et vous êtes payé.", "Parcel in hand. At the pick-up point, the person confirms receiving it and you are paid.")}</p>
                   : (
                   <>
-                    <form action={deliverHome} className="flex flex-wrap gap-2">{salaried && <input type="hidden" name="salaried" value="1" />}<input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad signer={m.contact_name} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Colis livré", "Parcel delivered")}</button></form>
+                    <form action={deliverHome} className="flex flex-wrap gap-2">{salaried && <input type="hidden" name="salaried" value="1" />}<input type="hidden" name="ref" value={m.ref} /><input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad signer={m.contact_name} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Colis livré", "Parcel delivered")}</button></form>
                     {m.last_failure && <p className="font-semibold text-red-700">{tr("Passage", "Attempt")} {m.attempts} : {m.last_failure}</p>}
                     {m.status === "retour" ? <p className="font-semibold">{salaried ? tr("Rapportez ce colis à la gare : l'agent confirme.", "Bring this parcel back to the station: the agent confirms.") : tr("Rapportez ce colis à la gare : l'agent confirme et vous êtes payé.", "Bring this parcel back to the station: the agent confirms and you are paid.")}</p> : (
                       <form action={failDelivery} className="flex flex-wrap gap-2">{salaried && <input type="hidden" name="salaried" value="1" />}<input type="hidden" name="leg" value={m.id} /><select name="reason" aria-label={tr("Motif", "Reason")} className={input}>{Object.entries(LEG_FAILURES).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select><button className="rounded border border-red-600 px-3 py-2 font-bold text-red-700" type="submit">{tr("Livraison impossible", "Delivery not possible")}</button></form>

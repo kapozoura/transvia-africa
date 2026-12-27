@@ -18,5 +18,5 @@ export type Leg = {
   status: string; attempts: number; last_failure: string | null; courier_name: string | null; courier_phone: string | null;
 };
 export const parcelText = (p: { ref: string; recipient_name: string }, otp: string, origin: string, where: string) =>
-  `Bonjour ${p.recipient_name}, un colis Transvia vous est envoyé (${p.ref}). ${where} Code de retrait : ${otp}. Ne le donnez qu'au moment de recevoir le colis. Suivi : ${origin}/suivi?ref=${p.ref}`;
+  `Bonjour ${p.recipient_name}, un colis Transvia vous est envoyé (${p.ref}). ${where} Code de retrait : ${otp}. Ne le donnez qu'au moment de recevoir le colis. Votre QR code et le suivi : ${origin}/retrait#${p.ref}.${otp}`;
 export { fmtDate };

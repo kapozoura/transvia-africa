@@ -2,6 +2,7 @@ import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import CarpoolNav from "@/components/CarpoolNav";
 import { CIRCLE_KINDS, TRIP_OPTIONS, type Trip } from "@/lib/carpool";
+import { co2Saved } from "@/lib/co2";
 import { createClient } from "@/lib/supabase/server";
 import { CITIES, dayPlus } from "@/lib/roles";
 
@@ -46,7 +47,7 @@ export default async function CovoituragePage({ searchParams: s }: { searchParam
         {trips.map((t) => (
           <Link key={t.id} href={`/covoiturage/trajet/${t.id}?from=${encodeURIComponent(t.origin)}&to=${encodeURIComponent(t.destination)}`} className="block space-y-1 rounded-xl bg-white p-4 shadow-sm">
             <span className="flex flex-wrap items-start justify-between gap-2">
-              <span className="font-bold">{t.origin} → {t.destination}<span className="block text-sm font-normal">{fmtDate(t.departs_at)} · {t.km} km</span></span>
+              <span className="font-bold">{t.origin} → {t.destination}<span className="block text-sm font-normal">{fmtDate(t.departs_at)} · {t.km} km · <span className="text-green-700">{tr("environ", "about")} {co2Saved(t.km)} kg {tr("de CO2 évités", "of CO2 avoided")}</span></span></span>
               <span className="text-lg font-extrabold">{fcfa(t.price_fcfa)}<span className="text-xs font-normal"> {tr("/ place", "/ seat")}</span></span>
             </span>
             <span className="block text-sm text-navy/70">{t.driver_name || tr("Conducteur", "Driver")}{t.driver_verified ? tr(" ✓ identité vérifiée", " ✓ identity checked") : ""} · {ratings.get(t.id) ?? driverLevel(t)}{t.vehicle ? ` · ${t.vehicle}` : ""}</span>

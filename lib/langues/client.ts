@@ -152,4 +152,12 @@ export const CLIENT_WORDS: string[] = [
   "Planned reopening:",
   "What is already booked goes ahead.",
   "Medical certificate",
+  "Recipient's code read for",
+  "Check the parcel, then confirm the handover.",
+  "This link is incomplete. Ask the sender to send it again, or give the 6-digit code they sent you.",
+  "Show this QR code, or give the code, only when the parcel is handed to you. Do not share it with anyone else.",
+  "Track the parcel",
+  "Scan a parcel label or the recipient's QR code",
+  "Pick-up QR code",
+  "Pick-up code:",
 ];
