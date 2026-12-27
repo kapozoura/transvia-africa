@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+select, input, textarea { max-width: 100%; }
 body { background: #F7F4EE; color: #12213B; }
 
 /* Au doigt : boutons et champs d'au moins 44 px, cases plus grandes, texte de 16 px pour que l'iPhone ne zoome pas sur un champ. */
