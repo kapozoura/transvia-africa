@@ -4,21 +4,20 @@ import FavPick from "@/components/FavPick";
 import PayBy from "@/components/PayBy";
 import { notFound } from "next/navigation";
 import PlaceFields from "@/components/PlaceFields";
-import type { Relay } from "@/lib/colis";
+import { arrivalOf, shift, type Relay } from "@/lib/colis";
 import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
-import { COLIS_SERVICE_LABELS, COLIS_SIZE_LABELS, COLIS_TIER_LABELS, dayPlus } from "@/lib/roles";
+import { COLIS_SERVICE_LABELS, COLIS_SIZE_LABELS, COLIS_TIER_LABELS } from "@/lib/roles";
 import { createParcel } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
 type SP = { weight?: string | string[]; size?: string | string[]; add?: string; del?: string; service?: string; tier?: string; error?: string };
-const day = (iso: string, plus = 0) => new Date(Date.parse(iso) + plus * 86400000).toISOString().slice(0, 10);
 
 export default async function SendPage({ params, searchParams }: { params: { id: string }; searchParams: SP }) {
   const { tr, tx, fmtDate, fcfa } = getTr();
   const supabase = createClient();
-  const { data: dep } = await supabase.from("bus_departures").select("id, origin, destination, departs_at, arrives_at").eq("id", params.id).maybeSingle();
+  const { data: dep } = await supabase.from("bus_departures").select("id, origin, destination, departs_at, arrives_at, delay_min").eq("id", params.id).maybeSingle();
   if (!dep) notFound();
   // Un envoi compte de 1 à 5 colis : un poids et une taille chacun.
   const sizes = [searchParams.size ?? []].flat();
@@ -37,6 +36,7 @@ export default async function SendPage({ params, searchParams }: { params: { id:
   const fees = feeRows.reduce((a, b) => ({ domicile: a.domicile + b.domicile, relais: a.relais + b.relais }));
   const favs = await getFavorites();
   const people = favs.filter((f) => f.kind === "personne");
+  const arrival = arrivalOf(dep);
   const places = favs.filter((f) => f.kind === "adresse");
   const many = items.length > 1;
 
@@ -74,8 +74,8 @@ export default async function SendPage({ params, searchParams }: { params: { id:
         <form action={createParcel} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
           <h2 className="font-bold">{tr("2. Collecte, livraison et destinataire", "2. Collection, delivery and recipient")}</h2>
           <input type="hidden" name="departure" value={dep.id} />{items.map((x, i) => <span key={i} hidden><input type="hidden" name="weight" value={x.weight} /><input type="hidden" name="size" value={x.size} /></span>)}<input type="hidden" name="service" value={service} /><input type="hidden" name="tier" value={tier} />
-          <PlaceFields places={places} prefix="pick" title={tr("Collecte", "Collection")} station={tr("Je dépose en gare", "I drop it at the station")} city={dep.origin} relays={(from ?? []) as Relay[]} fees={fees} min={dayPlus(0)} max={day(dep.departs_at)} contact={tr("Vous, sauf indication", "You, unless stated")} />
-          <PlaceFields places={places} prefix="deliv" title={tr("Livraison", "Delivery")} station={tr("Retrait en gare", "Collected at the station")} city={dep.destination} relays={(to ?? []) as Relay[]} fees={fees} min={day(dep.arrives_at)} max={day(dep.arrives_at, 7)} contact={tr("Le destinataire", "The recipient")} />
+          <PlaceFields places={places} prefix="pick" title={tr("Collecte", "Collection")} station={tr("Je dépose en gare", "I drop it at the station")} city={dep.origin} relays={(from ?? []) as Relay[]} fees={fees} min={shift(null)} max={shift(dep.departs_at, -4)} contact={tr("Vous, sauf indication", "You, unless stated")} />
+          <PlaceFields places={places} prefix="deliv" title={tr("Livraison", "Delivery")} station={tr("Retrait en gare", "Collected at the station")} city={dep.destination} relays={(to ?? []) as Relay[]} fees={fees} min={shift(arrival)} max={shift(arrival, 168)} contact={tr("Le destinataire", "The recipient")} />
           <FavPick label={tr("Destinataire favori", "Favourite recipient")} items={people.map((p) => ({ id: p.id, label: p.name, values: { recipient_name: p.name, recipient_phone: p.phone ?? "" } }))} />
           <input name="recipient_name" required minLength={2} aria-label={tr("Nom du destinataire", "Recipient's name")} placeholder={tr("Nom du destinataire", "Recipient's name")} className="w-full rounded border px-3 py-2" />
           <input name="recipient_phone" required type="tel" aria-label={tr("Téléphone du destinataire", "Recipient's phone")} placeholder={tr("Téléphone du destinataire (10 chiffres)", "Recipient's phone (10 digits)")} className="w-full rounded border px-3 py-2" />

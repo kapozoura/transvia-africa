@@ -6,9 +6,9 @@ import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import { HomeFields } from "@/components/PlaceFields";
 import { siteOrigin } from "@/lib/bus";
-import { LEG_STATUS, parcelText, type Leg } from "@/lib/colis";
+import { arrivalOf, LEG_STATUS, parcelText, shift, type Leg } from "@/lib/colis";
 import { smsLink, waLink } from "@/lib/phone";
-import { COLIS_CLAIM_LABELS, COLIS_PLACE_LABELS, COLIS_SERVICE_LABELS, COLIS_STATUS_LABELS, dayPlus } from "@/lib/roles";
+import { COLIS_CLAIM_LABELS, COLIS_CLAIM_STATUS, COLIS_PLACE_LABELS, COLIS_SERVICE_LABELS, COLIS_STATUS_LABELS } from "@/lib/roles";
 import { cancelParcel, changeLeg, legToStation, openClaim } from "./actions";
 import CityOptions from "@/components/CityOptions";
 import { getPlaces } from "@/lib/pays";
@@ -16,8 +16,7 @@ import { getPlaces } from "@/lib/pays";
 export const dynamic = "force-dynamic";
 
 type Dep = { id: string; company_name: string; origin: string; destination: string; departs_at: string; delay_min: number; kg_left: number };
-type Trip = { origin: string; destination: string; departs_at: string; arrives_at: string };
-const day = (iso: string, plus = 0) => new Date(Date.parse(iso) + plus * 86400000).toISOString().slice(0, 10);
+type Trip = { origin: string; destination: string; departs_at: string; arrives_at: string; delay_min: number };
 
 export default async function ColisPage({ searchParams }: { searchParams: { from?: string; to?: string; ok?: string; error?: string } }) {
   const { tr, tx, fmtDate, fmtSlot, fcfa } = getTr();
@@ -29,7 +28,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
   const [{ data: deps }, { data: parcels }] = await Promise.all([
     supabase.rpc("colis_departures", { p_origin: searchParams.from || null, p_destination: searchParams.to || null }),
     supabase.from("colis_parcels")
-      .select("id, group_id, ref, status, place, pickup_mode, delivery_mode, arrival_state, recipient_name, recipient_phone, weight_kg, service, total_fcfa, refunded_fcfa, declared_value_fcfa, created_at, bus_departures(origin, destination, departs_at, arrives_at)")
+      .select("id, group_id, ref, status, place, pickup_mode, delivery_mode, arrival_state, recipient_name, recipient_phone, weight_kg, service, total_fcfa, refunded_fcfa, declared_value_fcfa, created_at, bus_departures(origin, destination, departs_at, arrives_at, delay_min)")
       .eq("sender_id", user!.id).order("created_at", { ascending: false }).limit(30),
   ]);
   const list = parcels ?? [];
@@ -43,6 +42,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
   })));
   const { data: signedRows } = await supabase.rpc("colis_signature_list", { p_parcels: list.filter((p) => p.status === "livre").map((p) => p.id) });
   const signed = new Map(((signedRows ?? []) as Signed[]).map((x) => [x.parcel_id, x]));
+  const { data: claims } = await supabase.from("colis_claims").select("id, parcel_id, kind, status, indemnity_fcfa, decision_note").eq("claimant_id", user!.id).order("created_at");
   const inGroup = (g: string | null) => (g ? list.filter((p) => p.group_id === g).length : 0);
   const origin = siteOrigin();
 
@@ -82,6 +82,9 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
         <h2 className="font-bold">{tr("Mes colis", "My parcels")}</h2>
         {list.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun colis.", "No parcel.")}</p>}
         {list.map((p) => {
+          const mine = (claims ?? []).filter((k) => k.parcel_id === p.id);
+          // Un colis remis peut être abîmé ou ouvert ; un colis en route peut être en retard ou perdu.
+          const kinds = (p.status === "livre" ? ["endommage", "altere"] : ["enregistre", "annule"].includes(p.status) ? [] : ["retard", "perdu"]).filter((k) => !mine.some((m) => m.kind === k));
           const d = (Array.isArray(p.bus_departures) ? p.bus_departures[0] : p.bus_departures) as Trip | null;
           const x = details.get(p.id);
           const back = toReturn(p);
@@ -116,7 +119,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                       {l.mode === "domicile" && d && (
                         <details className="w-full"><summary className="cursor-pointer font-semibold underline">{tr("Modifier l'adresse ou le créneau", "Change the address or time slot")}</summary>
                           <form action={changeLeg} className="mt-2 space-y-2"><input type="hidden" name="leg" value={l.id} />
-                            <HomeFields prefix="pick" city={l.kind === "collecte" ? d.origin : d.destination} min={l.kind === "collecte" ? dayPlus(0) : day(d.arrives_at)} max={l.kind === "collecte" ? day(d.departs_at) : day(d.arrives_at, 7)} contact={tr("Inchangé", "Unchanged")}
+                            <HomeFields prefix="pick" city={l.kind === "collecte" ? d.origin : d.destination} min={l.kind === "collecte" ? shift(null) : arrivalOf(d)} max={l.kind === "collecte" ? shift(d.departs_at, -4) : shift(arrivalOf(d), 168)} contact={tr("Inchangé", "Unchanged")}
                               values={{ zone: l.zone, address: l.address, landmark: l.landmark, name: l.contact_name, phone: l.contact_phone, date: l.slot_at?.slice(0, 10), hour: l.slot_at ? new Date(l.slot_at).getUTCHours() : undefined }} />
                             <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
                           </form>
@@ -137,12 +140,13 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                     <button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">{tr("Annuler", "Cancel")} {(() => { const c = x?.legs.find((l) => l.kind === "collecte" && l.status === "prise"); return c ? `${tr("(frais de", "(fee of")} ${fcfa(Math.floor(c.fee_fcfa / 2))} ${tr("pour le coursier)", "for the courier)")}` : tr("(remboursement intégral)", "(full refund)"); })()}</button></form>
                 )}
               </div>
-              {p.place !== "expediteur" && (
+              {mine.map((k) => <p key={k.id} className="rounded bg-sand p-2 text-sm"><b>{tx(COLIS_CLAIM_LABELS[k.kind])}</b> · <b>{tx(COLIS_CLAIM_STATUS[k.status])}</b>{k.indemnity_fcfa > 0 ? ` · ${fcfa(k.indemnity_fcfa)}` : ""}{k.decision_note ? <><br />{k.decision_note}</> : ""}</p>)}
+              {kinds.length > 0 && (
                 <details className="text-sm">
                   <summary className="cursor-pointer font-semibold underline">{tr("Signaler un problème", "Report a problem")}</summary>
                   <form action={openClaim} className="mt-2 flex flex-wrap gap-2">
                     <input type="hidden" name="parcel" value={p.id} />
-                    <select name="kind" aria-label={tr("Type de problème", "Type of problem")} className="rounded border px-2 py-1">{Object.entries(COLIS_CLAIM_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
+                    <select name="kind" aria-label={tr("Type de problème", "Type of problem")} className="rounded border px-2 py-1">{kinds.map((k) => <option key={k} value={k}>{tx(COLIS_CLAIM_LABELS[k])}</option>)}</select>
                     <input name="description" required minLength={5} aria-label={tr("Description", "Description")} placeholder={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 rounded border px-2 py-1" />
                     <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Envoyer", "Send")}</button>
                   </form>

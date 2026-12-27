@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 type Row = { ref: string; status: string; origin: string; destination: string; departs_at?: string; pickup_date?: string; delay_min?: number; event_status: string; event_note: string; event_at: string };
 
 export default async function SuiviPage({ searchParams }: { searchParams: { ref?: string } }) {
-  const { note, tr, tx, fmtDate } = getTr();
+  const { note, tr, tx, fmtDate, fmtDay } = getTr();
   const ref = (searchParams.ref ?? "").trim();
   const isFret = ref.toUpperCase().startsWith("TVF");
   const rows = ref ? (((await createClient().rpc(isFret ? "fret_track" : "colis_track", { p_ref: ref })).data ?? []) as Row[]) : [];
@@ -21,7 +21,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: { ref?
       {ref && rows.length === 0 && <p className="rounded bg-amber/20 p-3 text-sm font-semibold">{tr("Code introuvable.", "Code not found.")}</p>}
       {rows.length > 0 && (
         <section className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
-          <p className="font-bold">{rows[0].origin} → {rows[0].destination} · {isFret ? `${tr("enlèvement le", "pick-up on")} ${rows[0].pickup_date}` : `${tr("départ", "departure")} ${fmtDate(rows[0].departs_at as string)}`}</p>
+          <p className="font-bold">{rows[0].origin} → {rows[0].destination} · {isFret ? `${tr("enlèvement le", "pick-up on")} ${fmtDay(rows[0].pickup_date as string)}` : `${tr("départ", "departure")} ${fmtDate(rows[0].departs_at as string)}`}</p>
           {!isFret && (rows[0].delay_min ?? 0) > 0 && <p className="text-sm font-bold text-red-700">{tr("Retard annoncé : +", "Delay announced: +")}{rows[0].delay_min} min</p>}
           <p className="text-sm font-bold text-amber-700">{tx((isFret ? FRET_STATUS_LABELS : COLIS_STATUS_LABELS)[rows[0].status])}</p>
           <ol className="space-y-1 border-s-2 border-amber ps-3 text-sm">

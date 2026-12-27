@@ -85,6 +85,7 @@ export const COLIS_TIER_LABELS: Record<string, string> = {
   standard: "Standard (10 %, jusqu'à 50 000 FCFA)", etendue: "Étendue (15 %, jusqu'à 200 000 FCFA)", premium: "Premium (20 %, jusqu'à 1 000 000 FCFA)",
 };
 export const COLIS_SIZE_LABELS: Record<string, string> = { petit: "Petit (≤ 5 kg)", moyen: "Moyen (≤ 15 kg)", grand: "Grand (≤ 30 kg)" };
+export const COLIS_CLAIM_STATUS: Record<string, string> = { ouverte: "En cours d'examen", indemnisee: "Accepté", rejetee: "Non retenu" };
 export const COLIS_CLAIM_LABELS: Record<string, string> = { retard: "Retard", perdu: "Colis perdu", endommage: "Endommagé", altere: "Ouvert / altéré" };
 
 export const FRET_TRUCK_LABELS: Record<string, string> = {

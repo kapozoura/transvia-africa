@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
+import { fcfa } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 function done(path: string, key: "ok" | "error", msg: string): never {
@@ -29,7 +30,7 @@ export async function bookTrip(f: FormData) {
   if (error) done(`/covoiturage/trajet/${str(f, "trip")}?${new URLSearchParams({ from, to })}`, "error", error);
   done(R, "ok", note ?? (series ? `${data} trajet(s) réservé(s). Chaque date peut être annulée séparément.` : "Réservation enregistrée : le montant est gardé jusqu'à la fin du trajet. Si le conducteur doit accepter, vous serez prévenu."));
 }
-export async function cancelBooking(f: FormData) { await call(R, "carpool_cancel_booking", { p_booking: str(f, "booking") }, (n) => `Réservation annulée. Remboursement : ${n} FCFA.`); }
+export async function cancelBooking(f: FormData) { await call(R, "carpool_cancel_booking", { p_booking: str(f, "booking") }, (n) => `Réservation annulée. Remboursement : ${fcfa(Number(n))}.`); }
 
 // ---- Conducteur ----
 export async function addVehicle(f: FormData) { await call(C, "carpool_vehicle_add", { p_plate: str(f, "plate"), p_model: str(f, "model"), p_color: str(f, "color"), p_year: Number(f.get("year")), p_seats: Number(f.get("seats")) }, "Véhicule ajouté. Ajoutez maintenant ses papiers : Transvia ne peut pas l'approuver sans eux."); }
@@ -45,7 +46,7 @@ export async function publishTrip(f: FormData) {
 }
 export async function updateTrip(f: FormData) { await call(C, "carpool_update_trip", { p_trip: str(f, "trip"), p_seats: Number(f.get("seats")), p_meeting: str(f, "meeting"), p_note: str(f, "note") }, "Trajet modifié. Les passagers sont prévenus si le lieu a changé."); }
 export async function decideBooking(f: FormData) { await call(C, "carpool_decide_booking", { p_booking: str(f, "booking"), p_accept: f.get("decision") === "accept" }, "Décision enregistrée."); }
-export async function completeTrip(f: FormData) { await call(C, "carpool_complete_trip", { p_trip: str(f, "trip") }, (n) => `Trajet terminé. ${n} FCFA versés sur votre Wallet (commission Transvia de 8 % déduite). Les passagers sans code vérifié sont payés 24 h après le départ, sauf signalement.`); }
+export async function completeTrip(f: FormData) { await call(C, "carpool_complete_trip", { p_trip: str(f, "trip") }, (n) => `Trajet terminé. ${fcfa(Number(n))} versés sur votre Wallet (commission Transvia de 8 % déduite). Les passagers sans code vérifié sont payés 24 h après le départ, sauf signalement.`); }
 export async function cancelTrip(f: FormData) { await call(C, "carpool_cancel_trip", { p_trip: str(f, "trip") }, "Trajet annulé, les passagers sont remboursés."); }
 export async function cancelSeries(f: FormData) { await call(C, "carpool_cancel_series", { p_series: str(f, "series") }, (n) => `${n} trajet(s) annulé(s), les passagers sont remboursés.`); }
 export async function boardPassenger(f: FormData) {

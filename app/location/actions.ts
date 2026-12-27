@@ -87,7 +87,7 @@ export async function addRentalVehicle(formData: FormData) {
     p_driver_fee: formData.get("with_driver") === "on" ? num(formData, "driver_fee") ?? 0 : null,
   });
   if (error) done(OWNER, "error", frError(error));
-  done(OWNER, "ok", "Annonce enregistrée. Ajoutez maintenant ses photos et ses papiers : Transvia ne peut pas la publier sans eux.");
+  done(OWNER, "ok", "Annonce enregistrée. Ajoutez maintenant ses papiers (obligatoires pour être publiée) et ses photos.");
 }
 export async function updateRentalVehicle(formData: FormData) {
   const { error } = await createClient().rpc("rental_update_vehicle", {

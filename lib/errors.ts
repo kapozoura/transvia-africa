@@ -25,7 +25,7 @@ const BY_CODE: Record<string, string> = {
 
 export function frError(error: { message: string; code?: string | null }): string {
   const code = error.code ?? "";
-  if (code === "P0001") return error.message;
+  if (code === "P0001") return error.message.replace(/\d{4,}(?= FCFA)/g, (n) => new Intl.NumberFormat("fr-FR").format(Number(n)));
   if (error.message.includes("wallets_balance_fcfa_check")) return "Solde Wallet insuffisant.";
   if (BY_CODE[code]) return BY_CODE[code];
   console.error("Erreur non traduite", code, error.message);

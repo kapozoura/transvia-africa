@@ -104,7 +104,7 @@ const MORE: Record<string, string> = {
   "Demande envoyée. {} Le montant est rendu si le loueur refuse.": "Request sent. {} The money is returned if the owner declines.",
   "Location annulée. {} rendus au locataire, caution comprise.": "Rental cancelled. {} returned to the renter, deposit included.",
   "Annonce retirée. Vos anciennes locations restent dans l'historique.": "Listing removed. Your past rentals stay in the history.", "Photo retirée.": "Photo removed.",
-  "Annonce enregistrée. Ajoutez maintenant ses photos et ses papiers : Transvia ne peut pas la publier sans eux.": "Listing saved. Now add its photos and documents: Transvia cannot publish it without them.",
+  "Annonce enregistrée. Ajoutez maintenant ses papiers (obligatoires pour être publiée) et ses photos.": "Listing saved. Now add its documents (required before publication) and its photos.",
   "Annonce mise à jour. Les locations déjà demandées gardent leur prix.": "Listing updated. Rentals already requested keep their price.",
   "Demande acceptée. Contactez le locataire pour convenir de la remise.": "Request accepted. Contact the renter to agree on the handover.", "Véhicule remis : la location commence.": "Vehicle handed over: the rental starts.",
   "Retour confirmé. {} crédités sur votre Wallet (commission de 10 % déduite), caution rendue au locataire.": "Return confirmed. {} paid to your Wallet (10% commission deducted), deposit returned to the renter.",

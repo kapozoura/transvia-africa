@@ -20,3 +20,7 @@ export type Leg = {
 export const parcelText = (p: { ref: string; recipient_name: string }, otp: string, origin: string, where: string) =>
   `Bonjour ${p.recipient_name}, un colis Transvia vous est envoyé (${p.ref}). ${where} Code de retrait : ${otp}. Ne le donnez qu'au moment de recevoir le colis. Votre QR code et le suivi : ${origin}/retrait#${p.ref}.${otp}`;
 export { fmtDate };
+
+// Bornes des créneaux à domicile : null = maintenant. L'arrivée tient compte du retard annoncé et n'est jamais dans le passé.
+export const shift = (iso: string | null, hours = 0) => new Date((iso ? Date.parse(iso) : Date.now()) + hours * 3600000).toISOString();
+export const arrivalOf = (d: { arrives_at: string; delay_min: number }) => new Date(Math.max(Date.parse(d.arrives_at) + d.delay_min * 60000, Date.now())).toISOString();

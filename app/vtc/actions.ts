@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
-import { toIsoZ } from "@/lib/roles";
+import { fcfa, toIsoZ } from "@/lib/roles";
 import { unlockPin } from "@/lib/pin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,7 +29,7 @@ export async function cancelRide(formData: FormData) {
   const { data, error } = await createClient().rpc("vtc_cancel_ride", { p_ride: str(formData, "ride") });
   revalidatePath("/vtc");
   if (error) done("/vtc", "error", frError(error));
-  done("/vtc", "ok", `Course annulée. Remboursement : ${data} FCFA.`);
+  done("/vtc", "ok", `Course annulée. Remboursement : ${fcfa(Number(data))}.`);
 }
 export async function rateRide(formData: FormData) {
   const { error } = await createClient().rpc("vtc_rate", { p_ride: str(formData, "ride"), p_rating: Number(formData.get("rating")), p_comment: str(formData, "comment") });
@@ -78,7 +78,7 @@ export async function completeRide(formData: FormData) {
   const { data, error } = await createClient().rpc("vtc_complete", { p_ride: str(formData, "ride") });
   revalidatePath("/vtc/chauffeur");
   if (error) done("/vtc/chauffeur", "error", frError(error));
-  done("/vtc/chauffeur", "ok", `Course terminée. ${data} FCFA crédités sur votre Wallet (commission Transvia de 8 % déduite).`);
+  done("/vtc/chauffeur", "ok", `Course terminée. ${fcfa(Number(data))} crédités sur votre Wallet (commission Transvia de 8 % déduite).`);
 }
 export async function driverCancel(formData: FormData) {
   const { data, error } = await createClient().rpc("vtc_driver_cancel", { p_ride: str(formData, "ride") });

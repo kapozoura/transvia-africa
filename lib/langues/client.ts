@@ -48,6 +48,7 @@ export const CLIENT_WORDS: string[] = [
   "Person on site",
   "Their phone",
   ": free",
+  "It is too late for a home collection before this departure: drop the parcel at the station or choose another departure.",
   "At home:",
   "Pick-up point:",
   " (no pick-up point open in this city)",

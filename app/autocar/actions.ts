@@ -6,7 +6,7 @@ import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { unlockPin } from "@/lib/pin";
 import { createClient } from "@/lib/supabase/server";
-import { toIsoZ } from "@/lib/roles";
+import { fcfa, toIsoZ } from "@/lib/roles";
 
 function done(path: string, key: "ok" | "error", msg: string): never {
   redirect(`${path}?${key}=${encodeURIComponent(msg)}`);
@@ -71,7 +71,7 @@ export async function cancelBusBooking(formData: FormData) {
   const { data, error } = await createClient().rpc("bus_cancel_booking", { p_booking: str(formData, "booking") });
   revalidatePath("/autocar/billets");
   if (error) done("/autocar/billets", "error", frError(error));
-  done("/autocar/billets", "ok", `Billet annulé. Remboursement : ${data} FCFA.`);
+  done("/autocar/billets", "ok", `Billet annulé. Remboursement : ${fcfa(Number(data))}.`);
 }
 
 export async function changeBusBooking(formData: FormData) {
@@ -187,7 +187,7 @@ export async function completeDeparture(formData: FormData) {
   const { data, error } = await createClient().rpc("bus_complete_departure", { p_departure: str(formData, "departure") });
   revalidatePath("/autocar/chauffeur");
   if (error) done("/autocar/chauffeur", "error", frError(error));
-  done("/autocar/chauffeur", "ok", `Arrivée enregistrée. ${data} FCFA versés à la compagnie (commission Transvia de 8 % déduite).`);
+  done("/autocar/chauffeur", "ok", `Arrivée enregistrée. ${fcfa(Number(data))} versés à la compagnie (commission Transvia de 8 % déduite).`);
 }
 
 // ---- Quais et objets trouvés ----
