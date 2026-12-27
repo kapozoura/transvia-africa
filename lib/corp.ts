@@ -11,10 +11,18 @@ export type CorpTotal = { service: string; who: string; orders: number; paid_fcf
 export const CORP_ROLES: Record<string, string> = { proprietaire: "Propriétaire", responsable: "Responsable", collaborateur: "Collaborateur" };
 export const REQUEST_STATUS: Record<string, string> = { attente: "En attente", accordee: "Accordée", refusee: "Refusée", utilisee: "Utilisée", annulee: "Annulée", expiree: "Accord expiré" };
 
-// Achat payé par le Wallet de la personne, ou par l'entreprise choisie dans PayBy. La base vérifie les règles et peut demander un accord.
+// Achat payé par le Wallet de la personne (avec un code promo ou non), ou par l'entreprise choisie dans PayBy. La base vérifie les règles et peut demander un accord.
 export async function buy(f: FormData, service: string, fn: string, args: Record<string, unknown>): Promise<{ data: unknown; error: string | null; note: string | null }> {
   const supabase = createClient();
   const company = String(f.get("company") ?? "");
+  const promo = String(f.get("promo") ?? "").trim();
+  if (promo && company) return { data: null, error: "Un code promo ne s'utilise pas avec un achat payé par l'entreprise : choisissez l'un ou l'autre.", note: null };
+  if (promo) {
+    const { data, error } = await supabase.rpc("adv_order", { p_service: service, p_args: args, p_code: promo });
+    if (error) return { data: null, error: frError(error), note: null };
+    const r = data as { id: string; discount: number; paid: number };
+    return { data: r.id, error: null, note: `C'est réservé avec votre code promo : ${fcfa(r.paid)} payés, ${fcfa(r.discount)} offerts.` };
+  }
   if (!company) {
     const { data, error } = await supabase.rpc(fn, args);
     return { data, error: error ? frError(error) : null, note: null };

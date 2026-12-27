@@ -24,11 +24,12 @@ export async function signUp(formData: FormData) {
   if (password.length < 8) back("/auth/signup", "Mot de passe : 8 caractères minimum.");
   if (formData.get("terms") !== "on") back("/auth/signup", "Acceptez les conditions d'utilisation pour créer un compte.");
   const src = cookies().get("tv_src")?.value ?? "";                  // lien de campagne ouvert avant l'inscription
+  const ref = String(formData.get("ref") ?? "").trim().toUpperCase();  // code de parrainage : un code faux n'empêche pas l'inscription
   // Seuls nom, téléphone, ville, version des conditions et origine passent par les métadonnées : jamais de rôle.
   const { data, error } = await createEmailClient().auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, phone, city, terms_version: TERMS_VERSION, ...(/^[a-z0-9-]{3,30}$/.test(src) ? { src } : {}) }, emailRedirectTo: `${origin()}/auth/lien` },
+    options: { data: { full_name: fullName, phone, city, terms_version: TERMS_VERSION, ...(/^[a-z0-9-]{3,30}$/.test(src) ? { src } : {}), ...(/^[A-Z]{1,8}[0-9]{5}$/.test(ref) ? { ref } : {}) }, emailRedirectTo: `${origin()}/auth/lien` },
   });
   if (error) back("/auth/signup", frError(error));
   if (!data.session) redirect("/auth/login?ok=" + encodeURIComponent("Compte créé : confirmez votre e-mail puis connectez-vous."));

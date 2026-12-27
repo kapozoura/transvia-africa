@@ -43,7 +43,7 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
           </form>
         </details>
         <form action={setPromo} className="mt-3 flex flex-wrap items-center gap-2 text-sm"><span>Offres et nouveautés Transvia : <b>{profile?.promo_ok ? "acceptées" : "refusées"}</b></span><button name="promo" value={profile?.promo_ok ? "non" : "oui"} className="font-semibold underline">{profile?.promo_ok ? "Ne plus en recevoir" : "En recevoir"}</button></form>
-        <p className="mt-2 text-sm"><Link href="/entreprise" className="font-semibold underline">Compte entreprise</Link></p>
+        <p className="mt-2 text-sm"><Link href="/avantages" className="font-semibold underline">Mes avantages</Link> · <Link href="/entreprise" className="font-semibold underline">Compte entreprise</Link></p>
       </section>
 
       <section className="rounded-xl bg-white p-4 shadow-sm">

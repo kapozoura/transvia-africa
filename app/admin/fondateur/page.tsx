@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Espace Fondateur — Transvia Africa" };
 type Member = { id: string; full_name: string; email: string; staff_role: string; me: boolean; last_action: string | null };
 const WHAT: Record<string, string> = {
-  fondateur: "Voit et fait tout, donne les accès", admin: "Validations, litiges, utilisateurs, messages, versements dans la limite du budget", finance: "Tableaux de bord, comptabilité, dotation du budget. Ne voit pas les dossiers et ne paie personne", croissance: "Tableaux de bord seulement",
+  fondateur: "Voit et fait tout, donne les accès", admin: "Validations, litiges, utilisateurs, messages, versements dans la limite du budget", finance: "Tableaux de bord, comptabilité, dotation du budget. Ne voit pas les dossiers et ne paie personne", croissance: "Tableaux de bord, campagnes et codes promo, à faire valider par le Fondateur",
 };
 
 export default async function FondateurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
@@ -29,7 +29,7 @@ export default async function FondateurPage({ searchParams }: { searchParams: { 
   const tiles: [string, string, string][] = [
     ["Volume payé ce mois", fcfa(sum(a, (r) => r.volume_fcfa)), `mois dernier entier : ${fcfa(sum(b, (r) => r.volume_fcfa))}`], ["Marge ce mois", fcfa(sum(a, (r) => r.margin_fcfa)), `mois dernier entier : ${fcfa(sum(b, (r) => r.margin_fcfa))}`],
     ["Opérations ce mois", num(sum(a, (r) => r.orders)), `mois dernier entier : ${num(sum(b, (r) => r.orders))}`], ["Comptes", num(p?.accounts ?? 0), `${num(p?.new_accounts ?? 0)} nouveau(x) ce mois`],
-    ["Résultat depuis le début", fcfa(f?.result_fcfa), "marge moins versements de l'équipe"], ["Argent des clients et partenaires", fcfa(Number(f?.wallets_fcfa ?? 0) + Number(f?.held_fcfa ?? 0)), `dont ${fcfa(f?.held_fcfa)} gardés`],
+    ["Résultat depuis le début", fcfa(f?.result_fcfa), "marge moins versements et avantages"], ["Argent des clients et partenaires", fcfa(Number(f?.wallets_fcfa ?? 0) + Number(f?.held_fcfa ?? 0)), `dont ${fcfa(f?.held_fcfa)} gardés`],
   ];
   return (
     <div className="space-y-5">

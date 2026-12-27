@@ -11,7 +11,7 @@ import { fund } from "../equipe-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Finance — Transvia Africa" };
-type Overview = { recharged_fcfa: number; team_paid_fcfa: number; wallets_fcfa: number; held_fcfa: number; margin_fcfa: number; result_fcfa: number; budget_fcfa: number; insurance_fcfa: number; gap_fcfa: number; entries_gap_fcfa: number; held: { service: string; held: number; orders: number; margin: number }[] };
+type Overview = { recharged_fcfa: number; team_paid_fcfa: number; wallets_fcfa: number; held_fcfa: number; margin_fcfa: number; result_fcfa: number; budget_fcfa: number; insurance_fcfa: number; gap_fcfa: number; entries_gap_fcfa: number; advantages_fcfa: number; held: { service: string; held: number; orders: number; margin: number }[] };
 type Entry = { id: number; created_at: string; who: string; email: string; kind: string; label: string; amount_fcfa: number; balance_after: number; author: string | null };
 
 export default async function FinancePage({ searchParams }: { searchParams: { du?: string; au?: string; type?: string; q?: string; apres?: string; ok?: string; error?: string } }) {
@@ -36,13 +36,13 @@ export default async function FinancePage({ searchParams }: { searchParams: { du
         <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
           <h2 className="text-base font-bold">Où est l&apos;argent, depuis le début</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div><p className="font-semibold">Entrées</p>{([["Recharges des utilisateurs (simulées)", o.recharged_fcfa], ["Versements de l'équipe", o.team_paid_fcfa]] as [string, number][]).map(([l, v]) => <p key={l} className="flex justify-between gap-2 border-t py-1"><span>{l}</span><span className="tabular-nums">{fcfa(v)}</span></p>)}
-              <p className="flex justify-between gap-2 border-t-2 border-navy py-1 font-bold"><span>Total</span><span className="tabular-nums">{fcfa(Number(o.recharged_fcfa) + Number(o.team_paid_fcfa))}</span></p></div>
+            <div><p className="font-semibold">Entrées</p>{([["Recharges des utilisateurs (simulées)", o.recharged_fcfa], ["Versements de l'équipe", o.team_paid_fcfa], ["Avantages offerts (points, parrainage, codes)", o.advantages_fcfa]] as [string, number][]).map(([l, v]) => <p key={l} className="flex justify-between gap-2 border-t py-1"><span>{l}</span><span className="tabular-nums">{fcfa(v)}</span></p>)}
+              <p className="flex justify-between gap-2 border-t-2 border-navy py-1 font-bold"><span>Total</span><span className="tabular-nums">{fcfa(Number(o.recharged_fcfa) + Number(o.team_paid_fcfa) + Number(o.advantages_fcfa))}</span></p></div>
             <div><p className="font-semibold">Où il se trouve</p>{([["Sur les Wallets (dû aux utilisateurs)", o.wallets_fcfa], ["Gardé, opérations en cours", o.held_fcfa], ["Marge de Transvia", o.margin_fcfa]] as [string, number][]).map(([l, v]) => <p key={l} className="flex justify-between gap-2 border-t py-1"><span>{l}</span><span className="tabular-nums">{fcfa(v)}</span></p>)}
               <p className="flex justify-between gap-2 border-t-2 border-navy py-1 font-bold"><span>Total</span><span className="tabular-nums">{fcfa(Number(o.wallets_fcfa) + Number(o.held_fcfa) + Number(o.margin_fcfa))}</span></p></div>
           </div>
           <p className={`rounded p-3 font-semibold ${good ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{good ? "✓ Contrôle : les deux totaux sont égaux et chaque solde correspond au journal." : `⚠ Écart de ${fcfa(o.gap_fcfa)} entre les deux totaux, ${fcfa(o.entries_gap_fcfa)} entre les Wallets et le journal : à examiner avant toute autre opération.`}</p>
-          <p>Résultat de Transvia : <b>{fcfa(o.result_fcfa)}</b> (marge moins versements de l&apos;équipe). La marge comprend {fcfa(o.insurance_fcfa)} de garantie colis, à garder de côté pour les indemnisations.</p>
+          <p>Résultat de Transvia : <b>{fcfa(o.result_fcfa)}</b> (marge moins versements de l&apos;équipe et avantages offerts). La marge comprend {fcfa(o.insurance_fcfa)} de garantie colis, à garder de côté pour les indemnisations.</p>
           <div className="overflow-x-auto"><table className="w-full text-right tabular-nums"><thead className="text-xs text-navy/70"><tr><th scope="col" className="py-1 text-left">Service</th><th scope="col">Opérations en cours</th><th scope="col">Argent gardé</th><th scope="col">Marge</th></tr></thead>
             <tbody>{o.held.map((h) => <tr key={h.service} className="border-t"><th scope="row" className="py-1 text-left font-semibold">{SERVICE_LABELS[h.service]}</th><td>{num(h.orders)}</td><td>{fcfa(h.held)}</td><td>{fcfa(h.margin)}</td></tr>)}</tbody></table></div>
         </section>

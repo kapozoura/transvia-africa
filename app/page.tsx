@@ -13,6 +13,7 @@ const SERVICES = [
   ["/location", "Location", "Louer ou mettre en location un véhicule"],
   ["/transports", "Transports publics", "Horaires, itinéraires et tickets"],
   ["/entreprise", "Entreprise", "Faire voyager et expédier vos collaborateurs"],
+  ["/avantages", "Mes avantages", "Points, parrainage et codes promo"],
   ["/suivi", "Suivi", "Suivre un colis ou un fret avec son code"],
 ];
 

@@ -4,14 +4,14 @@ import { NextResponse, type NextRequest } from "next/server";
 // Rafraîchit la session Supabase à chaque requête et protège les espaces
 // qui exigent d'être connecté. Si Supabase n'est pas encore configuré
 // (variables d'environnement absentes), le site reste consultable.
-const PROTECTED_PREFIXES = ["/compte", "/wallet", "/admin", "/covoiturage", "/autocar", "/vtc", "/colis", "/fret", "/location", "/transports/titres", "/transports/operateur", "/transports/controle", "/auth/nouveau-mot-de-passe", "/documents", "/notifications", "/securite", "/signalements", "/entreprise"];
+const PROTECTED_PREFIXES = ["/compte", "/wallet", "/admin", "/covoiturage", "/autocar", "/vtc", "/colis", "/fret", "/location", "/transports/titres", "/transports/operateur", "/transports/controle", "/auth/nouveau-mot-de-passe", "/documents", "/notifications", "/securite", "/signalements", "/entreprise", "/avantages"];
 const TEAM_PREFIXES = ["/admin"];
 // Finance et Fondateur sont séparés de l'Admin. La base refuse de toute façon ce qui n'est pas permis.
 const TEAM_PAGES: Record<string, (path: string) => boolean> = {
   fondateur: () => true,
-  admin: (p) => !/^\/admin\/(finance|fondateur|croissance)(\/|$)/.test(p),
+  admin: (p) => !/^\/admin\/(finance|fondateur|croissance|avantages)(\/|$)/.test(p),
   finance: (p) => /^\/admin\/(pilotage|finance)(\/|$)/.test(p),
-  croissance: (p) => /^\/admin\/(pilotage|croissance)(\/|$)/.test(p),
+  croissance: (p) => /^\/admin\/(pilotage|croissance|avantages)(\/|$)/.test(p),
 };
 
 export async function middleware(request: NextRequest) {

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { fcfa } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -20,11 +21,17 @@ async function call(path: string, fn: string, args: Record<string, unknown>, ok:
 // ---- Client ----
 export async function createMission(f: FormData) {
   const offers = str(f, "mode") === "offres";
-  await call("/fret", "fret_create", {
+  const args = {
     p_origin: str(f, "origin"), p_destination: str(f, "destination"), p_pickup_address: str(f, "pickup_address"), p_delivery_address: str(f, "delivery_address"),
     p_pickup_date: str(f, "pickup_date"), p_cargo: str(f, "cargo"), p_truck_type: str(f, "truck_type"), p_description: str(f, "description"), p_weight: num(f, "weight"), p_volume: num(f, "volume"),
     p_recipient_name: str(f, "recipient_name"), p_recipient_phone: str(f, "recipient_phone"), p_company: str(f, "company") || null, p_offers: offers,
-  }, offers ? "Demande publiée. Vous serez prévenu à chaque offre ; vous payez en choisissant." : "Demande publiée et payée : l'argent est gardé jusqu'à la livraison. Donnez le code à votre destinataire.");
+  };
+  if (str(f, "promo")) {
+    const { error, note } = await buy(f, "fret", "fret_create", args);
+    revalidatePath("/fret");
+    redirect(`/fret?${error ? "error" : "ok"}=${encodeURIComponent(error ?? `${note} L'argent est gardé jusqu'à la livraison. Donnez le code de livraison à votre destinataire.`)}`);
+  }
+  await call("/fret", "fret_create", args, offers ? "Demande publiée. Vous serez prévenu à chaque offre ; vous payez en choisissant." : "Demande publiée et payée : l'argent est gardé jusqu'à la livraison. Donnez le code à votre destinataire.");
 }
 export async function cancelMission(f: FormData) { await call("/fret", "fret_cancel", { p_mission: str(f, "mission") }, (n) => (Number(n) > 0 ? `Demande annulée. Remboursement : ${fcfa(Number(n))}.` : "Demande annulée.")); }
 export async function chooseOffer(f: FormData) { await call("/fret", "fret_choose", { p_offer: str(f, "offer") }, "Offre choisie et payée. L'argent est gardé jusqu'à la livraison."); }
