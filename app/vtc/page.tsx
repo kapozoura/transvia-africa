@@ -4,6 +4,7 @@ import FavPick from "@/components/FavPick";
 import PayBy from "@/components/PayBy";
 import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
+import RideChat, { type Talk } from "@/components/RideChat";
 import { TrustBadges } from "@/components/Trust";
 import type { Trust } from "@/lib/confiance";
 import AutoRefresh from "@/components/AutoRefresh";
@@ -45,6 +46,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
     const [card, pin, fee, trust] = await Promise.all([supabase.rpc("vtc_ride_card", { p_ride: r.id }), supabase.rpc("vtc_my_pin", { p_ride: r.id }), supabase.rpc("vtc_cancel_fee", { p_ride: r.id }), supabase.rpc("trust_rides", { p_rides: [r.id] })]);
     return { card: ((card.data ?? []) as Card[])[0], pin: (pin.data as string) ?? null, fee: fee.data as number | null, trust: ((trust.data ?? []) as Trust[])[0] };
   }));
+  const talks = new Map((((await supabase.rpc("vtc_talks", { p_rides: [...open, ...past.filter((r) => r.status === "terminee").slice(0, 5)].map((r) => r.id) })).data ?? []) as Talk[]).map((t) => [t.ride_id, t]));
   const people = (await getFavorites()).filter((f) => f.kind === "personne");
   const immediate = open.some((r) => !r.scheduled_at);
 
@@ -81,6 +83,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
             {r.passenger_name && <p className="text-sm">{tr("Pour", "For")} <b>{r.passenger_name}</b>{card?.phone ? `, ${card.phone}` : ""}</p>}
             {r.status !== "demande" && card && <p className="text-sm">{tr("Chauffeur :", "Driver:")} <b>{card.driver_name}</b>{card.driver_stars ? ` (${card.driver_stars} ★, ${card.driver_ratings} ${tr("avis)", "reviews)")}` : ""} · {card.vehicle}</p>}
             {r.status !== "demande" && <TrustBadges t={trust} />}
+            <RideChat t={talks.get(r.id)} />
             {pin && r.status !== "demande" && (
               <p className="rounded bg-amber/20 p-3 text-center">{tr("Code de prise en charge, à donner au chauffeur seulement une fois devant le véhicule :", "Pick-up code, to give the driver only once you are at the car:")} <b className="text-2xl tracking-widest">{pin}</b></p>
             )}
@@ -159,6 +162,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
                   <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Noter", "Rate")}</button>
                 </form>
               )}
+              <RideChat t={talks.get(r.id)} />
               {r.rating && <p className="text-xs">{tr("Votre note :", "Your rating:")} {r.rating} ★</p>}
               {items.map((o) => (
                 <form key={o.id} action={returnedLost} className="rounded bg-sand p-2">

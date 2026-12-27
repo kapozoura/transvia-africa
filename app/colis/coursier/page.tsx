@@ -47,7 +47,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
   return (
     <div className="space-y-5">
       {active && <AutoRefresh seconds={20} />}
-      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">{tr("Espace coursier", "Courier space")}</h1><Link href="/colis" className="text-sm font-semibold underline">{tr("Colis", "Parcels")}</Link></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">{tr("Espace coursier", "Courier space")}</h1><Link href="/colis/reclamations" className="text-sm font-semibold underline">{tr("Réclamations", "Claims")}</Link><Link href="/colis" className="text-sm font-semibold underline">{tr("Colis", "Parcels")}</Link></div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.ref && <CodeFromQr parcel={searchParams.ref.toUpperCase()} />}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}

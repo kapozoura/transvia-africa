@@ -89,3 +89,5 @@ export async function dropFromRound(f: FormData) { await call(back(f), "colis_ro
 export async function releaseLeg(f: FormData) { await call(back(f), "colis_round_release", { p_leg: str(f, "leg") }, "Colis proposé aux coursiers indépendants."); }
 export async function moveInRound(f: FormData) { await call(back(f), "colis_round_move", { p_leg: str(f, "leg"), p_up: f.get("way") === "haut" }, "Ordre de la tournée modifié."); }
 export async function sortRound(f: FormData) { await call(back(f), "colis_round_sort", { p_courier: str(f, "courier"), p_day: str(f, "day") }, "Tournée classée par créneau."); }
+
+export async function replyClaim(f: FormData) { await call("/colis/reclamations", "colis_claim_reply", { p_claim: str(f, "claim"), p_body: str(f, "body") }, "Réponse envoyée à l'équipe Transvia et au client."); }

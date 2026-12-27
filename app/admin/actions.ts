@@ -75,7 +75,9 @@ export async function decideWomen(formData: FormData) {
 
 export async function decideClaim(formData: FormData) {
   const accept = formData.get("decision") === "accept";
-  const { error } = await createClient().rpc("colis_decide_claim", {
+  const [fault, person] = String(formData.get("fault") ?? "").split(":");
+  const { error } = await createClient().rpc("colis_judge_claim", {
+    p_fault: fault, p_profile: person || null, p_charge: formData.get("charge") === "on",
     p_claim: String(formData.get("claim")), p_accept: accept,
     p_amount: accept ? Number(formData.get("amount")) : null, p_note: String(formData.get("note") ?? ""),
   });

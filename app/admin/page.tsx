@@ -3,6 +3,7 @@ import AdminNav from "@/components/AdminNav";
 import DocumentLinks from "@/components/DocumentLinks";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
+import { CLAIM_FAULTS, CLAIM_PARTIES } from "@/lib/colis";
 import { nombre, COLIS_PLACE_LABELS, RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
 import Signature, { type Signed } from "@/components/Signature";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
@@ -27,6 +28,8 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
     supabase.from("carpool_women").select("profile_id, requested_at, profiles(full_name)").eq("status", "en_attente").order("requested_at"),
   ]);
   const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }, { data: relays }, { data: carpoolCars }, { data: women }] = results;
+  const partyRows = ((await supabase.rpc("colis_claim_parties", { p_claims: (claims ?? []).map((k) => k.id) })).data ?? []) as { claim_id: string; party: string; name: string; profile_id: string; got_fcfa: number; body: string | null }[];
+  const parties = (id: string) => partyRows.filter((x) => x.claim_id === id);
   const claimPhotos = new Map(await Promise.all((claims ?? []).map(async (k) => [k.id as string, ((await supabase.rpc("colis_photo_list", { p_parcel: k.parcel_id })).data ?? []) as { id: string; place: string }[]] as const)));
   const { data: signedRows } = await supabase.rpc("colis_signature_list", { p_parcels: (claims ?? []).map((k) => k.parcel_id) });
   const signed = new Map(((signedRows ?? []) as Signed[]).map((x) => [x.parcel_id, x]));
@@ -187,10 +190,15 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
           return (
             <form key={k.id} action={decideClaim} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
               <input type="hidden" name="claim" value={k.id} />
-              <p className="font-semibold">{p?.ref} — {k.kind} (valeur déclarée {p?.declared_value_fcfa} FCFA)</p>
+              <p className="font-semibold">{p?.ref} — {k.kind} (valeur déclarée {fcfa(p?.declared_value_fcfa)})</p>
               <p className="text-sm">{k.description}</p>
               {signed.has(k.parcel_id) && <Signature s={signed.get(k.parcel_id)!} />}
               <p className="flex flex-wrap gap-3 text-sm"><Link href={`/suivi?ref=${p?.ref}`} className="underline">Parcours du colis</Link>{(claimPhotos.get(k.id) ?? []).map((f, i) => <a key={f.id} href={`/colis/photo/${f.id}?colis=${k.parcel_id}`} target="_blank" rel="noreferrer" className="underline">Photo {i + 1} ({COLIS_PLACE_LABELS[f.place]})</a>)}</p>
+              {parties(k.id).map((x) => <p key={x.profile_id + x.party} className="rounded bg-sand p-2 text-sm"><b>{CLAIM_PARTIES[x.party]} {x.name}</b> · reçu pour ce colis : {fcfa(x.got_fcfa)}<br />{x.body ? `« ${x.body} »` : "Pas encore de réponse."}</p>)}
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <select name="fault" required aria-label="Responsable" defaultValue="" className="rounded border px-2 py-1"><option value="" disabled>Qui est responsable ?</option>{parties(k.id).map((x) => <option key={x.profile_id + x.party} value={`${x.party}:${x.profile_id}`}>{CLAIM_PARTIES[x.party]} {x.name}</option>)}{["transvia", "expediteur", "aucun"].map((x) => <option key={x} value={x}>{CLAIM_FAULTS[x]}</option>)}</select>
+                <label><input type="checkbox" name="charge" className="mr-1" />Reprendre sur le Wallet du responsable, au plus ce qu&apos;il a reçu pour ce colis. Le reste est à la charge de Transvia.</label>
+              </div>
               <div className="flex flex-wrap gap-2">
                 <input name="amount" type="number" min={1} placeholder="Indemnité (FCFA)" className="w-40 rounded border px-2 py-1" />
                 <input name="note" required placeholder="Motif de la décision" className="flex-1 rounded border px-2 py-1" />

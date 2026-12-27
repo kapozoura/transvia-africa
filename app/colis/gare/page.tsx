@@ -83,6 +83,7 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
       {!ref && <AutoRefresh seconds={30} />}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">{tr("Colis — espace gare", "Parcels: station space")}</h1>
+        <Link href="/colis/reclamations" className="text-sm font-semibold underline">{tr("Réclamations", "Claims")}</Link>
         <Link href="/autocar/compagnie" className="text-sm font-semibold underline">{tr("Espace compagnie", "Company space")}</Link>
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}

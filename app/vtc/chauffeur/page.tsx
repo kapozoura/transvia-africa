@@ -3,6 +3,7 @@ import Link from "next/link";
 import VehicleDocuments from "@/components/VehicleDocuments";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
+import RideChat, { type Talk } from "@/components/RideChat";
 import { TrustCard } from "@/components/Trust";
 import type { TrustDetail } from "@/lib/confiance";
 import AutoRefresh from "@/components/AutoRefresh";
@@ -49,11 +50,13 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
     Promise.all(mine.map((r) => supabase.rpc("vtc_ride_card", { p_ride: r.id }).then((c) => [r.id, ((c.data ?? []) as Card[])[0]] as const))),
   ]);
   const card = new Map(cards);
+  const talkRows = ((await supabase.rpc("vtc_talks", { p_rides: [...mine, ...past.slice(0, 5)].map((r) => r.id) })).data ?? []) as Talk[];
+  const talks = new Map(talkRows.map((t) => [t.ride_id, t]));
   const usable = cars.filter((v) => !v.problem);
   const offers = cars.filter((v) => v.assignment_status === "proposee");
   const Traveller = ({ id }: { id: string }) => {
     const c = card.get(id);
-    return c ? <p className="text-sm">{tr("Passager :", "Passenger:")} <b>{c.traveller ?? "client"}</b>{c.phone ? <> · <a href={`tel:${c.phone}`} className="font-semibold underline">{c.phone}</a></> : ""}</p> : null;
+    return c ? <><p className="text-sm">{tr("Passager :", "Passenger:")} <b>{c.traveller ?? "client"}</b>{c.phone ? <> · <a href={`tel:${c.phone}`} className="font-semibold underline">{c.phone}</a></> : ""}</p><RideChat t={talks.get(id)} /></> : null;
   };
 
   return (
@@ -197,7 +200,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
             </div>
             <p className="text-xs"><Link href="/wallet" className="underline">{tr("Télécharger le relevé du mois depuis le Wallet", "Download the statement for the month from the Wallet")}</Link></p>
             <details><summary className="cursor-pointer font-semibold">{tr("Dernières courses (", "Latest rides (")}{past.length})</summary>
-              {past.map((r) => <p key={r.id} className="border-t py-1">{fmtDate((r.ended_at ?? r.updated_at) as string)} · {routeText(r)} · <b>{fcfa(r.driver_net_fcfa)}</b>{r.rating ? ` · ${r.rating} ★` : ""}{r.comment ? ` « ${r.comment} »` : ""}</p>)}
+              {past.map((r) => <p key={r.id} className="border-t py-1">{fmtDate((r.ended_at ?? r.updated_at) as string)} · {routeText(r)} · <b>{fcfa(r.driver_net_fcfa)}</b>{r.rating ? ` · ${r.rating} ★` : ""}{r.comment ? ` « ${r.comment} »` : ""}{talks.get(r.id) && <span className="block py-1"><RideChat t={talks.get(r.id)} /></span>}</p>)}
             </details>
           </section>
 

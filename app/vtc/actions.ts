@@ -132,3 +132,11 @@ export async function pauseVehicle(f: FormData) { const p = f.get("paused") === 
 export async function addMaintenance(f: FormData) { await call(F, "vtc_maint_add", { p_vehicle: str(f, "vehicle"), p_kind: str(f, "kind"), p_due: str(f, "due") || null, p_cost: Number(f.get("cost") || 0), p_note: str(f, "note") }, "Entretien programmé."); }
 export async function doneMaintenance(f: FormData) { await call(F, "vtc_maint_done", { p_id: str(f, "id"), p_done: str(f, "done") || null, p_cost: Number(f.get("cost") || 0) }, "Entretien effectué : son coût est déduit de la marge."); }
 export async function deleteMaintenance(f: FormData) { await call(F, "vtc_maint_delete", { p_id: str(f, "id") }, "Entretien supprimé."); }
+
+export async function sendRideMessage(f: FormData) {
+  const path = `/vtc/messages/${str(f, "ride")}`;
+  const { error } = await createClient().rpc("vtc_send", { p_ride: str(f, "ride"), p_body: str(f, "body") });
+  revalidatePath(path);
+  if (error) done(path, "error", frError(error));
+  redirect(path);
+}

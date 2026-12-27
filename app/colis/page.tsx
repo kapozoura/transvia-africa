@@ -6,7 +6,7 @@ import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import { HomeFields } from "@/components/PlaceFields";
 import { siteOrigin } from "@/lib/bus";
-import { arrivalOf, LEG_STATUS, parcelText, shift, type Leg } from "@/lib/colis";
+import { arrivalOf, CLAIM_FAULTS, CLAIM_PARTIES, LEG_STATUS, parcelText, shift, type Leg } from "@/lib/colis";
 import { smsLink, waLink } from "@/lib/phone";
 import { COLIS_CLAIM_LABELS, COLIS_CLAIM_STATUS, COLIS_PLACE_LABELS, COLIS_SERVICE_LABELS, COLIS_STATUS_LABELS } from "@/lib/roles";
 import { cancelParcel, changeLeg, legToStation, openClaim } from "./actions";
@@ -42,7 +42,9 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
   })));
   const { data: signedRows } = await supabase.rpc("colis_signature_list", { p_parcels: list.filter((p) => p.status === "livre").map((p) => p.id) });
   const signed = new Map(((signedRows ?? []) as Signed[]).map((x) => [x.parcel_id, x]));
-  const { data: claims } = await supabase.from("colis_claims").select("id, parcel_id, kind, status, indemnity_fcfa, decision_note").eq("claimant_id", user!.id).order("created_at");
+  const { data: claims } = await supabase.from("colis_claims").select("id, parcel_id, kind, status, indemnity_fcfa, decision_note, fault").eq("claimant_id", user!.id).order("created_at");
+  const { data: partyRows } = await supabase.rpc("colis_claim_parties", { p_claims: (claims ?? []).map((k) => k.id) });
+  const versions = (id: string) => ((partyRows ?? []) as { claim_id: string; party: string; name: string | null; body: string | null }[]).filter((x) => x.claim_id === id);
   const inGroup = (g: string | null) => (g ? list.filter((p) => p.group_id === g).length : 0);
   const origin = siteOrigin();
 
@@ -140,7 +142,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                     <button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">{tr("Annuler", "Cancel")} {(() => { const c = x?.legs.find((l) => l.kind === "collecte" && l.status === "prise"); return c ? `${tr("(frais de", "(fee of")} ${fcfa(Math.floor(c.fee_fcfa / 2))} ${tr("pour le coursier)", "for the courier)")}` : tr("(remboursement intégral)", "(full refund)"); })()}</button></form>
                 )}
               </div>
-              {mine.map((k) => <p key={k.id} className="rounded bg-sand p-2 text-sm"><b>{tx(COLIS_CLAIM_LABELS[k.kind])}</b> · <b>{tx(COLIS_CLAIM_STATUS[k.status])}</b>{k.indemnity_fcfa > 0 ? ` · ${fcfa(k.indemnity_fcfa)}` : ""}{k.decision_note ? <><br />{k.decision_note}</> : ""}</p>)}
+              {mine.map((k) => <p key={k.id} className="rounded bg-sand p-2 text-sm"><b>{tx(COLIS_CLAIM_LABELS[k.kind])}</b> · <b>{tx(COLIS_CLAIM_STATUS[k.status])}</b>{k.indemnity_fcfa > 0 ? ` · ${fcfa(k.indemnity_fcfa)}` : ""}{k.decision_note ? <><br />{k.decision_note}</> : ""}{k.fault ? <><br />{tr("Responsable :", "Responsible:")} <b>{tx(CLAIM_FAULTS[k.fault])}</b></> : ""}{versions(k.id).map((v) => <span key={v.party + v.name} className="mt-1 block border-t pt-1">{tx(CLAIM_PARTIES[v.party])}{v.name ? ` ${v.name}` : ""} : {v.body ?? tr("pas encore de réponse", "no reply yet")}</span>)}</p>)}
               {kinds.length > 0 && (
                 <details className="text-sm">
                   <summary className="cursor-pointer font-semibold underline">{tr("Signaler un problème", "Report a problem")}</summary>
@@ -149,6 +151,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                     <select name="kind" aria-label={tr("Type de problème", "Type of problem")} className="rounded border px-2 py-1">{kinds.map((k) => <option key={k} value={k}>{tx(COLIS_CLAIM_LABELS[k])}</option>)}</select>
                     <input name="description" required minLength={5} aria-label={tr("Description", "Description")} placeholder={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 rounded border px-2 py-1" />
                     <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Envoyer", "Send")}</button>
+                    <span className="w-full text-xs text-navy/60">{tr("La compagnie, le coursier et le point relais qui ont eu le colis lisent votre description et peuvent répondre. Votre nom n'est pas affiché.", "The company, courier and pick-up point that handled the parcel read your description and can reply. Your name is not shown.")}</span>
                   </form>
                 </details>
               )}

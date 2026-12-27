@@ -1,5 +1,5 @@
 import { getTr } from "@/lib/langue";
-import type { Trust, TrustDetail } from "@/lib/confiance";
+import type { Rate, Trust, TrustDetail } from "@/lib/confiance";
 
 // Indice et badges d'un conducteur ou d'un chauffeur, calculés par la base sur ses vrais trajets.
 export function TrustBadges({ t }: { t?: Trust }) {
@@ -14,8 +14,15 @@ export function TrustBadges({ t }: { t?: Trust }) {
   );
 }
 
+// « Répond à 90 % des messages, en général en 2 h »
+export function ReplyRate({ r }: { r?: Rate }) {
+  const { tr } = getTr();
+  if (!r || r.rate === null) return null;
+  return <span className="block">{tr("Répond à", "Replies to")} <b>{r.rate} %</b> {tr("des messages en moins de 24 h", "of messages within 24 h")}{r.hours !== null ? ` · ${r.hours < 1 ? tr("en général en moins d'une heure", "usually within an hour") : `${tr("en général en", "usually in")} ${Math.round(r.hours)} h`}` : ""}</span>;
+}
+
 // Le détail, pour la personne elle-même.
-export function TrustCard({ t }: { t?: TrustDetail }) {
+export function TrustCard({ t, rate }: { t?: TrustDetail; rate?: Rate }) {
   const { tr } = getTr();
   if (!t) return null;
   const rows: [string, string][] = [
@@ -31,6 +38,7 @@ export function TrustCard({ t }: { t?: TrustDetail }) {
       <TrustBadges t={t} />
       {t.score === null && <p>{tr("Il s'affiche après trois trajets terminés.", "It appears after three completed trips.")}</p>}
       <dl>{rows.map(([l, v]) => <div key={l} className="flex justify-between gap-3 border-t py-1"><dt>{l}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
+      {rate && <p className="border-t pt-2">{rate.rate === null ? tr("Votre taux de réponse aux messages s'affiche après trois conversations.", "Your message reply rate appears after three conversations.") : <ReplyRate r={rate} />}</p>}
       <details><summary className="cursor-pointer font-semibold underline">{tr("Comment est-il calculé ?", "How is it calculated?")}</summary>
         <p className="mt-1">{tr("Sur 100 : 50 pour la note des clients, 30 pour les trajets faits sans se désister, 10 pour l'identité vérifiée, 10 pour l'expérience (20 trajets). Chaque signalement confirmé par l'équipe retire 15 points pendant 6 mois. Les clients voient l'indice et les badges, pas ce détail.", "Out of 100: 50 for customer ratings, 30 for trips made without withdrawing, 10 for a checked identity, 10 for experience (20 trips). Each report upheld by the team removes 15 points for 6 months. Customers see the score and the badges, not this detail.")}</p>
       </details>

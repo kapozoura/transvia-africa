@@ -4,6 +4,11 @@ import { toEnAll } from "@/lib/en-pro";
 // Un nom, un motif ou un message écrit par une personne reste dans sa langue.
 // Titres entiers. {} remplace une partie variable.
 const TITLES: Record<string, string> = {
+  "Réclamation sur un colis : donnez votre version": "Claim about a parcel: give your side",
+  "Réponse à votre réclamation": "Reply to your claim",
+  "Réclamation colis close : vous n'êtes pas responsable": "Parcel claim closed: you are not responsible",
+  "Réclamation colis : {} repris sur votre Wallet": "Parcel claim: {} taken back from your Wallet",
+  "Réclamation colis : vous êtes jugé responsable": "Parcel claim: you were found responsible",
   "Correspondance garantie : {} rendus": "Guaranteed connection: {} returned",
   "C'est votre tour : guichet {}": "It is your turn: desk {}",
   "Bientôt votre tour": "Almost your turn",
@@ -190,6 +195,7 @@ const TITLES: Record<string, string> = {
 };
 // Morceaux de texte retrouvés dans le corps d'une notification ou dans une étape.
 const PARTS: Record<string, string> = {
+  "Réclamation colis": "Parcel claim",
   "Remboursé :": "Refunded:",
   "Vous pouvez ouvrir une réclamation": "You can open a claim",
   "Vous pouvez annuler et être remboursé à": "You can cancel and get back",

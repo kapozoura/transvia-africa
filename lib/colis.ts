@@ -24,3 +24,7 @@ export { fmtDate };
 // Bornes des créneaux à domicile : null = maintenant. L'arrivée tient compte du retard annoncé et n'est jamais dans le passé.
 export const shift = (iso: string | null, hours = 0) => new Date((iso ? Date.parse(iso) : Date.now()) + hours * 3600000).toISOString();
 export const arrivalOf = (d: { arrives_at: string; delay_min: number }) => new Date(Math.max(Date.parse(d.arrives_at) + d.delay_min * 60000, Date.now())).toISOString();
+
+// Réclamation : ceux qui ont eu le colis, puis toutes les décisions possibles sur le responsable.
+export const CLAIM_PARTIES: Record<string, string> = { compagnie: "Compagnie", coursier: "Coursier", relais: "Point relais" };
+export const CLAIM_FAULTS: Record<string, string> = { ...CLAIM_PARTIES, transvia: "Transvia", expediteur: "Expéditeur", aucun: "Personne" };

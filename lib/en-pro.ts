@@ -3,6 +3,16 @@ import { toEn } from "@/lib/en";
 // Suite du dictionnaire anglais : libellés des espaces professionnels et messages de la base. Utilisé seulement par le serveur, pour ne pas alourdir les pages sur téléphone.
 // {} remplace une partie variable (un montant, un nom). Un texte absent reste en français.
 const MORE: Record<string, string> = {
+  "Compagnie": "Company",
+  "Coursier": "Courier",
+  "Expéditeur": "Sender",
+  "Personne": "Nobody",
+  "Réponse envoyée à l'équipe Transvia et au client.": "Reply sent to the Transvia team and to the customer.",
+  "Pas de numéro, d'adresse e-mail ni de lien : écrivez-vous ici": "No phone number, email address or link: write to each other here",
+  "Ne donnez pas le code de prise en charge par message : dites-le au chauffeur une fois devant le véhicule": "Do not give the pick-up code by message: tell the driver once you are at the car",
+  "Réclamation introuvable": "Claim not found",
+  "Cette réclamation est déjà décidée": "This claim has already been decided",
+  "Réponse de 5 à 500 caractères": "Reply of 5 to 500 characters",
   "Voyage international : confirmez que tous les voyageurs ont leurs papiers.": "International trip: confirm that all travellers have their documents.",
   "Transvia n'est pas ouvert dans ce pays pour le moment : {}": "Transvia is not open in this country for now: {}",
   "Les colis ne passent pas encore les frontières": "Parcels do not cross borders yet",
