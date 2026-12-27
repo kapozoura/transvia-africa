@@ -12,6 +12,34 @@ function done(path: string, key: "ok" | "error", msg: string): never {
 }
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
+export async function holdSeats(formData: FormData) {
+  const id = str(formData, "departure");
+  const seats = formData.getAll("seat").map(Number);
+  if (seats.length === 0) done(`/autocar/${id}`, "error", "Choisissez au moins un siège.");
+  const { error } = await createClient().rpc("bus_hold", { p_departure: id, p_seats: seats });
+  if (error) done(`/autocar/${id}`, "error", frError(error));
+  redirect(`/autocar/${id}`);
+}
+export async function releaseSeats(formData: FormData) {
+  await createClient().rpc("bus_release_hold");
+  redirect(`/autocar/${str(formData, "departure")}`);
+}
+export async function rateBus(formData: FormData) {
+  const id = str(formData, "booking");
+  const { error } = await createClient().rpc("bus_rate", { p_booking: id, p_stars: Number(formData.get("stars")), p_comment: str(formData, "comment") });
+  if (error) done(`/autocar/billets/${id}`, "error", frError(error));
+  done(`/autocar/billets/${id}`, "ok", "Merci pour votre note.");
+}
+export async function replyRating(formData: FormData) {
+  await company(createClient().rpc("bus_rating_reply", { p_booking: str(formData, "booking"), p_reply: str(formData, "reply") }), "Réponse publiée, le voyageur est prévenu.");
+}
+export async function hideComment(formData: FormData) {
+  const path = `/autocar/${str(formData, "departure")}`;
+  const { error } = await createClient().rpc("bus_rating_hide", { p_booking: str(formData, "booking"), p_hidden: true });
+  if (error) done(path, "error", frError(error));
+  done(path, "ok", "Commentaire masqué.");
+}
+
 export async function bookBus(formData: FormData) {
   const id = str(formData, "departure");
   const seats = formData.getAll("seat").map((s) => Number(s)).sort((a, b) => a - b);

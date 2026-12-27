@@ -5,7 +5,7 @@ import Icon from "@/components/Icon";
 import { serviceOf } from "@/lib/services";
 
 // Bande de couleur en haut des pages d'un service, et avis quand la page n'est pas encore traduite.
-const TRANSLATED = /^\/($|recherche|voyages|auth\/(login|signup))/;
+const TRANSLATED = /^\/($|recherche|voyages|auth\/(login|signup)|autocar($|\/billets|\/[0-9a-f]{8}-)|vtc$|covoiturage($|\/trajet|\/reservations)|colis($|\/envoyer)|fret$|location($|\/mes-locations)|transports($|\/titres))/;
 export default function ServiceStripe({ en }: { en: boolean }) {
   const path = usePathname();
   const s = serviceOf(path);

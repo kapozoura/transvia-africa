@@ -4,6 +4,7 @@ import DocumentLinks from "@/components/DocumentLinks";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import { COLIS_PLACE_LABELS, RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
+import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
 import { approveCarpoolVehicle, decideWomen, decideRelay, decideDocument, decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,8 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
   ]);
   const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }, { data: relays }, { data: carpoolCars }, { data: women }] = results;
   const claimPhotos = new Map(await Promise.all((claims ?? []).map(async (k) => [k.id as string, ((await supabase.rpc("colis_photo_list", { p_parcel: k.parcel_id })).data ?? []) as { id: string; place: string }[]] as const)));
+  const { data: photoRows } = await supabase.rpc("rental_photo_list", { p_refs: [...(rentals ?? []), ...(disputes ?? [])].map((x) => x.id) });
+  const rentalPhotos = (ref: string, place?: string) => ((photoRows ?? []) as RentalPhoto[]).filter((p) => p.ref === ref && (!place || p.place === place));
   // Fichiers des seuls dossiers en attente.
   const people = [...(ids ?? []), ...(roles ?? []), ...(women ?? [])].map((x) => x.profile_id as string);
   const cars = [...(vehicles ?? []), ...(carpoolCars ?? []), ...(vtcVehicles ?? []), ...(trucks ?? []), ...(rentals ?? [])].map((x) => x.id as string);
@@ -208,7 +211,9 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
       <section className="space-y-2">
         <h2 className="font-bold">Annonces de location à valider ({rentals?.length ?? 0})</h2>
         {(rentals ?? []).map((v) => (
-          <form key={v.id} action={decideRentalVehicle} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
+          <div key={v.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
+          {rentalPhotos(v.id).length > 0 ? <RentalPhotos photos={rentalPhotos(v.id)} alt={v.model} removable="admin" /> : <p className="text-sm font-semibold">Aucune photo du véhicule.</p>}
+          <form action={decideRentalVehicle} className="space-y-2">
             <input type="hidden" name="vehicle" value={v.id} />
             <p className="font-semibold">{v.plate} — {v.model} ({RENTAL_KIND_LABELS[v.kind]}) — {name(v.profiles)}{v.professional ? ", professionnel" : ""}</p>
             <p className="text-sm">{v.area}, {v.city} · {fcfa(v.price_day_fcfa)} par jour · caution {fcfa(v.deposit_fcfa)}</p>
@@ -219,6 +224,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
               <button name="decision" value="reject" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser</button>
             </div>
           </form>
+          </div>
         ))}
       </section>
       <section className="space-y-2">
@@ -248,6 +254,8 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
               <p className="font-semibold">{b.ref} — {v?.model} ({v?.plate}), du {fmtDay(b.start_date)} au {fmtDay(b.end_date)}</p>
               <p className="text-sm">{b.dispute_by ? (b.dispute_by === b.owner_id ? "Le loueur signale : " : "Le locataire signale : ") : ""}{b.dispute_note}</p>
               {b.start_km !== null && <p className="text-sm">État au départ : {b.start_km} km{b.start_note ? ` · ${b.start_note}` : ""}</p>}
+              <RentalPhotos title="Photos au départ" photos={rentalPhotos(b.id, "depart")} alt="État au départ" />
+              <RentalPhotos title="Photos au retour" photos={rentalPhotos(b.id, "retour")} alt="État au retour" />
               <div className="flex flex-wrap gap-3 text-sm">
                 <label>Location rendue au locataire (max {fcfa(b.rental_fcfa)})<input name="refund" type="number" required min={0} max={b.rental_fcfa} className="mt-1 block w-40 rounded border px-2 py-1" /></label>
                 <label>Caution versée au loueur (max {fcfa(b.deposit_fcfa)})<input name="kept" type="number" required min={0} max={b.deposit_fcfa} className="mt-1 block w-40 rounded border px-2 py-1" /></label>

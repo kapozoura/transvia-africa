@@ -1,5 +1,8 @@
+import { getTr } from "@/lib/langue";
+
 // Plan 2+2 : cases à cocher nommées « seat », sans JavaScript.
 export default function SeatMap({ seats, taken, chosen = [] }: { seats: number; taken: number[]; chosen?: number[] }) {
+  const { tr } = getTr();
   const busy = new Set(taken);
   return (
     <>
@@ -11,14 +14,14 @@ export default function SeatMap({ seats, taken, chosen = [] }: { seats: number; 
             const window = p === 1 || p === 4;
             return (
               <label key={n} className={busy.has(n) ? "cursor-not-allowed" : "cursor-pointer"}>
-                <input type="checkbox" name="seat" value={n} disabled={busy.has(n)} defaultChecked={chosen.includes(n)} aria-label={`Siège ${n}${window ? ", fenêtre" : ""}${busy.has(n) ? ", déjà réservé" : ""}`} className="peer sr-only" />
+                <input type="checkbox" name="seat" value={n} disabled={busy.has(n)} defaultChecked={chosen.includes(n)} aria-label={`${tr("Siège", "Seat")} ${n}${window ? tr(", fenêtre", ", window") : ""}${busy.has(n) ? tr(", déjà réservé", ", already taken") : ""}`} className="peer sr-only" />
                 <span className={`flex h-10 items-center justify-center rounded border text-sm font-bold peer-checked:border-navy peer-checked:bg-navy peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-navy ${busy.has(n) ? "bg-navy/20 text-navy/40" : `bg-white hover:bg-amber/30 ${window ? "border-amber" : ""}`}`}>{n}</span>
               </label>
             );
           }),
         )}
       </div>
-      <p className="mt-2 text-xs text-navy/60">Contour jaune : siège fenêtre (+500 FCFA). Grisé : déjà réservé.</p>
+      <p className="mt-2 text-xs text-navy/60">{tr("Contour jaune : siège fenêtre (+500 FCFA). Grisé : déjà réservé.", "Yellow outline: window seat (+500 FCFA). Grey: already taken.")}</p>
     </>
   );
 }

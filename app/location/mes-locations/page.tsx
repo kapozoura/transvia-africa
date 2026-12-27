@@ -1,7 +1,9 @@
+import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
-import { RENTAL_KIND_LABELS, RENTAL_STATUS_LABELS, fcfa, fmtDay } from "@/lib/roles";
+import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
+import { RENTAL_KIND_LABELS, RENTAL_STATUS_LABELS, fcfa } from "@/lib/roles";
 import { cancelRental, declareReturn, openDispute, rateRental } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +12,7 @@ type Vehicle = { model: string; kind: string; plate: string; city: string; area:
 const OPEN = ["demandee", "acceptee", "en_cours", "litige"];
 
 export default async function MesLocationsPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
+  const { en, tr, tx, fmtDay } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -25,51 +28,60 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
     extra.set(b.id, { code: code as string | null, name: c?.[0]?.full_name, phone: c?.[0]?.phone });
   }));
   const held = list.filter((b) => OPEN.includes(b.status)).reduce((s, b) => s + b.deposit_fcfa, 0);
+  const { data: photoRows } = await supabase.rpc("rental_photo_list", { p_refs: [...list.map((b) => b.id)] });
+  const photosOf = (ref: string, place?: string) => ((photoRows ?? []) as RentalPhoto[]).filter((p) => p.ref === ref && (!place || p.place === place));
   return (
     <div className="space-y-5">
       {list.some((b) => ["demandee", "acceptee"].includes(b.status)) && <AutoRefresh seconds={20} />}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-extrabold">Mes locations</h1>
-        <Link href="/location" className="text-sm font-semibold underline">Louer un véhicule</Link>
+        <h1 className="text-2xl font-extrabold">{tr("Mes locations", "My rentals")}</h1>
+        <Link href="/location" className="text-sm font-semibold underline">{tr("Louer un véhicule", "Rent a vehicle")}</Link>
       </div>
-      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
-      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
-      {held > 0 && <p className="rounded-xl bg-white p-4 text-sm shadow-sm">Caution actuellement bloquée : <b>{fcfa(held)}</b></p>}
-      {list.length === 0 && <p className="text-sm text-navy/60">Aucune location pour le moment.</p>}
+      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
+      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
+      {held > 0 && <p className="rounded-xl bg-white p-4 text-sm shadow-sm">{tr("Caution actuellement bloquée :", "Deposit currently held:")} <b>{fcfa(held)}</b></p>}
+      {list.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune location pour le moment.", "No rental yet.")}</p>}
       {list.map((b) => {
         const v = (Array.isArray(b.rental_vehicles) ? b.rental_vehicles[0] : b.rental_vehicles) as Vehicle | null;
         const x = extra.get(b.id);
         return (
           <section key={b.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
-            <p className="font-bold">{v?.model} <span className="text-sm font-normal">· {v ? RENTAL_KIND_LABELS[v.kind] : ""} {v?.plate} · {v?.area}, {v?.city}</span></p>
-            <p className="text-sm text-navy/70">Du {fmtDay(b.start_date)} au {fmtDay(b.end_date)} · {b.with_driver ? "avec chauffeur" : "sans chauffeur"} · {fcfa(b.rental_fcfa)}{b.deposit_fcfa > 0 ? ` + caution ${fcfa(b.deposit_fcfa)}` : ""} · {b.ref}</p>
-            <p className="text-sm font-bold">{RENTAL_STATUS_LABELS[b.status]}</p>
-            {x?.name && <p className="text-sm">Loueur : <b>{x.name}</b>{x.phone ? <> · <a href={`tel:${x.phone}`} className="underline">{x.phone}</a></> : null}</p>}
-            {x?.code && <p className="rounded bg-amber/20 p-2 text-sm">Code de remise : <b className="text-lg tracking-widest">{x.code}</b><br />Donnez-le au loueur seulement après avoir vu le véhicule et relevé le compteur ensemble.</p>}
-            {b.start_km !== null && <p className="text-sm">Départ : {b.start_km} km{b.start_note ? ` · ${b.start_note}` : ""}{b.end_km !== null ? ` · Retour : ${b.end_km} km` : ""}</p>}
-            {b.dispute_note && <p className="text-sm">Problème signalé : {b.dispute_note}</p>}
-            {b.decision_note && <p className="text-sm">Décision Transvia : {b.decision_note}</p>}
-            {b.rental_refund_fcfa > 0 && <p className="text-sm">Location remboursée : {fcfa(b.rental_refund_fcfa)}</p>}
-            {b.deposit_kept_fcfa > 0 && <p className="text-sm text-red-700">Retenu sur la caution : {fcfa(b.deposit_kept_fcfa)}</p>}
+            <p className="font-bold">{v?.model} <span className="text-sm font-normal">· {v ? tx(RENTAL_KIND_LABELS[v.kind]) : ""} {v?.plate} · {v?.area}, {v?.city}</span></p>
+            <p className="text-sm text-navy/70">{tr("Du", "From")} {fmtDay(b.start_date)} {tr("au", "to")} {fmtDay(b.end_date)} · {b.with_driver ? tr("avec chauffeur", "with driver") : tr("sans chauffeur", "without driver")} · {fcfa(b.rental_fcfa)}{b.deposit_fcfa > 0 ? ` ${tr("+ caution", "+ deposit")} ${fcfa(b.deposit_fcfa)}` : ""} · {b.ref}</p>
+            <p className="text-sm font-bold">{tx(RENTAL_STATUS_LABELS[b.status])}</p>
+            {x?.name && <p className="text-sm">{tr("Loueur :", "Owner:")} <b>{x.name}</b>{x.phone ? <> · <a href={`tel:${x.phone}`} className="underline">{x.phone}</a></> : null}</p>}
+            {x?.code && <p className="rounded bg-amber/20 p-2 text-sm">{tr("Code de remise :", "Handover code:")} <b className="text-lg tracking-widest">{x.code}</b><br />{tr("Donnez-le au loueur seulement après avoir vu le véhicule et relevé le compteur ensemble.", "Give it to the owner only after you have seen the vehicle and read the odometer together.")}</p>}
+            {b.start_km !== null && <p className="text-sm">{tr("Départ :", "Start:")} {b.start_km} km{b.start_note ? ` · ${b.start_note}` : ""}{b.end_km !== null ? ` ${tr("· Retour :", "· Return:")} ${b.end_km} km` : ""}</p>}
+            {["acceptee", "en_cours", "litige", "terminee"].includes(b.status) && (
+              <div className="space-y-2 rounded border p-3">
+                <RentalPhotos en={en} title={tr("État des lieux au départ", "Condition at pick-up")} photos={photosOf(b.id, "depart")} alt={tr("État au départ", "Condition at pick-up")} add={["acceptee", "en_cours"].includes(b.status) ? b.id : undefined} step="depart" />
+                {b.status !== "acceptee" && <RentalPhotos en={en} title={tr("État des lieux au retour", "Condition at return")} photos={photosOf(b.id, "retour")} alt={tr("État au retour", "Condition at return")} add={["en_cours", "litige"].includes(b.status) ? b.id : undefined} step="retour" />}
+                {b.status !== "terminee" && <p className="text-xs text-navy/60">{tr("Photographiez les quatre côtés, l'intérieur et le compteur. Les photos servent de preuve en cas de problème : elles ne s'effacent pas.", "Photograph the four sides, the inside and the odometer. Photos are used as proof if there is a problem: they cannot be deleted.")}</p>}
+              </div>
+            )}
+            {b.dispute_note && <p className="text-sm">{tr("Problème signalé :", "Problem reported:")} {b.dispute_note}</p>}
+            {b.decision_note && <p className="text-sm">{tr("Décision Transvia :", "Transvia's decision:")} {b.decision_note}</p>}
+            {b.rental_refund_fcfa > 0 && <p className="text-sm">{tr("Location remboursée :", "Rental refunded:")} {fcfa(b.rental_refund_fcfa)}</p>}
+            {b.deposit_kept_fcfa > 0 && <p className="text-sm text-red-700">{tr("Retenu sur la caution :", "Kept from the deposit:")} {fcfa(b.deposit_kept_fcfa)}</p>}
             {["demandee", "acceptee"].includes(b.status) && (
               <form action={cancelRental}><input type="hidden" name="booking" value={b.id} />
-                <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">Annuler</button>
-                <span className="ml-2 text-xs text-navy/60">{b.status === "demandee" ? "Remboursement intégral" : "Gratuit jusqu'à 24 h avant le premier jour, puis 50 % de la location"}</span></form>
+                <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">{tr("Annuler", "Cancel")}</button>
+                <span className="ml-2 text-xs text-navy/60">{b.status === "demandee" ? tr("Remboursement intégral", "Full refund") : tr("Gratuit jusqu'à 24 h avant le premier jour, puis 50 % de la location", "Free up to 24 h before the first day, then 50% of the rental")}</span></form>
             )}
             {b.status === "en_cours" && (
               <div className="space-y-2">
-                {b.return_declared_at ? <p className="text-sm font-semibold">Retour déclaré : le loueur a 48 h pour confirmer.</p> : (
-                  <form action={declareReturn}><input type="hidden" name="booking" value={b.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">J&apos;ai rendu le véhicule</button></form>
+                {b.return_declared_at ? <p className="text-sm font-semibold">{tr("Retour déclaré : le loueur a 48 h pour confirmer.", "Return declared: the owner has 48 h to confirm.")}</p> : (
+                  <form action={declareReturn}><input type="hidden" name="booking" value={b.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("J'ai rendu le véhicule", "I have returned the vehicle")}</button></form>
                 )}
                 <form action={openDispute} className="flex flex-wrap gap-2"><input type="hidden" name="booking" value={b.id} />
-                  <input name="note" required minLength={5} placeholder="Panne, désaccord…" aria-label="Décrivez le problème" className="min-w-0 flex-1 rounded border px-2 py-1" />
-                  <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">Signaler un problème</button></form>
+                  <input name="note" required minLength={5} placeholder={tr("Panne, désaccord…", "Breakdown, disagreement…")} aria-label={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 rounded border px-2 py-1" />
+                  <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">{tr("Signaler un problème", "Report a problem")}</button></form>
               </div>
             )}
             {b.status === "terminee" && !b.owner_stars && (
               <form action={rateRental} className="flex items-center gap-2 text-sm"><input type="hidden" name="booking" value={b.id} />
-                <select name="stars" defaultValue="5" aria-label="Note" className="rounded border px-2 py-1">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}/5</option>)}</select>
-                <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Noter cette location</button></form>
+                <select name="stars" defaultValue="5" aria-label={tr("Note", "Rating")} className="rounded border px-2 py-1">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}/5</option>)}</select>
+                <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Noter cette location", "Rate this rental")}</button></form>
             )}
           </section>
         );

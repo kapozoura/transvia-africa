@@ -1,9 +1,10 @@
+import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import PayBy from "@/components/PayBy";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import { smsLink, waLink } from "@/lib/phone";
-import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, fcfa, fmtDate, routeText } from "@/lib/roles";
+import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, fcfa, routeText } from "@/lib/roles";
 import { cancelRide, declareLost, rateRide, requestRide, returnedLost } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ type Params = { from?: string; to?: string; s1?: string; s2?: string; at?: strin
 const OPEN = ["demande", "acceptee", "arrivee", "en_cours"];
 
 export default async function VtcPage({ searchParams }: { searchParams: Params }) {
+  const { tr, tx, fmtDate } = getTr();
   const supabase = createClient();
   await supabase.rpc("vtc_sweep");
   const {
@@ -47,7 +49,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
   const quotes = (quote?.data ?? []) as Quote[];
   const Zone = ({ name, label, value, optional }: { name: string; label: string; value?: string; optional?: boolean }) => (
     <label className="text-sm font-semibold">{label}
-      <select name={name} defaultValue={value ?? ""} className="mt-1 block w-full rounded border px-2 py-2 font-normal">{optional && <option value="">Aucun</option>}{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select>
+      <select name={name} defaultValue={value ?? ""} className="mt-1 block w-full rounded border px-2 py-2 font-normal">{optional && <option value="">{tr("Aucun", "None")}</option>}{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select>
     </label>
   );
 
@@ -55,39 +57,39 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
     <div className="space-y-5">
       {open.length > 0 && quotes.length === 0 && <AutoRefresh />}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-extrabold">VTC</h1>
-        <div className="flex gap-3 text-sm font-semibold"><Link href="/vtc/chauffeur" className="underline">Espace chauffeur</Link><Link href="/vtc/flotte" className="underline">Espace flotte</Link></div>
+        <h1 className="text-2xl font-extrabold">{tr("VTC", "City ride")}</h1>
+        <div className="flex gap-3 text-sm font-semibold"><Link href="/vtc/chauffeur" className="underline">{tr("Espace chauffeur", "Driver area")}</Link><Link href="/vtc/flotte" className="underline">{tr("Espace flotte", "Fleet area")}</Link></div>
       </div>
-      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
-      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
+      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
+      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
 
       {open.map((r, n) => {
         const { card, pin, fee } = details[n];
         const booked = r.status === "acceptee" && !r.launched;
-        const label = r.status === "demande" && r.scheduled_at ? "Recherche d'un chauffeur : vous serez prévenu" : booked ? VTC_STATUS_LABELS.programmee : VTC_STATUS_LABELS[r.status];
-        const message = `Bonjour ${r.passenger_name}, votre VTC Transvia ${routeText(r)}${r.scheduled_at ? ` est prévu le ${fmtDate(r.scheduled_at)}` : " arrive"}. Véhicule : ${card?.vehicle}. Code à donner au chauffeur une fois sur place : ${pin}`;
+        const label = r.status === "demande" && r.scheduled_at ? tr("Recherche d'un chauffeur : vous serez prévenu", "Looking for a driver: we will notify you") : booked ? VTC_STATUS_LABELS.programmee : tx(VTC_STATUS_LABELS[r.status]);
+        const message = `${tr("Bonjour", "Hello")} ${r.passenger_name}${tr(", votre VTC Transvia", ", your Transvia ride")} ${routeText(r)}${r.scheduled_at ? ` ${tr("est prévu le", "is planned for")} ${fmtDate(r.scheduled_at)}` : tr(" arrive", " is on its way")}${tr(". Véhicule :", ". Vehicle:")} ${card?.vehicle}${tr(". Code à donner au chauffeur une fois sur place :", ". Code to give the driver once at the car:")} ${pin}`;
         return (
           <section key={r.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
             <p className="text-sm font-bold text-amber-700">{label}</p>
-            <p className="font-bold">{routeText(r)} <span className="text-sm font-normal">· {VTC_CATEGORY_LABELS[r.category]} · {fcfa(r.price_fcfa)}</span></p>
-            {r.scheduled_at && <p className="text-sm">Prise en charge : <b>{fmtDate(r.scheduled_at)}</b> (heure d&apos;Abidjan)</p>}
-            {r.passenger_name && <p className="text-sm">Pour <b>{r.passenger_name}</b>{card?.phone ? `, ${card.phone}` : ""}</p>}
-            {r.status !== "demande" && card && <p className="text-sm">Chauffeur : <b>{card.driver_name}</b>{card.driver_stars ? ` (${card.driver_stars} ★, ${card.driver_ratings} avis)` : ""} · {card.vehicle}</p>}
+            <p className="font-bold">{routeText(r)} <span className="text-sm font-normal">· {tx(VTC_CATEGORY_LABELS[r.category])} · {fcfa(r.price_fcfa)}</span></p>
+            {r.scheduled_at && <p className="text-sm">{tr("Prise en charge :", "Pick-up:")} <b>{fmtDate(r.scheduled_at)}</b> {tr("(heure d'Abidjan)", "(Abidjan time)")}</p>}
+            {r.passenger_name && <p className="text-sm">{tr("Pour", "For")} <b>{r.passenger_name}</b>{card?.phone ? `, ${card.phone}` : ""}</p>}
+            {r.status !== "demande" && card && <p className="text-sm">{tr("Chauffeur :", "Driver:")} <b>{card.driver_name}</b>{card.driver_stars ? ` (${card.driver_stars} ★, ${card.driver_ratings} ${tr("avis)", "reviews)")}` : ""} · {card.vehicle}</p>}
             {pin && r.status !== "demande" && (
-              <p className="rounded bg-amber/20 p-3 text-center">Code de prise en charge, à donner au chauffeur seulement une fois devant le véhicule : <b className="text-2xl tracking-widest">{pin}</b></p>
+              <p className="rounded bg-amber/20 p-3 text-center">{tr("Code de prise en charge, à donner au chauffeur seulement une fois devant le véhicule :", "Pick-up code, to give the driver only once you are at the car:")} <b className="text-2xl tracking-widest">{pin}</b></p>
             )}
             {pin && r.status !== "demande" && r.passenger_name && card?.phone && (
-              <p className="flex flex-wrap items-center gap-2 text-sm">Envoyer le code à {r.passenger_name} :
+              <p className="flex flex-wrap items-center gap-2 text-sm">{tr("Envoyer le code à", "Send the code to")} {r.passenger_name} :
                 <a href={waLink(card.phone, message)} target="_blank" rel="noreferrer" className="rounded bg-green-600 px-3 py-2 font-bold text-white">WhatsApp</a>
                 <a href={smsLink(card.phone, message)} className="rounded bg-navy px-3 py-2 font-bold text-white">SMS</a>
               </p>
             )}
-            {r.status !== "demande" && <p className="text-sm font-semibold"><Link href="/securite" className="underline">Partager ce trajet ou SOS</Link>{!booked && <> · <Link href={`/signalements?service=vtc&id=${r.id}`} className="underline">Signaler un problème</Link></>}</p>}
+            {r.status !== "demande" && <p className="text-sm font-semibold"><Link href="/securite" className="underline">{tr("Partager ce trajet ou SOS", "Share this trip or SOS")}</Link>{!booked && <> · <Link href={`/signalements?service=vtc&id=${r.id}`} className="underline">{tr("Signaler un problème", "Report a problem")}</Link></>}</p>}
             {fee !== null && fee !== undefined && (
               <form action={cancelRide}>
                 <input type="hidden" name="ride" value={r.id} />
-                <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">Annuler la course</button>
-                <span className="ml-2 text-xs text-navy/60">{fee === 0 ? "Remboursement intégral" : `Frais de ${fcfa(fee)}`}{booked && fee === 0 ? ", gratuit jusqu'à 2 h avant" : ""}</span>
+                <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">{tr("Annuler la course", "Cancel the ride")}</button>
+                <span className="ml-2 text-xs text-navy/60">{fee === 0 ? tr("Remboursement intégral", "Full refund") : `${tr("Frais de", "Fee of")} ${fcfa(fee)}`}{booked && fee === 0 ? tr(", gratuit jusqu'à 2 h avant", ", free up to 2 h before") : ""}</span>
               </form>
             )}
           </section>
@@ -95,75 +97,75 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
       })}
 
       <section className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
-        <h2 className="font-bold">{immediate ? "Programmer une autre course" : "Où allez-vous ?"}</h2>
+        <h2 className="font-bold">{immediate ? tr("Programmer une autre course", "Schedule another ride") : tr("Où allez-vous ?", "Where are you going?")}</h2>
         <form className="grid grid-cols-2 gap-3">
-          <Zone name="from" label="Départ" value={from ?? "Plateau"} /><Zone name="to" label="Arrivée" value={to ?? "Cocody"} />
-          <Zone name="s1" label="Arrêt 1" value={searchParams.s1} optional /><Zone name="s2" label="Arrêt 2" value={searchParams.s2} optional />
-          <label className="col-span-2 text-sm font-semibold">Date et heure (vide = maintenant)
+          <Zone name="from" label={tr("Départ", "From")} value={from ?? "Plateau"} /><Zone name="to" label={tr("Arrivée", "To")} value={to ?? "Cocody"} />
+          <Zone name="s1" label={tr("Arrêt 1", "Stop 1")} value={searchParams.s1} optional /><Zone name="s2" label={tr("Arrêt 2", "Stop 2")} value={searchParams.s2} optional />
+          <label className="col-span-2 text-sm font-semibold">{tr("Date et heure (vide = maintenant)", "Date and time (empty = now)")}
             <input name="at" type="datetime-local" required={immediate} defaultValue={at} className="mt-1 block w-full rounded border px-2 py-2 font-normal" />
           </label>
-          <button className="col-span-2 rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Voir les tarifs</button>
+          <button className="col-span-2 rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Voir les tarifs", "See prices")}</button>
         </form>
-        {quote?.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{quote.error.code === "P0001" ? quote.error.message : "Tarif indisponible : réessayez."}</p>}
+        {quote?.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{quote.error.code === "P0001" ? tx(quote.error.message) : tr("Tarif indisponible : réessayez.", "Price unavailable: try again.")}</p>}
         {quotes.length > 0 && (
           <form action={requestRide} className="space-y-3 border-t pt-3">
             <input type="hidden" name="pickup" value={from} /><input type="hidden" name="dropoff" value={to} /><input type="hidden" name="at" value={at ?? ""} />
             {stops.map((s, i) => <input key={i} type="hidden" name="stop" value={s} />)}
-            <p className="text-sm"><b>{[from, ...stops, to].join(" → ")}</b> · {quotes[0].distance_km} km · environ {quotes[0].minutes} min · {at ? fmtDate(`${at}:00Z`) : "maintenant"}</p>
+            <p className="text-sm"><b>{[from, ...stops, to].join(" → ")}</b> · {quotes[0].distance_km} {tr("km · environ", "km · about")} {quotes[0].minutes} min · {at ? fmtDate(`${at}:00Z`) : tr("maintenant", "now")}</p>
             <div className="divide-y rounded border">
               {quotes.map((q) => (
-                <label key={q.category} className="flex items-center justify-between px-3 py-2"><span><input type="radio" name="category" value={q.category} defaultChecked={q.category === "standard"} className="mr-2" />{VTC_CATEGORY_LABELS[q.category]}</span><b>{fcfa(q.price_fcfa)}</b></label>
+                <label key={q.category} className="flex items-center justify-between px-3 py-2"><span><input type="radio" name="category" value={q.category} defaultChecked={q.category === "standard"} className="mr-2" />{tx(VTC_CATEGORY_LABELS[q.category])}</span><b>{fcfa(q.price_fcfa)}</b></label>
               ))}
             </div>
             <fieldset className="space-y-2 text-sm">
-              <legend className="font-semibold">Pour qui ?</legend>
-              <label className="mr-4"><input type="radio" name="who" value="moi" defaultChecked className="mr-2" />Moi</label>
-              <label><input type="radio" name="who" value="autre" className="mr-2" />Un proche</label>
+              <legend className="font-semibold">{tr("Pour qui ?", "Who is it for?")}</legend>
+              <label className="mr-4"><input type="radio" name="who" value="moi" defaultChecked className="mr-2" />{tr("Moi", "Me")}</label>
+              <label><input type="radio" name="who" value="autre" className="mr-2" />{tr("Un proche", "Someone else")}</label>
               <div className="flex flex-wrap gap-2">
-                <input name="name" maxLength={60} aria-label="Nom du proche" placeholder="Nom du proche" className="min-w-0 flex-1 rounded border px-3 py-2" />
-                <input name="phone" type="tel" maxLength={22} aria-label="Téléphone du proche" placeholder="Téléphone du proche" className="min-w-0 flex-1 rounded border px-3 py-2" />
+                <input name="name" maxLength={60} aria-label={tr("Nom du proche", "Their name")} placeholder={tr("Nom du proche", "Their name")} className="min-w-0 flex-1 rounded border px-3 py-2" />
+                <input name="phone" type="tel" maxLength={22} aria-label={tr("Téléphone du proche", "Their phone")} placeholder={tr("Téléphone du proche", "Their phone")} className="min-w-0 flex-1 rounded border px-3 py-2" />
               </div>
-              <p className="text-xs text-navy/60">Pour un proche, le chauffeur voit son nom et son téléphone pendant la course seulement.</p>
+              <p className="text-xs text-navy/60">{tr("Pour un proche, le chauffeur voit son nom et son téléphone pendant la course seulement.", "For someone else, the driver sees their name and phone during the ride only.")}</p>
             </fieldset>
 <PayBy service="vtc" />
-            <button className="w-full rounded bg-amber px-4 py-3 font-bold text-navy" type="submit">{at ? "Programmer et payer" : "Commander et payer"}</button>
-            <p className="text-xs text-navy/60">Le prix est débité de votre Wallet et gardé jusqu&apos;à l&apos;arrivée. {at ? "Sans chauffeur 15 minutes avant l'heure, vous êtes remboursé en totalité." : "Sans chauffeur au bout de 10 minutes, vous êtes remboursé en totalité."}</p>
+            <button className="w-full rounded bg-amber px-4 py-3 font-bold text-navy" type="submit">{at ? tr("Programmer et payer", "Schedule and pay") : tr("Commander et payer", "Order and pay")}</button>
+            <p className="text-xs text-navy/60">{tr("Le prix est débité de votre Wallet et gardé jusqu'à l'arrivée.", "The price is taken from your Wallet and held until arrival.")} {at ? tr("Sans chauffeur 15 minutes avant l'heure, vous êtes remboursé en totalité.", "If there is no driver 15 minutes before the time, you get a full refund.") : tr("Sans chauffeur au bout de 10 minutes, vous êtes remboursé en totalité.", "If there is no driver after 10 minutes, you get a full refund.")}</p>
           </form>
         )}
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-bold">Mes courses passées</h2>
-        {past.length === 0 && <p className="text-sm text-navy/60">Aucune course pour le moment.</p>}
+        <h2 className="font-bold">{tr("Mes courses passées", "My past rides")}</h2>
+        {past.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune course pour le moment.", "No ride yet.")}</p>}
         {past.map((r) => {
           const items = lost.filter((o) => o.ride_id === r.id);
           const recent = r.status === "terminee" && Date.parse(r.ended_at ?? r.created_at) > Date.now() - 7 * 86400000;
           return (
             <div key={r.id} className="space-y-1 rounded-xl bg-white p-3 text-sm shadow-sm">
               <p className="font-semibold">{routeText(r)} · {fcfa(r.price_fcfa)} <span className="text-xs font-normal">({r.ref})</span></p>
-              <p className="text-xs text-navy/70">{fmtDate(when(r))} · {VTC_STATUS_LABELS[r.status]}{r.passenger_name ? ` · pour ${r.passenger_name}` : ""}{r.refunded_fcfa > 0 ? ` · remboursé ${fcfa(r.refunded_fcfa)}` : ""}</p>
+              <p className="text-xs text-navy/70">{fmtDate(when(r))} · {tx(VTC_STATUS_LABELS[r.status])}{r.passenger_name ? ` ${tr("· pour", "· for")} ${r.passenger_name}` : ""}{r.refunded_fcfa > 0 ? ` ${tr("· remboursé", "· refunded")} ${fcfa(r.refunded_fcfa)}` : ""}</p>
               {r.status === "terminee" && !r.rating && (
                 <form action={rateRide} className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="ride" value={r.id} />
-                  <select name="rating" aria-label="Note" defaultValue="5" className="rounded border px-2 py-1">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
-                  <input name="comment" aria-label="Commentaire" placeholder="Commentaire (facultatif)" className="min-w-0 flex-1 rounded border px-2 py-1" />
-                  <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Noter</button>
+                  <select name="rating" aria-label={tr("Note", "Rating")} defaultValue="5" className="rounded border px-2 py-1">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
+                  <input name="comment" aria-label={tr("Commentaire", "Comment")} placeholder={tr("Commentaire (facultatif)", "Comment (optional)")} className="min-w-0 flex-1 rounded border px-2 py-1" />
+                  <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Noter", "Rate")}</button>
                 </form>
               )}
-              {r.rating && <p className="text-xs">Votre note : {r.rating} ★</p>}
+              {r.rating && <p className="text-xs">{tr("Votre note :", "Your rating:")} {r.rating} ★</p>}
               {items.map((o) => (
                 <form key={o.id} action={returnedLost} className="rounded bg-sand p-2">
                   <input type="hidden" name="id" value={o.id} />
-                  <p>Objet perdu : <b>{o.description}</b> · {VTC_LOST_LABELS[o.status]}{o.answer ? ` : ${o.answer}` : ""}</p>
-                  {o.status !== "rendu" && <button className="font-semibold underline" type="submit">J&apos;ai récupéré mon objet</button>}
+                  <p>{tr("Objet perdu :", "Lost item:")} <b>{o.description}</b> · {tx(VTC_LOST_LABELS[o.status])}{o.answer ? ` : ${o.answer}` : ""}</p>
+                  {o.status !== "rendu" && <button className="font-semibold underline" type="submit">{tr("J'ai récupéré mon objet", "I got my item back")}</button>}
                 </form>
               ))}
               {recent && items.length < 3 && (
-                <details><summary className="cursor-pointer text-xs font-semibold underline">Objet oublié dans le véhicule ?</summary>
-                  <form action={declareLost} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="ride" value={r.id} /><input name="description" required minLength={5} maxLength={300} aria-label="Description de l'objet" placeholder="Décrivez l'objet" className="min-w-0 flex-1 rounded border px-2 py-1" /><button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Déclarer</button></form>
+                <details><summary className="cursor-pointer text-xs font-semibold underline">{tr("Objet oublié dans le véhicule ?", "Left something in the car?")}</summary>
+                  <form action={declareLost} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="ride" value={r.id} /><input name="description" required minLength={5} maxLength={300} aria-label={tr("Description de l'objet", "Description of the item")} placeholder={tr("Décrivez l'objet", "Describe the item")} className="min-w-0 flex-1 rounded border px-2 py-1" /><button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Déclarer", "Report it")}</button></form>
                 </details>
               )}
-              {r.driver_id && <Link href={`/signalements?service=vtc&id=${r.id}`} className="text-xs font-semibold underline">Signaler un problème</Link>}
+              {r.driver_id && <Link href={`/signalements?service=vtc&id=${r.id}`} className="text-xs font-semibold underline">{tr("Signaler un problème", "Report a problem")}</Link>}
             </div>
           );
         })}

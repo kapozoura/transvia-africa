@@ -4,7 +4,7 @@ import { TEAM_LABELS, toLocalInput } from "@/lib/bus";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import { BUS_DEPARTURE_LABELS, CITIES, ROLE_STATUS, fcfa, fmtDate } from "@/lib/roles";
-import { addDriver, addTeam, addVehicle, assignDriver, cancelDeparture, publishDeparture, registerCompany, removeDriver, removeTeam, saveCompany, setSales, updateDeparture } from "../actions";
+import { addDriver, addTeam, addVehicle, assignDriver, cancelDeparture, publishDeparture, registerCompany, removeDriver, removeTeam, replyRating, saveCompany, setSales, updateDeparture } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,7 @@ type Space = { id: string; name: string; phone: string | null; address: string |
 type Dep = { id: string; origin: string; destination: string; departs_at: string; arrives_at: string; price_fcfa: number; status: string; delay_min: number; sales_open: boolean; vehicle_id: string; plate: string; seats: number; sold: number; boarded: number; driver_id: string | null; driver_name: string | null; amount_fcfa: number };
 type Person = { id: string; full_name: string; phone: string | null; kind: string };
 type Stats = { done: number; seats_done: number; sold_done: number; net_fcfa: number; commission_fcfa: number; refunded_fcfa: number; upcoming: number; sold_upcoming: number; held_fcfa: number };
+type Rating = { booking_id: string; route: string; departs_at: string; stars: number; comment: string; reply: string | null; hidden: boolean; average: number; ratings: number };
 type Vehicle = { id: string; plate: string; model: string; seats: number; approved: boolean };
 
 export default async function CompagniePage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
@@ -35,6 +36,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
         supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).eq("subject", "vehicule").is("replaced_at", null).then((r) => (r.data ?? []) as Doc[]),
       ])
     : [[] as Dep[], [] as Person[], undefined, [] as Vehicle[], [] as Doc[]];
+  const ratings = manager ? (((await supabase.rpc("bus_company_ratings")).data ?? []) as Rating[]) : [];
   const drivers = people.filter((p) => p.kind === "chauffeur");
   const team = people.filter((p) => p.kind !== "chauffeur");
   const approved = cars.filter((v) => v.approved);
@@ -191,6 +193,22 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
       {past.length > 0 && (
         <details className="rounded-xl bg-white p-4 text-sm shadow-sm"><summary className="cursor-pointer font-bold">Départs passés ({past.length})</summary>
           <ul className="divide-y">{past.map((d) => <li key={d.id} className="py-2">{fmtDate(d.departs_at)} · {d.origin} → {d.destination} · {BUS_DEPARTURE_LABELS[d.status]} · {d.sold}/{d.seats}{manager ? ` · ${fcfa(d.amount_fcfa)}` : ""}</li>)}</ul></details>
+      )}
+      {ratings.length > 0 && (
+        <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
+          <h2 className="text-base font-bold">Avis des voyageurs : {ratings[0].average} ★ ({ratings[0].ratings})</h2>
+          {ratings.map((r) => (
+            <div key={r.booking_id} className="space-y-1 border-t pt-2">
+              <p><b>{r.stars} ★</b> · {r.route}, {fmtDate(r.departs_at)}{r.hidden ? " · commentaire masqué par Transvia" : ""}</p>
+              {r.comment && <p>{r.comment}</p>}
+              {r.reply ? <p className="text-navy/70">Votre réponse : {r.reply}</p> : (
+                <details><summary className="cursor-pointer font-semibold underline">Répondre</summary>
+                  <form action={replyRating} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="booking" value={r.booking_id} /><input name="reply" required maxLength={300} aria-label="Votre réponse" placeholder="Visible par tous, une seule réponse" className="min-w-0 flex-1 rounded border px-2 py-2" /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">Publier</button></form>
+                </details>
+              )}
+            </div>
+          ))}
+        </section>
       )}
     </div>
   );

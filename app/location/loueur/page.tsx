@@ -3,6 +3,7 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
+import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
 import { CITIES, RENTAL_KIND_LABELS, RENTAL_LISTING_LABELS, RENTAL_STATUS_LABELS, fcfa, fmtDay } from "@/lib/roles";
 import { acceptRental, addRentalVehicle, cancelRental, confirmReturn, handoverRental, openDispute, rateRental, updateRentalVehicle } from "../actions";
 
@@ -36,6 +37,8 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
   const field = "rounded border px-3 py-2";
   const { data: docRows } = await supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).eq("subject", "vehicule").is("replaced_at", null);
   const docs = (docRows ?? []) as Doc[];
+  const { data: photoRows } = await supabase.rpc("rental_photo_list", { p_refs: [...cars.map((v) => v.id), ...all.map((b) => b.id)] });
+  const photosOf = (ref: string, place?: string) => ((photoRows ?? []) as RentalPhoto[]).filter((p) => p.ref === ref && (!place || p.place === place));
   return (
     <div className="space-y-5">
       {hasRole && <AutoRefresh seconds={30} />}
@@ -58,6 +61,13 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
             <p className="text-sm">{b.with_driver ? "Avec chauffeur" : `Sans chauffeur · permis ${b.license_number}`} · vous gagnez <b>{fcfa(b.rental_fcfa - Math.round(b.rental_fcfa * 0.1))}</b>{b.deposit_fcfa > 0 ? ` · caution bloquée ${fcfa(b.deposit_fcfa)}` : ""}</p>
             <p className="text-sm font-bold">{b.status === "demandee" ? "Nouvelle demande : répondez sous 24 h" : RENTAL_STATUS_LABELS[b.status]}</p>
             {c && <p className="text-sm">Locataire : <b>{c.full_name}</b>{c.phone ? <> · <a href={`tel:${c.phone}`} className="underline">{c.phone}</a></> : null}</p>}
+            {["acceptee", "en_cours", "litige", "terminee"].includes(b.status) && (
+              <div className="space-y-2 rounded border p-3">
+                <RentalPhotos title="État des lieux au départ" photos={photosOf(b.id, "depart")} alt="État au départ" add={["acceptee", "en_cours"].includes(b.status) ? b.id : undefined} step="depart" />
+                {b.status !== "acceptee" && <RentalPhotos title="État des lieux au retour" photos={photosOf(b.id, "retour")} alt="État au retour" add={["en_cours", "litige"].includes(b.status) ? b.id : undefined} step="retour" />}
+                {b.status !== "terminee" && <p className="text-xs text-navy/60">Photographiez les quatre côtés, l&apos;intérieur et le compteur. Les photos servent de preuve en cas de problème : elles ne s&apos;effacent pas.</p>}
+              </div>
+            )}
             {b.dispute_note && <p className="text-sm">Problème signalé : {b.dispute_note}</p>}
             {b.status === "demandee" && (
               <div className="flex gap-2">
@@ -103,6 +113,7 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
           <p className="font-bold">{v.model} <span className="text-sm font-normal">· {v.plate} · {RENTAL_KIND_LABELS[v.kind]} · {v.area}, {v.city}</span></p>
           <p className="text-sm font-bold">{RENTAL_LISTING_LABELS[v.status]}{v.status === "publiee" && !v.available ? " (masquée : indisponible)" : ""}</p>
           {v.reason && <p className="text-sm text-red-700">Motif : {v.reason}. Corrigez puis renvoyez l&apos;annonce ci-dessous avec la même plaque.</p>}
+          <RentalPhotos title="Photos de l'annonce, 6 au maximum" photos={photosOf(v.id)} alt={v.model} add={photosOf(v.id).length < 6 ? v.id : undefined} removable="loueur" />
           <VehicleDocuments vehicleId={v.id} docs={docs} />
           {v.status !== "refusee" && (
             <form action={updateRentalVehicle} className="flex flex-wrap items-end gap-2 text-sm">

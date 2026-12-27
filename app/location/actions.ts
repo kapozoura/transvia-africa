@@ -56,6 +56,12 @@ export async function rateRental(formData: FormData) {
 }
 
 // ---- Loueur ----
+export async function removeRentalPhoto(formData: FormData) {
+  const path = str(formData, "from") === "admin" ? "/admin" : OWNER;
+  const { error } = await createClient().rpc("rental_photo_remove", { p_photo: str(formData, "photo") });
+  if (error) done(path, "error", frError(error));
+  done(path, "ok", "Photo retirée.");
+}
 export async function addRentalVehicle(formData: FormData) {
   const { error } = await createClient().rpc("rental_add_vehicle", {
     p_kind: str(formData, "kind"), p_plate: str(formData, "plate"), p_model: str(formData, "model"), p_city: str(formData, "city"),
@@ -64,7 +70,7 @@ export async function addRentalVehicle(formData: FormData) {
     p_driver_fee: formData.get("with_driver") === "on" ? num(formData, "driver_fee") ?? 0 : null,
   });
   if (error) done(OWNER, "error", frError(error));
-  done(OWNER, "ok", "Annonce enregistrée. Ajoutez maintenant les papiers du véhicule : Transvia ne peut pas la publier sans eux.");
+  done(OWNER, "ok", "Annonce enregistrée. Ajoutez maintenant ses photos et ses papiers : Transvia ne peut pas la publier sans eux.");
 }
 export async function updateRentalVehicle(formData: FormData) {
   const { error } = await createClient().rpc("rental_update_vehicle", {

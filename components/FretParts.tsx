@@ -1,4 +1,5 @@
 import { acceptMission, addTruck, assignMission, carrierCancel, deliverMission, openClaim, pauseTruck, rateMission, sendOffer, startMission, withdrawOffer } from "@/app/fret/actions";
+import { toEn } from "@/lib/en";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import VehicleDocuments from "@/components/VehicleDocuments";
 import type { Doc } from "@/lib/documents";
@@ -22,25 +23,25 @@ function Crew({ trucks, drivers, truck, driver }: { trucks: { id: string; plate:
 
 export const driverChoices = (people: Person[]): Drivers => people.filter((p) => p.status === "active" && !p.problem).map((p) => ({ id: p.driver_id, name: p.me ? "Moi-même" : p.full_name }));
 
-export function RateForm({ mission, from, who }: { mission: string; from: string; who: string }) {
+export function RateForm({ mission, from, who, en = false }: { mission: string; from: string; who: string; en?: boolean }) {
   return (
     <form action={rateMission} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="mission" value={mission} /><input type="hidden" name="from" value={from} />
-      <select name="stars" defaultValue="5" aria-label={`Note pour ${who}`} className={field}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
-      <input name="comment" maxLength={300} aria-label="Commentaire" placeholder="Commentaire (facultatif)" className={`min-w-0 flex-1 ${field}`} />
-      <button className={navy} type="submit">Noter {who}</button>
+      <select name="stars" defaultValue="5" aria-label={en ? `Rate ${who}` : `Note pour ${who}`} className={field}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
+      <input name="comment" maxLength={300} aria-label={en ? "Comment" : "Commentaire"} placeholder={en ? "Comment (optional)" : "Commentaire (facultatif)"} className={`min-w-0 flex-1 ${field}`} />
+      <button className={navy} type="submit">{en ? "Rate" : "Noter"} {who}</button>
     </form>
   );
 }
-export function ClaimForm({ mission, from }: { mission: string; from: string }) {
+export function ClaimForm({ mission, from, en = false }: { mission: string; from: string; en?: boolean }) {
   return (
     <details>
-      <summary className="cursor-pointer font-semibold underline">Signaler un problème</summary>
+      <summary className="cursor-pointer font-semibold underline">{en ? "Report a problem" : "Signaler un problème"}</summary>
       <form action={openClaim} className="mt-2 space-y-2">
         <input type="hidden" name="mission" value={mission} /><input type="hidden" name="from" value={from} />
-        <select name="kind" aria-label="Motif" className={field}>{Object.entries(FRET_CLAIM_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        <textarea name="description" required minLength={10} maxLength={1000} rows={3} aria-label="Description" placeholder="Expliquez ce qui s'est passé. Ajoutez aussi des photos sur la mission." className="w-full rounded border px-3 py-2" />
-        <button className={navy} type="submit">Ouvrir un litige</button>
+        <select name="kind" aria-label={en ? "Reason" : "Motif"} className={field}>{Object.entries(FRET_CLAIM_LABELS).map(([k, l]) => <option key={k} value={k}>{en ? toEn(l) : l}</option>)}</select>
+        <textarea name="description" required minLength={10} maxLength={1000} rows={3} aria-label="Description" placeholder={en ? "Explain what happened. Add photos to the shipment too." : "Expliquez ce qui s'est passé. Ajoutez aussi des photos sur la mission."} className="w-full rounded border px-3 py-2" />
+        <button className={navy} type="submit">{en ? "Open a dispute" : "Ouvrir un litige"}</button>
       </form>
     </details>
   );
