@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import PayBy from "@/components/PayBy";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CarpoolNav from "@/components/CarpoolNav";
@@ -50,6 +51,7 @@ export default async function TripPage({ params, searchParams }: { params: { id:
           </div>
           <fieldset><legend>Besoin particulier</legend><div className="mt-1 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_NEEDS).map(([k, l]) => <label key={k}><input type="checkbox" name="need" value={k} className="mr-1" />{l}</label>)}</div></fieldset>
           <p className="font-normal">{t.instant_booking ? "Confirmation immédiate. Si votre bagage ou votre besoin dépasse ce que le trajet prévoit, le conducteur doit d'abord accepter." : "Le conducteur doit accepter votre demande. S'il refuse, vous êtes remboursé."}</p>
+<PayBy service="covoiturage" />
           <button name="series" value="non" className="w-full rounded bg-amber px-4 py-3 font-bold text-navy">Réserver et payer</button>
           {(t.series_left ?? 0) > 1 && <><button name="series" value="oui" className="w-full rounded border-2 border-amber px-4 py-3 font-bold">Réserver aussi les dates suivantes</button><p className="font-normal">Trajet régulier, {t.series_left} dates à venir. Chaque date avec assez de places est payée maintenant et reste annulable séparément.</p></>}
         </form>

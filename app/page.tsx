@@ -12,6 +12,7 @@ const SERVICES = [
   ["/fret", "Fret", "Transporter 500 kg et plus par camion"],
   ["/location", "Location", "Louer ou mettre en location un véhicule"],
   ["/transports", "Transports publics", "Horaires, itinéraires et tickets"],
+  ["/entreprise", "Entreprise", "Faire voyager et expédier vos collaborateurs"],
   ["/suivi", "Suivi", "Suivre un colis ou un fret avec son code"],
 ];
 

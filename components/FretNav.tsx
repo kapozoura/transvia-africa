@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const PAGES = [["/fret", "Expédier"], ["/fret/chauffeur", "Chauffeur"], ["/fret/flotte", "Flotte de camions"], ["/fret/entreprise", "Compte entreprise"]];
+const PAGES = [["/fret", "Expédier"], ["/fret/chauffeur", "Chauffeur"], ["/fret/flotte", "Flotte de camions"], ["/entreprise", "Compte entreprise"]];
 
 export default function FretNav({ current, ok, error }: { current: string; ok?: string; error?: string }) {
   return (

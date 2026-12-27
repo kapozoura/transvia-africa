@@ -15,7 +15,7 @@ const KINDS = {
     line: (r: Row) => [at(r.ended_at), cell(String(r.ref)), cell(String(r.plate)), cell(String(r.driver)), cell(String(r.trip)), r.km, status(r.status), r.gross_fcfa, r.commission_fcfa, r.net_fcfa],
   },
   entreprise: {
-    fn: "fret_company_rows", back: "/fret/entreprise", file: "fret-entreprise",
+    fn: "fret_company_rows", back: "/entreprise", file: "fret-entreprise",
     head: "Date de paiement (Abidjan);Mission;Collaborateur;Trajet;Poids kg;État;Prix FCFA;Remboursé FCFA;Coût FCFA",
     line: (r: Row) => [at(r.paid_at), cell(String(r.ref)), cell(String(r.who)), cell(String(r.trip)), r.weight_kg, status(r.status), r.price_fcfa, r.refunded_fcfa, r.cost_fcfa],
   },

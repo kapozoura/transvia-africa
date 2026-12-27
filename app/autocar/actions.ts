@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { toIsoZ } from "@/lib/roles";
@@ -15,12 +16,12 @@ export async function bookBus(formData: FormData) {
   const id = str(formData, "departure");
   const seats = formData.getAll("seat").map((s) => Number(s)).sort((a, b) => a - b);
   const payload = seats.map((seat, i) => ({ seat, name: str(formData, `name_${i + 1}`), phone: str(formData, `phone_${i + 1}`) }));
-  const { data, error } = await createClient().rpc("bus_book", {
+  const { data, error, note } = await buy(formData, "autocar", "bus_book", {
     p_departure: id, p_seats: payload, p_baggage_extra: Number(formData.get("baggage") ?? 0),
   });
-  if (error) done(`/autocar/${id}`, "error", frError(error));
+  if (error) done(`/autocar/${id}`, "error", error);
   revalidatePath("/autocar");
-  done(data ? `/autocar/billets/${data}` : "/autocar/billets", "ok", "Billet confirmé, payé par votre Wallet. L'argent est gardé jusqu'à l'arrivée.");
+  done(data ? `/autocar/billets/${data}` : "/autocar/billets", "ok", note ?? "Billet confirmé, payé par votre Wallet. L'argent est gardé jusqu'à l'arrivée.");
 }
 
 export async function cancelBusBooking(formData: FormData) {

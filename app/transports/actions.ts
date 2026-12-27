@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { TP_KIND_LABELS, fcfa, fmtDate, fmtDay } from "@/lib/roles";
@@ -27,11 +28,11 @@ export async function toggleFavorite(formData: FormData) {
   redirect(path);
 }
 export async function buyPass(formData: FormData) {
-  const { error } = await createClient().rpc("tp_buy", {
+  const { error, note } = await buy(formData, "transports", "tp_buy", {
     p_kind: str(formData, "kind"), p_target: str(formData, "target"), p_start: str(formData, "start") || null, p_expected: num(formData, "expected"),
   });
-  if (error) done(PASSES, "error", frError(error));
-  done(PASSES, "ok", "Titre acheté. Montrez son code au contrôleur.");
+  if (error) done(PASSES, "error", error);
+  done(PASSES, "ok", note ? `${note} Montrez le code au contrôleur.` : "Titre acheté. Montrez son code au contrôleur.");
 }
 export async function refundPass(formData: FormData) {
   const { data, error } = await createClient().rpc("tp_refund", { p_pass: str(formData, "pass") });

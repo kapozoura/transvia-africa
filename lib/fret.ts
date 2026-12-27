@@ -19,6 +19,5 @@ export type Shipment = {
 };
 export type Offer = { id: string; carrier: string; fleet: boolean; stars: number | null; ratings: number; delivered: number; dropped: number; truck: string; price_fcfa: number; note: string | null; since: string };
 export type Person = { driver_id: string; full_name: string; phone: string | null; status: string; me: boolean; problem: string | null; upcoming: number; delivered: number; km: number; stars: number | null; ratings: number; dropped: number };
-export type Company = { id: string; name: string; rccm: string | null; mine: boolean; status: string; cap_fcfa: number | null; spent_fcfa: number };
 export const starsText = (stars: number | null, ratings: number) => (stars ? `${String(stars).replace(".", ",")} ★ (${ratings} avis)` : "pas encore d'avis");
 export const num = (n: number) => new Intl.NumberFormat("fr-FR").format(Number(n));

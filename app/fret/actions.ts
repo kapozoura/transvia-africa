@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(str(f, k).replace(/\s/g, "").replace(",", "."));
 // Page de retour : seulement une des pages Fret.
-const back = (f: FormData) => (["/fret", "/fret/chauffeur", "/fret/flotte", "/fret/entreprise"].includes(str(f, "from")) ? str(f, "from") : "/fret");
+const back = (f: FormData) => (["/fret", "/fret/chauffeur", "/fret/flotte"].includes(str(f, "from")) ? str(f, "from") : "/fret");
 
 async function call(path: string, fn: string, args: Record<string, unknown>, ok: string | ((data: unknown) => string)) {
   const { data, error } = await createClient().rpc(fn, args);
@@ -55,11 +55,3 @@ export async function saveFleet(f: FormData) { await call("/fret/flotte", "fret_
 export async function inviteDriver(f: FormData) { await call("/fret/flotte", "fret_driver_invite", { p_email: str(f, "email") }, "Proposition envoyée au chauffeur."); }
 export async function endDriver(f: FormData) { await call(back(f), "fret_driver_end", { p_fleet: str(f, "fleet"), p_driver: str(f, "driver") }, "Collaboration terminée."); }
 export async function answerFleet(f: FormData) { const y = str(f, "answer") === "oui"; await call("/fret/chauffeur", "fret_driver_answer", { p_fleet: str(f, "fleet"), p_accept: y }, y ? "Vous faites partie de cette flotte." : "Proposition refusée."); }
-
-// ---- Entreprise ----
-const E = "/fret/entreprise";
-export async function saveCompany(f: FormData) { await call(E, "fret_company_save", { p_name: str(f, "name"), p_rccm: str(f, "rccm") }, "Entreprise enregistrée."); }
-export async function inviteMember(f: FormData) { await call(E, "fret_company_invite", { p_email: str(f, "email"), p_cap: Math.round(num(f, "cap")) }, "Invitation envoyée."); }
-export async function answerCompany(f: FormData) { const y = str(f, "answer") === "oui"; await call(E, "fret_company_answer", { p_company: str(f, "company"), p_accept: y }, y ? "Vous pouvez maintenant expédier au nom de l'entreprise." : "Invitation refusée."); }
-export async function setCap(f: FormData) { await call(E, "fret_company_cap", { p_profile: str(f, "profile"), p_cap: Math.round(num(f, "cap")) }, "Plafond enregistré."); }
-export async function removeMember(f: FormData) { await call(E, "fret_company_remove", { p_company: str(f, "company"), p_profile: str(f, "profile") }, "C'est fait. Les expéditions en cours continuent."); }

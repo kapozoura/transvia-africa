@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,12 +22,12 @@ const C = "/covoiturage/conducteur", R = "/covoiturage/reservations", G = "/covo
 // ---- Passager ----
 export async function bookTrip(f: FormData) {
   const from = str(f, "from"), to = str(f, "to"), series = f.get("series") === "oui";
-  const { data, error } = await createClient().rpc("carpool_book", {
+  const { data, error, note } = await buy(f, "covoiturage", "carpool_book", {
     p_trip: str(f, "trip"), p_seats: Number(f.get("seats") ?? 1), p_from: from, p_to: to, p_luggage: str(f, "luggage") || "petit", p_needs: list(f, "need"), p_series: series,
   });
   revalidatePath("/covoiturage");
-  if (error) done(`/covoiturage/trajet/${str(f, "trip")}?${new URLSearchParams({ from, to })}`, "error", frError(error));
-  done(R, "ok", series ? `${data} trajet(s) réservé(s). Chaque date peut être annulée séparément.` : "Réservation enregistrée : le montant est gardé jusqu'à la fin du trajet. Si le conducteur doit accepter, vous serez prévenu.");
+  if (error) done(`/covoiturage/trajet/${str(f, "trip")}?${new URLSearchParams({ from, to })}`, "error", error);
+  done(R, "ok", note ?? (series ? `${data} trajet(s) réservé(s). Chaque date peut être annulée séparément.` : "Réservation enregistrée : le montant est gardé jusqu'à la fin du trajet. Si le conducteur doit accepter, vous serez prévenu."));
 }
 export async function cancelBooking(f: FormData) { await call(R, "carpool_cancel_booking", { p_booking: str(f, "booking") }, (n) => `Réservation annulée. Remboursement : ${n} FCFA.`); }
 

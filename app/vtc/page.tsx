@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PayBy from "@/components/PayBy";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import { smsLink, waLink } from "@/lib/phone";
@@ -124,6 +125,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
               </div>
               <p className="text-xs text-navy/60">Pour un proche, le chauffeur voit son nom et son téléphone pendant la course seulement.</p>
             </fieldset>
+<PayBy service="vtc" />
             <button className="w-full rounded bg-amber px-4 py-3 font-bold text-navy" type="submit">{at ? "Programmer et payer" : "Commander et payer"}</button>
             <p className="text-xs text-navy/60">Le prix est débité de votre Wallet et gardé jusqu&apos;à l&apos;arrivée. {at ? "Sans chauffeur 15 minutes avant l'heure, vous êtes remboursé en totalité." : "Sans chauffeur au bout de 10 minutes, vous êtes remboursé en totalité."}</p>
           </form>

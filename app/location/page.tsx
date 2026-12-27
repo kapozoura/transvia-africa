@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PayBy from "@/components/PayBy";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { CITIES, RENTAL_KIND_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
@@ -85,6 +86,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
                   <label className="block text-sm"><input type="checkbox" name="license_ok" required className="mr-2" />Je certifie que mon permis {o.kind === "camion" ? "C " : ""}est valide et que je conduirai moi-même.</label>
                 </>
               )}
+<PayBy service="location" />
               <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Demander et bloquer {fcfa(o.rental_fcfa + o.deposit_fcfa)}</button>
             </form>
           ) : null}

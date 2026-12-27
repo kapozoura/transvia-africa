@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,15 +25,15 @@ const place = (f: FormData, p: string, mode = str(f, `${p}_mode`)) => ({
 export async function createParcel(f: FormData) {
   const back = `/colis/envoyer/${str(f, "departure")}?${new URLSearchParams({ weight: str(f, "weight"), size: str(f, "size"), service: str(f, "service"), tier: str(f, "tier") })}`;
   const pickup = place(f, "pick"), delivery = place(f, "deliv");
-  const { error } = await createClient().rpc("colis_send", {
+  const { error, note } = await buy(f, "colis", "colis_send", {
     p_departure: str(f, "departure"), p_recipient_name: str(f, "recipient_name"), p_recipient_phone: str(f, "recipient_phone"), p_weight: num(f, "weight"), p_size: str(f, "size"), p_service: str(f, "service"),
     p_tier: str(f, "tier"), p_declared: Number(f.get("declared")), p_forbidden_ack: f.get("ack") === "on", p_pickup: pickup, p_delivery: delivery,
   });
-  if (error) done(back, "error", frError(error));
+  if (error) done(back, "error", error);
   revalidatePath("/colis");
-  done("/colis", "ok", pickup.mode === "domicile" ? "Colis enregistré et payé. Nous cherchons un coursier : vous serez prévenu." : pickup.mode === "relais" ? "Colis enregistré et payé. Déposez-le au point relais choisi." : "Colis enregistré et payé. Déposez-le en gare au moins 1 h avant le départ.");
+  done("/colis", "ok", (note ? `${note} ` : "") + (pickup.mode === "domicile" ? "Colis enregistré et payé. Nous cherchons un coursier : vous serez prévenu." : pickup.mode === "relais" ? "Colis enregistré et payé. Déposez-le au point relais choisi." : "Colis enregistré et payé. Déposez-le en gare au moins 1 h avant le départ."));
 }
-export async function cancelParcel(f: FormData) { await call("/colis", "colis_cancel", { p_parcel: str(f, "parcel") }, "Colis annulé. Le remboursement est sur votre Wallet."); }
+export async function cancelParcel(f: FormData) { await call("/colis", "colis_cancel", { p_parcel: str(f, "parcel") }, "Colis annulé et remboursé."); }
 export async function changeLeg(f: FormData) { await call("/colis", "colis_change_leg", { p_leg: str(f, "leg"), p_place: place(f, "pick", "domicile") }, "Adresse et créneau modifiés."); }
 export async function legToStation(f: FormData) { await call("/colis", "colis_to_station", { p_leg: str(f, "leg") }, (n) => `C'est noté : passage en gare. ${n} FCFA rendus sur votre Wallet.`); }
 export async function openClaim(f: FormData) { await call("/colis", "colis_open_claim", { p_parcel: str(f, "parcel"), p_kind: str(f, "kind"), p_description: str(f, "description") }, "Réclamation enregistrée : l'équipe Transvia va l'instruire."); }

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
+import PayBy from "@/components/PayBy";
 import FretNav from "@/components/FretNav";
 import { ClaimForm, RateForm } from "@/components/FretParts";
 import { frError } from "@/lib/errors";
-import { num, starsText, type Company, type Offer, type Shipment } from "@/lib/fret";
+import { num, starsText, type Offer, type Shipment } from "@/lib/fret";
 import { CITIES, FRET_CARGO_LABELS, FRET_CLAIM_LABELS, FRET_CLAIM_STATUS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { cancelMission, chooseOffer, createMission } from "./actions";
@@ -23,10 +24,9 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
   const to = searchParams.to ?? "Bouaké";
   const weight = Number(searchParams.weight ?? 5000);
   const truck = searchParams.truck ?? "semi";
-  const [{ data: q, error: qErr }, list, companies, claims] = await Promise.all([
+  const [{ data: q, error: qErr }, list, claims] = await Promise.all([
     supabase.rpc("fret_quote", { p_origin: from, p_destination: to, p_weight: weight, p_type: truck }),
     supabase.rpc("fret_shipments").then((r) => (r.data ?? []) as Shipment[]),
-    supabase.rpc("fret_my_companies").then((r) => ((r.data ?? []) as Company[]).filter((c) => c.status === "actif")),
     supabase.rpc("fret_my_claims").then((r) => (r.data ?? []) as Claim[]),
   ]);
   const quote = (Array.isArray(q) ? q[0] : q) as { km: number; price_fcfa: number } | null;
@@ -68,9 +68,7 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
             <input name="recipient_name" required aria-label="Nom du destinataire" placeholder="Nom du destinataire" className="rounded border px-3 py-2" />
             <input name="recipient_phone" required type="tel" aria-label="Téléphone du destinataire" placeholder="Téléphone du destinataire (10 chiffres)" className="rounded border px-3 py-2" />
           </div>
-          {companies.length > 0 && (
-            <label className="block">Payé par <select name="company" className="ml-1 rounded border px-2 py-2"><option value="">Mon Wallet personnel</option>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}{c.mine ? "" : ` (reste ${fcfa(Math.max(Number(c.cap_fcfa) - Number(c.spent_fcfa), 0))} ce mois)`}</option>)}</select></label>
-          )}
+          <PayBy service="fret" reason={false} />
           <fieldset className="space-y-1">
             <legend className="font-semibold">Comment choisir le transporteur ?</legend>
             <label className="block"><input type="radio" name="mode" value="fixe" defaultChecked className="mr-2" />Prix fixe, {fcfa(quote.price_fcfa)} payés maintenant : le premier transporteur disponible prend la mission.</label>

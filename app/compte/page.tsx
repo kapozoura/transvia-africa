@@ -1,8 +1,9 @@
+import Link from "next/link";
 import DocumentUpload from "@/components/DocumentUpload";
 import { DOC_COLUMNS, ID_BACK, ID_FRONT, findDoc, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABELS, ROLE_STATUS_LABELS } from "@/lib/roles";
-import { requestRole, submitIdentity, updateProfile } from "./actions";
+import { requestRole, setPromo, submitIdentity, updateProfile } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
     data: { user },
   } = await supabase.auth.getUser();
   const [{ data: profile }, { data: identity }, { data: roles }, { data: catalog }, { data: docRows }] = await Promise.all([
-    supabase.from("profiles").select("full_name, phone, city, id_verified, staff_role").eq("id", user!.id).single(),
+    supabase.from("profiles").select("full_name, phone, city, id_verified, staff_role, promo_ok").eq("id", user!.id).single(),
     supabase.from("identity_checks").select("doc_type, status, reason").eq("profile_id", user!.id).maybeSingle(),
     supabase.from("profile_roles").select("role, status, reason").eq("profile_id", user!.id),
     supabase.from("role_catalog").select("role, required_docs").order("sort_order"),
@@ -41,6 +42,8 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
             <button className="rounded bg-navy px-4 py-2 font-bold text-white sm:col-span-3" type="submit">Enregistrer</button>
           </form>
         </details>
+        <form action={setPromo} className="mt-3 flex flex-wrap items-center gap-2 text-sm"><span>Offres et nouveautés Transvia : <b>{profile?.promo_ok ? "acceptées" : "refusées"}</b></span><button name="promo" value={profile?.promo_ok ? "non" : "oui"} className="font-semibold underline">{profile?.promo_ok ? "Ne plus en recevoir" : "En recevoir"}</button></form>
+        <p className="mt-2 text-sm"><Link href="/entreprise" className="font-semibold underline">Compte entreprise</Link></p>
       </section>
 
       <section className="rounded-xl bg-white p-4 shadow-sm">

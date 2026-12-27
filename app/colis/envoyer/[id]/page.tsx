@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PayBy from "@/components/PayBy";
 import { notFound } from "next/navigation";
 import PlaceFields from "@/components/PlaceFields";
 import type { Relay } from "@/lib/colis";
@@ -62,7 +63,8 @@ export default async function SendPage({ params, searchParams }: { params: { id:
           <input name="declared" type="number" required min={1000} step={500} aria-label="Valeur du contenu" placeholder="Valeur du contenu (FCFA)" className="w-full rounded border px-3 py-2" />
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="ack" required className="mt-1" />
             Je certifie que le colis ne contient ni explosif, ni produit inflammable, illicite ou dangereux.</label>
-          <button className="w-full rounded bg-amber px-5 py-3 font-bold text-navy" type="submit">Payer avec mon Wallet</button>
+<PayBy service="colis" />
+          <button className="w-full rounded bg-amber px-5 py-3 font-bold text-navy" type="submit">Payer</button>
           <p className="text-xs text-navy/60">Vous payez {fcfa(quote.total)}, plus la collecte et la livraison si vous les choisissez. La collecte finit au moins 2 h avant le départ. Si aucun coursier n&apos;est disponible, vous pouvez passer en gare et ce prix vous est rendu.</p>
         </form>
       )}

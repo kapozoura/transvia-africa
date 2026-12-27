@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PayBy from "@/components/PayBy";
 import { notFound } from "next/navigation";
 import SeatMap from "@/components/SeatMap";
 import type { BusInfo } from "@/lib/bus";
@@ -42,7 +43,8 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
               <select name="baggage" className="rounded border px-2 py-1">{[0, 1, 2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select>
             </label>
           </section>
-          <button className="rounded bg-amber px-5 py-2 font-bold text-navy" type="submit">Payer avec mon Wallet et réserver</button>
+<PayBy service="autocar" />
+          <button className="rounded bg-amber px-5 py-2 font-bold text-navy" type="submit">Payer et réserver</button>
         </form>
       )}
     </div>

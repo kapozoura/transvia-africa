@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { toIsoZ } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -14,14 +15,14 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function requestRide(formData: FormData) {
   const at = str(formData, "at");
   const other = str(formData, "who") === "autre";
-  const { error } = await createClient().rpc("vtc_book", {
+  const { error, note } = await buy(formData, "vtc", "vtc_book", {
     p_pickup: str(formData, "pickup"), p_dropoff: str(formData, "dropoff"), p_category: str(formData, "category"),
     p_stops: formData.getAll("stop").map(String).filter(Boolean), p_at: at ? toIsoZ(at) : null,
     p_name: other ? str(formData, "name") || "?" : null, p_phone: other ? str(formData, "phone") : null,
   });
   revalidatePath("/vtc");
-  if (error) done("/vtc", "error", frError(error));
-  done("/vtc", "ok", at ? "Course programmée et payée par votre Wallet : nous cherchons un chauffeur et vous prévenons." : "Course demandée et payée par votre Wallet : recherche d'un chauffeur.");
+  if (error) done("/vtc", "error", error);
+  done("/vtc", "ok", note ?? (at ? "Course programmée et payée par votre Wallet : nous cherchons un chauffeur et vous prévenons." : "Course demandée et payée par votre Wallet : recherche d'un chauffeur."));
 }
 export async function cancelRide(formData: FormData) {
   const { data, error } = await createClient().rpc("vtc_cancel_ride", { p_ride: str(formData, "ride") });

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PayBy from "@/components/PayBy";
 import { createClient } from "@/lib/supabase/server";
 import { TP_KIND_LABELS, TP_MODE_LABELS, TP_PASS_STATUS_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
 import { buyPass, refundPass } from "../actions";
@@ -58,6 +59,7 @@ export default async function TitresPage({ searchParams }: { searchParams: { lin
         <form key={x.id} action={buyPass} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
           <input type="hidden" name="kind" value="ticket" /><input type="hidden" name="target" value={x.id} /><input type="hidden" name="expected" value={x.fare_fcfa} />
           <p className="text-sm"><b>Ticket ligne {x.code}</b> · {TP_MODE_LABELS[x.mode]} · {opName(x.operator_id)}<br />Un trajet, valable 30 jours, remboursable tant qu&apos;il n&apos;est pas utilisé</p>
+<PayBy service="transports" />
           <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Payer {fcfa(x.fare_fcfa)}</button>
         </form>
       ))}
@@ -68,6 +70,7 @@ export default async function TitresPage({ searchParams }: { searchParams: { lin
             <input type="hidden" name="kind" value={kind} /><input type="hidden" name="target" value={x.profile_id} /><input type="hidden" name="expected" value={price!} />
             <p className="text-sm"><b>{TP_KIND_LABELS[kind]}</b> · toutes les lignes {x.name}<br />Remboursable avant le premier jour</p>
             <label className="text-sm">Premier jour<input name="start" type="date" required min={today} max={dayPlus(30)} defaultValue={today} className="mt-1 block rounded border px-2 py-1" /></label>
+            <PayBy service="transports" />
             <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Payer {fcfa(price)}</button>
           </form>
         )))}

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { fcfa } from "@/lib/roles";
@@ -21,15 +22,15 @@ const back = (f: FormData) => (str(f, "from") === "loueur" ? OWNER : RENTER);
 // ---- Locataire ----
 export async function requestRental(formData: FormData) {
   const withDriver = str(formData, "with_driver") === "1";
-  const { error } = await createClient().rpc("rental_request", {
+  const { error, note } = await buy(formData, "location", "rental_request", {
     p_vehicle: str(formData, "vehicle"), p_start: str(formData, "start"), p_end: str(formData, "end"), p_with_driver: withDriver,
     p_license: withDriver ? null : str(formData, "license"), p_license_ok: formData.get("license_ok") === "on", p_expected: num(formData, "expected"),
   });
   if (error) {
     const q = new URLSearchParams({ city: str(formData, "city"), start: str(formData, "start"), end: str(formData, "end"), kind: str(formData, "kind"), driver: withDriver ? "1" : "" });
-    done(`/location?${q}`, "error", frError(error));
+    done(`/location?${q}`, "error", error);
   }
-  done(RENTER, "ok", "Demande envoyée. Le montant est en séquestre : il vous est rendu si le loueur refuse ou ne répond pas sous 24 h.");
+  done(RENTER, "ok", note ? `Demande envoyée. ${note} Le montant est rendu si le loueur refuse.` : "Demande envoyée. Le montant est en séquestre : il vous est rendu si le loueur refuse ou ne répond pas sous 24 h.");
 }
 export async function declareReturn(formData: FormData) {
   const { error } = await createClient().rpc("rental_declare_return", { p_booking: str(formData, "booking") });

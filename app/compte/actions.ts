@@ -37,6 +37,14 @@ export async function updateProfile(formData: FormData) {
   done("/compte", "ok", "Vos informations sont à jour.");
 }
 
+export async function setPromo(formData: FormData) {
+  const ok = formData.get("promo") === "oui";
+  const { error } = await createClient().rpc("growth_promo", { p_ok: ok });
+  revalidatePath("/compte");
+  if (error) done("/compte", "error", frError(error));
+  done("/compte", "ok", ok ? "Vous recevrez les offres Transvia." : "Vous ne recevrez plus d'offres. Les messages sur vos trajets et vos achats continuent.");
+}
+
 export async function requestRole(formData: FormData) {
   const role = String(formData.get("role") ?? "");
   const { error } = await createClient().rpc("request_role", { p_role: role, p_documents: [] });
