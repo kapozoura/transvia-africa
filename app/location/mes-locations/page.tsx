@@ -29,6 +29,8 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
   }));
   const held = list.filter((b) => OPEN.includes(b.status)).reduce((s, b) => s + b.deposit_fcfa, 0);
   const { data: photoRows } = await supabase.rpc("rental_photo_list", { p_refs: [...list.map((b) => b.id)] });
+  const year = new Date().getUTCFullYear();
+  const sum = (((await supabase.rpc("rental_my_year", { p_year: year })).data ?? []) as { trips: number; days: number; spent_fcfa: number; kept_fcfa: number }[])[0];
   const photosOf = (ref: string, place?: string) => ((photoRows ?? []) as RentalPhoto[]).filter((p) => p.ref === ref && (!place || p.place === place));
   return (
     <div className="space-y-5">
@@ -40,6 +42,7 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       {held > 0 && <p className="rounded-xl bg-white p-4 text-sm shadow-sm">{tr("Caution actuellement bloquée :", "Deposit currently held:")} <b>{fcfa(held)}</b></p>}
+      {sum && sum.spent_fcfa > 0 && <p className="rounded-xl bg-white p-4 text-sm shadow-sm">{tr("En", "In")} {year} : {sum.trips} {tr("location(s) terminée(s),", "rental(s) completed,")} {sum.days} {tr("jour(s)", "day(s)")} · {tr("payé", "paid")} <b>{fcfa(sum.spent_fcfa)}</b>{sum.kept_fcfa > 0 ? ` · ${tr("retenu sur caution", "kept from the deposit")} ${fcfa(sum.kept_fcfa)}` : ""}</p>}
       {list.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune location pour le moment.", "No rental yet.")}</p>}
       {list.map((b) => {
         const v = (Array.isArray(b.rental_vehicles) ? b.rental_vehicles[0] : b.rental_vehicles) as Vehicle | null;

@@ -1,3 +1,4 @@
+import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
@@ -6,7 +7,7 @@ import FretMaintenance from "@/components/FretMaintenance";
 import FretNav from "@/components/FretNav";
 import { JobCard, OpenList, TruckList } from "@/components/FretParts";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
-import { starsText, type Job, type OpenMission, type Truck } from "@/lib/fret";
+import { type Job, type OpenMission, type Truck } from "@/lib/fret";
 import { dayPlus } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { answerFleet, endDriver } from "../actions";
@@ -16,6 +17,7 @@ export const metadata: Metadata = { title: "Chauffeur Fret — Transvia Africa" 
 const HERE = "/fret/chauffeur";
 
 export default async function FretDriverPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
+  const { tr, starsText } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -40,31 +42,31 @@ export default async function FretDriverPage({ searchParams }: { searchParams: {
   return (
     <div className="space-y-5">
       {driver && <AutoRefresh seconds={30} />}
-      <h1 className="text-2xl font-extrabold">Chauffeur Fret</h1>
+      <h1 className="text-2xl font-extrabold">{tr("Chauffeur Fret", "Freight driver")}</h1>
       <FretNav current={HERE} ok={searchParams.ok} error={searchParams.error} />
       {!driver && (
-        <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">Vous avez votre propre camion : demandez le rôle « Chauffeur Fret (indépendant) ». Vous conduisez pour une entreprise : demandez « Chauffeur Fret salarié », seul le permis C est à fournir. Les demandes se font depuis <Link href="/compte" className="underline">Mon compte</Link>.</p>
+        <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">{tr("Vous avez votre propre camion : demandez le rôle « Chauffeur Fret (indépendant) ». Vous conduisez pour une entreprise : demandez « Chauffeur Fret salarié », seul le permis C est à fournir. Les demandes se font depuis", "If you have your own truck, request the “Freight driver (independent)” role. If you drive for a company, request “Employed freight driver”: only the C licence is needed. Requests are made from")} <Link href="/compte" className="underline">{tr("Mon compte", "My account")}</Link>.</p>
       )}
       {fleets.map((f) => (
         <div key={f.fleet_id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 text-sm shadow-sm">
-          <p>{f.status === "proposee" ? <><b>{f.name}</b> vous propose de conduire ses camions.</> : <>Vous conduisez pour <b>{f.name}</b>.</>}</p>
+          <p>{f.status === "proposee" ? <><b>{f.name}</b> {tr("vous propose de conduire ses camions.", "invites you to drive its trucks.")}</> : <>{tr("Vous conduisez pour", "You drive for")} <b>{f.name}</b>.</>}</p>
           {f.status === "proposee" ? (
-            <form action={answerFleet} className="flex gap-2"><input type="hidden" name="fleet" value={f.fleet_id} /><button name="answer" value="oui" className="rounded bg-green-600 px-3 py-2 font-bold text-white">Accepter</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">Refuser</button></form>
-          ) : <form action={endDriver}><input type="hidden" name="from" value={HERE} /><input type="hidden" name="fleet" value={f.fleet_id} /><input type="hidden" name="driver" value={user!.id} /><button className="font-semibold underline" type="submit">Quitter cette flotte</button></form>}
+            <form action={answerFleet} className="flex gap-2"><input type="hidden" name="fleet" value={f.fleet_id} /><button name="answer" value="oui" className="rounded bg-green-600 px-3 py-2 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">{tr("Refuser", "Decline")}</button></form>
+          ) : <form action={endDriver}><input type="hidden" name="from" value={HERE} /><input type="hidden" name="fleet" value={f.fleet_id} /><input type="hidden" name="driver" value={user!.id} /><button className="font-semibold underline" type="submit">{tr("Quitter cette flotte", "Leave this fleet")}</button></form>}
         </div>
       ))}
-      {driver && !own && fleets.length === 0 && <p className="text-sm">Donnez votre adresse e-mail Transvia à votre employeur : il vous ajoutera à sa flotte.</p>}
-      {driver && <section className="space-y-3"><h2 className="font-bold">Mes missions ({active.length})</h2>{active.length === 0 && <p className="text-sm text-navy/60">Aucune mission en ce moment.</p>}{active.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</section>}
+      {driver && !own && fleets.length === 0 && <p className="text-sm">{tr("Donnez votre adresse e-mail Transvia à votre employeur : il vous ajoutera à sa flotte.", "Give your Transvia e-mail address to your employer: they will add you to their fleet.")}</p>}
+      {driver && <section className="space-y-3"><h2 className="font-bold">{tr("Mes missions (", "My jobs (")}{active.length})</h2>{active.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune mission en ce moment.", "No job at the moment.")}</p>}{active.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</section>}
       {own && <OpenList missions={open} from={HERE} />}
       {own && <TruckList trucks={trucks} docs={docs} from={HERE} money />}
       {own && <FretMaintenance trucks={trucks} from={HERE} />}
       {own && (
         <section className="space-y-1 rounded-xl bg-white p-4 text-sm shadow-sm">
-          <p>Votre note : <b>{starsText(stars?.stars ?? null, stars?.ratings ?? 0)}</b> · <a href={`/fret/releve?type=transporteur&mois=${today.slice(0, 7)}`} className="font-semibold underline">Télécharger mon relevé du mois</a></p>
+          <p>{tr("Votre note :", "Your rating:")} <b>{starsText(stars?.stars ?? null, stars?.ratings ?? 0)}</b> · <a href={`/fret/releve?type=transporteur&mois=${today.slice(0, 7)}`} className="font-semibold underline">{tr("Télécharger mon relevé du mois", "Download my statement for the month")}</a></p>
           {(stars?.comments ?? []).map((c, i) => <p key={i} className="text-navy/70">{c.stars} ★ « {c.comment} »</p>)}
         </section>
       )}
-      {past.length > 0 && <details className="space-y-3"><summary className="cursor-pointer font-bold">Missions terminées, 30 derniers jours ({past.length})</summary>{past.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</details>}
+      {past.length > 0 && <details className="space-y-3"><summary className="cursor-pointer font-bold">{tr("Missions terminées, 30 derniers jours (", "Jobs completed, last 30 days (")}{past.length})</summary>{past.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</details>}
     </div>
   );
 }

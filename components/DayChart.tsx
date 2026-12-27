@@ -12,7 +12,8 @@ function step(span: number) {
   return Math.max([1, 2, 5, 10].find((m) => m * p >= raw)! * p, 1);
 }
 
-export default function DayChart({ title, unit, points }: { title: string; unit: string; points: Point[] }) {
+export default function DayChart({ title, unit, points, en = false }: { title: string; unit: string; points: Point[]; en?: boolean }) {
+  const tr = (fr: string, e: string) => (en ? e : fr);
   const [at, setAt] = useState<number | null>(null);
   const W = 720, H = 200, L = 52, B = 22, T = 10;
   const hi = Math.max(0, ...points.map((p) => p.value)), lo = Math.min(0, ...points.map((p) => p.value));
@@ -27,7 +28,7 @@ export default function DayChart({ title, unit, points }: { title: string; unit:
   return (
     <figure className="rounded-xl bg-white p-4 text-sm shadow-sm">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2"><b>{title}</b><span aria-live="polite">{p ? <>{p.label} : <b>{nf.format(p.value)} {unit}</b>{p.note ? ` · ${p.note}` : ""}</> : <>Total : <b>{nf.format(total)} {unit}</b></>}</span></figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={`${title}, total ${nf.format(total)} ${unit}. Le détail est dans le tableau en dessous.`} onMouseLeave={() => setAt(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={`${title}, total ${nf.format(total)} ${unit}. ${tr("Le détail est dans le tableau en dessous.", "Details are in the table below.")}`} onMouseLeave={() => setAt(null)}>
         {ticks.map((t) => <g key={t}><line x1={L} x2={W} y1={y(t)} y2={y(t)} stroke="#12213B" strokeOpacity={t === 0 ? 0.35 : 0.1} /><text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#12213B" fillOpacity="0.65">{short(t)}</text></g>)}
         {points.map((d, i) => {
           const x = L + i * slot + (slot - w) / 2, up = d.value >= 0, h = Math.abs(y(d.value) - y(0)), r = Math.min(4, w / 2, h), yb = y(0), ye = y(d.value), c = up ? r : -r;
@@ -40,9 +41,9 @@ export default function DayChart({ title, unit, points }: { title: string; unit:
           );
         })}
       </svg>
-      <details className="mt-1"><summary className="cursor-pointer text-navy/60 underline">Voir le tableau</summary>
+      <details className="mt-1"><summary className="cursor-pointer text-navy/60 underline">{tr("Voir le tableau", "See the table")}</summary>
         <table className="mt-2 w-full"><tbody>{points.filter((d) => d.value !== 0).map((d, i) => <tr key={i} className="border-t"><td className="py-1">{d.label}</td><td className="py-1 text-right tabular-nums">{nf.format(d.value)} {unit}</td><td className="py-1 pl-3 text-navy/60">{d.note}</td></tr>)}</tbody></table>
-        {points.every((d) => d.value === 0) && <p className="mt-2 text-navy/60">Rien sur cette période.</p>}
+        {points.every((d) => d.value === 0) && <p className="mt-2 text-navy/60">{tr("Rien sur cette période.", "Nothing over this period.")}</p>}
       </details>
     </figure>
   );

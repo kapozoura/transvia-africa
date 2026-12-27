@@ -1,3 +1,4 @@
+import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
@@ -5,7 +6,7 @@ import TicketScanner from "@/components/TicketScanner";
 import { ARRIVAL_LABELS } from "@/lib/colis";
 import SignaturePad from "@/components/SignaturePad";
 import { createClient } from "@/lib/supabase/server";
-import { BUS_DEPARTURE_LABELS, COLIS_PLACE_LABELS, COLIS_STATUS_LABELS, fmtDate } from "@/lib/roles";
+import { BUS_DEPARTURE_LABELS, COLIS_PLACE_LABELS, COLIS_STATUS_LABELS } from "@/lib/roles";
 import { checkArrival, deliverParcel, giveBack, handOver, receiveParcel, takeBack } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ type M = {
 };
 
 export default async function GarePage({ searchParams }: { searchParams: { ref?: string; ok?: string; error?: string } }) {
+  const { en, tr, tx, fmtDate } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -41,35 +43,35 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
     const coming = r.leg_status === "recupere" && r.status === "enregistre";
     return (
       <li className="space-y-2 py-2">
-        <p><Link href={`/colis/gare?ref=${r.ref}`} className="font-bold underline">{r.ref}</Link> · {r.recipient_name} ({r.recipient_phone}) · {r.weight_kg} kg{r.service.includes("fragile") ? " · FRAGILE" : ""}{r.shelf ? ` · rangé en ${r.shelf}` : ""}</p>
-        <p className="text-xs"><b>{COLIS_STATUS_LABELS[r.status]}</b>, {COLIS_PLACE_LABELS[r.place]}{r.arrival_state ? ` · ${ARRIVAL_LABELS[r.arrival_state]}` : ""}{r.leg_status ? ` · ${r.status === "enregistre" ? "collecte" : "livraison"} ${r.leg_zone}${r.courier ? `, coursier ${r.courier}` : r.leg_status === "disponible" ? ", recherche d'un coursier" : ""}` : ""}</p>
+        <p><Link href={`/colis/gare?ref=${r.ref}`} className="font-bold underline">{r.ref}</Link> · {r.recipient_name} ({r.recipient_phone}) · {r.weight_kg} kg{r.service.includes("fragile") ? " · FRAGILE" : ""}{r.shelf ? ` ${tr("· rangé en", "· stored in")} ${r.shelf}` : ""}</p>
+        <p className="text-xs"><b>{tx(COLIS_STATUS_LABELS[r.status])}</b>, {tx(COLIS_PLACE_LABELS[r.place])}{r.arrival_state ? ` · ${tx(ARRIVAL_LABELS[r.arrival_state])}` : ""}{r.leg_status ? ` · ${r.status === "enregistre" ? "collecte" : "livraison"} ${r.leg_zone}${r.courier ? `${tr(", coursier", ", courier")} ${r.courier}` : r.leg_status === "disponible" ? tr(", recherche d'un coursier", ", looking for a courier") : ""}` : ""}</p>
         {status === "programme" && r.status === "enregistre" && r.place !== "relais_depart" && (
           <form action={receiveParcel} className="flex flex-wrap items-center gap-2">{hidden}
-            <input name="weight" required inputMode="decimal" aria-label="Poids pesé en kg" placeholder="Poids pesé (kg)" className={`${input} w-36`} />
-            <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{coming ? `Réceptionner de ${r.courier}` : "Réceptionner"}</button>
+            <input name="weight" required inputMode="decimal" aria-label={tr("Poids pesé en kg", "Weight in kg")} placeholder={tr("Poids pesé (kg)", "Weight (kg)")} className={`${input} w-36`} />
+            <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{coming ? `${tr("Réceptionner de", "Receive from")} ${r.courier}` : tr("Réceptionner", "Receive")}</button>
           </form>
         )}
         {r.status === "arrive" && r.place === "gare_arrivee" && (
           <>
             {(!r.arrival_state || r.arrival_state === "manquant") && (
               <form action={checkArrival} className="flex flex-wrap items-center gap-2">{hidden}
-                <input name="shelf" maxLength={20} aria-label="Rangement" placeholder="Rangement (A3)" className={`${input} w-32`} />
-                <button name="state" value="bon" className="rounded bg-green-600 px-3 py-1 font-bold text-white">Bon état</button><button name="state" value="abime" className="rounded border border-red-600 px-3 py-1 font-bold text-red-700">Abîmé</button>{!r.arrival_state && <button name="state" value="manquant" className="rounded border px-3 py-1 font-bold">Manquant</button>}
+                <input name="shelf" maxLength={20} aria-label={tr("Rangement", "Storage place")} placeholder={tr("Rangement (A3)", "Storage (A3)")} className={`${input} w-32`} />
+                <button name="state" value="bon" className="rounded bg-green-600 px-3 py-1 font-bold text-white">{tr("Bon état", "Good condition")}</button><button name="state" value="abime" className="rounded border border-red-600 px-3 py-1 font-bold text-red-700">{tr("Abîmé", "Damaged")}</button>{!r.arrival_state && <button name="state" value="manquant" className="rounded border px-3 py-1 font-bold">{tr("Manquant", "Missing")}</button>}
               </form>
             )}
-            {r.arrival_state !== "manquant" && r.leg_status === "prise" && <form action={handOver}><input type="hidden" name="leg" value={r.leg_id!} /><button className="rounded bg-amber px-3 py-1 font-bold text-navy" type="submit">Remettre au coursier {r.courier}</button></form>}
+            {r.arrival_state !== "manquant" && r.leg_status === "prise" && <form action={handOver}><input type="hidden" name="leg" value={r.leg_id!} /><button className="rounded bg-amber px-3 py-1 font-bold text-navy" type="submit">{tr("Remettre au coursier", "Hand to the courier")} {r.courier}</button></form>}
             {r.arrival_state !== "manquant" && (
               <form action={deliverParcel} className="flex flex-wrap items-center gap-2">{hidden}
-                <input name="otp" required inputMode="numeric" maxLength={6} aria-label="Code de retrait" placeholder="Code du destinataire" className={`${input} w-44`} />
-                <SignaturePad signer={r.recipient_name} />
-                <button className="rounded bg-green-600 px-3 py-2 font-bold text-white" type="submit">Remettre au destinataire</button>
+                <input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code de retrait", "Pick-up code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={`${input} w-44`} />
+                <SignaturePad en={en} signer={r.recipient_name} />
+                <button className="rounded bg-green-600 px-3 py-2 font-bold text-white" type="submit">{tr("Remettre au destinataire", "Hand to the recipient")}</button>
               </form>
             )}
           </>
         )}
-        {r.leg_status === "retour" && <form action={takeBack} className="flex flex-wrap items-center gap-2"><input type="hidden" name="leg" value={r.leg_id!} /><input name="shelf" maxLength={20} aria-label="Rangement" placeholder="Rangement" className={`${input} w-32`} /><button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Reprendre du coursier {r.courier}</button></form>}
+        {r.leg_status === "retour" && <form action={takeBack} className="flex flex-wrap items-center gap-2"><input type="hidden" name="leg" value={r.leg_id!} /><input name="shelf" maxLength={20} aria-label={tr("Rangement", "Storage place")} placeholder={tr("Rangement", "Storage place")} className={`${input} w-32`} /><button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Reprendre du coursier", "Take back from the courier")} {r.courier}</button></form>}
         {r.status === "annule" && (
-          <form action={giveBack} className="flex flex-wrap items-center gap-2">{hidden}<input type="hidden" name="from" value="gare" /><input name="otp" required inputMode="numeric" maxLength={6} aria-label="Code de l'expéditeur" placeholder="Code de l'expéditeur" className={`${input} w-44`} /><button className="rounded border px-3 py-1 font-bold" type="submit">Rendre à l&apos;expéditeur</button></form>
+          <form action={giveBack} className="flex flex-wrap items-center gap-2">{hidden}<input type="hidden" name="from" value="gare" /><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code de l'expéditeur", "Sender's code")} placeholder={tr("Code de l'expéditeur", "Sender's code")} className={`${input} w-44`} /><button className="rounded border px-3 py-1 font-bold" type="submit">{tr("Rendre à l'expéditeur", "Return to the sender")}</button></form>
         )}
       </li>
     );
@@ -79,19 +81,19 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
     <div className="space-y-5">
       {!ref && <AutoRefresh seconds={30} />}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-extrabold">Colis — espace gare</h1>
-        <Link href="/autocar/compagnie" className="text-sm font-semibold underline">Espace compagnie</Link>
+        <h1 className="text-2xl font-extrabold">{tr("Colis — espace gare", "Parcels: station space")}</h1>
+        <Link href="/autocar/compagnie" className="text-sm font-semibold underline">{tr("Espace compagnie", "Company space")}</Link>
       </div>
-      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
-      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
-      {deps.length === 0 && <p className="text-sm text-navy/60">Aucun départ. Cet espace est réservé aux compagnies Autocar, à leurs agents de gare et à leurs chauffeurs.</p>}
+      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
+      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
+      {deps.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun départ. Cet espace est réservé aux compagnies Autocar, à leurs agents de gare et à leurs chauffeurs.", "No departure. This space is for coach companies, their station agents and their drivers.")}</p>}
       {deps.length > 0 && (
         <>
-          <form className="flex gap-2"><input name="ref" defaultValue={ref} aria-label="Code du colis" placeholder="Code du colis (TVC-…)" className="min-w-0 flex-1 rounded border px-3 py-2" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Trouver</button>{ref && <Link href="/colis/gare" className="self-center text-sm underline">Tout voir</Link>}</form>
-          {!ref && <TicketScanner kind="colis" />}
+          <form className="flex gap-2"><input name="ref" defaultValue={ref} aria-label={tr("Code du colis", "Parcel code")} placeholder={tr("Code du colis (TVC-…)", "Parcel code (TVC-…)")} className="min-w-0 flex-1 rounded border px-3 py-2" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Trouver", "Find")}</button>{ref && <Link href="/colis/gare" className="self-center text-sm underline">{tr("Tout voir", "See all")}</Link>}</form>
+          {!ref && <TicketScanner en={en} kind="colis" />}
         </>
       )}
-      {ref && !found && <p className="rounded bg-amber/20 p-3 text-sm font-semibold">{ref} n&apos;est dans aucun de vos départs récents : vérifiez le code, ou c&apos;est le colis d&apos;une autre compagnie.</p>}
+      {ref && !found && <p className="rounded bg-amber/20 p-3 text-sm font-semibold">{ref} {tr("n'est dans aucun de vos départs récents : vérifiez le code, ou c'est le colis d'une autre compagnie.", "is not on any of your recent departures: check the code, or it is another company's parcel.")}</p>}
       {found && <section className="rounded-xl bg-white p-4 shadow-sm"><ColisPhotos parcelId={found.id} photos={photos} /></section>}
       {shown.map((d) => {
         const all = rows.get(d.id)!;
@@ -100,15 +102,15 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
         const missing = all.filter((r) => r.arrival_state === "manquant").length;
         return (
           <section key={d.id} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
-            <p className="text-base font-bold">{d.origin} → {d.destination} <span className="text-xs font-normal">({BUS_DEPARTURE_LABELS[d.status]})</span></p>
-            <p className="text-navy/70">{d.status === "en_route" ? `Attendu à ${d.destination} : ${fmtDate(new Date(Date.parse(d.arrives_at) + d.delay_min * 60000).toISOString())}` : fmtDate(d.departs_at)} · {all.length} colis · {all.reduce((t, r) => t + Number(r.weight_kg), 0).toLocaleString("fr-FR")} kg</p>
-            {unchecked > 0 && <p className="font-semibold text-amber-700">{unchecked} colis à contrôler à la descente.</p>}
-            {missing > 0 && <p className="font-semibold text-red-700">{missing} colis manquant(s) : l&apos;équipe Transvia et l&apos;expéditeur sont prévenus.</p>}
+            <p className="text-base font-bold">{d.origin} → {d.destination} <span className="text-xs font-normal">({tx(BUS_DEPARTURE_LABELS[d.status])})</span></p>
+            <p className="text-navy/70">{d.status === "en_route" ? `${tr("Attendu à", "Expected in")} ${d.destination} : ${fmtDate(new Date(Date.parse(d.arrives_at) + d.delay_min * 60000).toISOString())}` : fmtDate(d.departs_at)} · {all.length} {tr("colis ·", "parcels ·")} {all.reduce((t, r) => t + Number(r.weight_kg), 0).toLocaleString("fr-FR")} kg</p>
+            {unchecked > 0 && <p className="font-semibold text-amber-700">{unchecked} {tr("colis à contrôler à la descente.", "parcels to check when unloading.")}</p>}
+            {missing > 0 && <p className="font-semibold text-red-700">{missing} {tr("colis manquant(s) : l'équipe Transvia et l'expéditeur sont prévenus.", "parcel(s) missing: the Transvia team and the sender have been notified.")}</p>}
             <ul className="divide-y">{list.map((r) => <Row key={r.ref} r={r} dep={d.id} status={d.status} />)}</ul>
           </section>
         );
       })}
-      <p className="text-xs text-navy/60">Le colis passe « en transit » quand le départ démarre et « arrivé » quand le trajet est terminé (espace chauffeur Autocar). Ne remettez jamais un colis sans le code.</p>
+      <p className="text-xs text-navy/60">{tr("Le colis passe « en transit » quand le départ démarre et « arrivé » quand le trajet est terminé (espace chauffeur Autocar). Ne remettez jamais un colis sans le code.", "The parcel becomes “in transit” when the departure starts and “arrived” when the trip is finished (Coach driver space). Never hand over a parcel without the code.")}</p>
     </div>
   );
 }

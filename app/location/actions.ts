@@ -56,6 +56,18 @@ export async function rateRental(formData: FormData) {
 }
 
 // ---- Loueur ----
+const board = (f: FormData) => { const q = new URLSearchParams(["du", "au"].filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(str(f, k))).map((k) => [k, str(f, k)])); return `/location/loueur/tableau${q.size ? `?${q}` : ""}`; };
+export async function blockDates(formData: FormData) {
+  const start = str(formData, "start");
+  const { error } = await createClient().rpc("rental_block_add", { p_vehicle: str(formData, "vehicle"), p_start: start || null, p_end: str(formData, "end") || start || null, p_note: str(formData, "note") });
+  if (error) done(board(formData), "error", frError(error));
+  done(board(formData), "ok", "Dates bloquées : personne ne peut réserver ce véhicule pendant cette période.");
+}
+export async function unblockDates(formData: FormData) {
+  const { error } = await createClient().rpc("rental_block_remove", { p_block: str(formData, "block") });
+  if (error) done(board(formData), "error", frError(error));
+  done(board(formData), "ok", "Dates libérées : le véhicule peut de nouveau être réservé.");
+}
 export async function retireVehicle(formData: FormData) {
   const { error } = await createClient().rpc("rental_retire_vehicle", { p_vehicle: str(formData, "vehicle") });
   if (error) done(OWNER, "error", frError(error));

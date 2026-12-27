@@ -1,11 +1,12 @@
+import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
-import { LEG_FAILURES, VEHICLES, fmtSlot } from "@/lib/colis";
+import { LEG_FAILURES, VEHICLES } from "@/lib/colis";
 import SignaturePad from "@/components/SignaturePad";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, COLIS_SERVICE_LABELS, ROLE_STATUS, VTC_ZONES, fcfa, fmtDate } from "@/lib/roles";
+import { CITIES, COLIS_SERVICE_LABELS, ROLE_STATUS, VTC_ZONES, fcfa } from "@/lib/roles";
 import { courierOnline, deliverHome, failDelivery, giveBack, pickParcel, saveCourier, takeMission, untakeMission } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ type Mine = {
 type Stat = { period: string; missions: number; net_fcfa: number; failed: number };
 
 export default async function CourierPage({ searchParams }: { searchParams: { ref?: string; ok?: string; error?: string } }) {
+  const { en, tr, tx, fmtDate, fmtSlot } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -38,54 +40,54 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
   return (
     <div className="space-y-5">
       {active && <AutoRefresh seconds={20} />}
-      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">Espace coursier</h1><Link href="/colis" className="text-sm font-semibold underline">Colis</Link></div>
-      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
-      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
-      {!active && <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">Le rôle « Coursier » n&apos;est pas actif ({role ? ROLE_STATUS[role.status] : "non demandé"}). Demandez-le depuis <Link href="/compte" className="underline">Mon compte</Link> avec votre permis, la carte grise et l&apos;assurance.</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-extrabold">{tr("Espace coursier", "Courier space")}</h1><Link href="/colis" className="text-sm font-semibold underline">{tr("Colis", "Parcels")}</Link></div>
+      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
+      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
+      {!active && <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">{tr("Le rôle « Coursier » n'est pas actif (", "The “Courier” role is not active (")}{role ? tx(ROLE_STATUS[role.status]) : tr("non demandé", "not requested")}{tr("). Demandez-le depuis", "). Request it from")} <Link href="/compte" className="underline">{tr("Mon compte", "My account")}</Link> {tr("avec votre permis, la carte grise et l'assurance.", "with your licence, vehicle registration and insurance.")}</p>}
 
       {active && me && (
         <form action={courierOnline} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
-          <span className={me.online ? "font-bold text-green-700" : "font-bold"}>{me.online ? "● En ligne" : "Hors ligne"} — {me.zone}, {me.city} · {me.plate}</span>
-          <button name="online" value={me.online ? "non" : "oui"} className={me.online ? "rounded border px-3 py-1 font-bold" : "rounded bg-green-600 px-4 py-2 font-bold text-white"}>{me.online ? "Passer hors ligne" : "Passer en ligne"}</button>
+          <span className={me.online ? "font-bold text-green-700" : "font-bold"}>{me.online ? tr("● En ligne", "● Online") : tr("Hors ligne", "Offline")} — {me.zone}, {me.city} · {me.plate}</span>
+          <button name="online" value={me.online ? "non" : "oui"} className={me.online ? "rounded border px-3 py-1 font-bold" : "rounded bg-green-600 px-4 py-2 font-bold text-white"}>{me.online ? tr("Passer hors ligne", "Go offline") : tr("Passer en ligne", "Go online")}</button>
         </form>
       )}
 
       {mine.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-bold">Mes missions ({mine.length}) · {load.toLocaleString("fr-FR")} kg · {held.length} colis en main</h2>
+          <h2 className="font-bold">{tr("Mes missions (", "My jobs (")}{mine.length}) · {load.toLocaleString("fr-FR")} kg · {held.length} {tr("colis en main", "parcel in hand")}</h2>
           {mine.map((m) => {
             const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${m.address}, ${m.zone}, ${m.trip.split(" → ")[m.kind === "collecte" ? 0 : 1]}, Côte d'Ivoire`)}`;
-            const station = `gare ${m.company}${m.station ? `, ${m.station}` : ""}`;
+            const station = `${tr("gare", "station")} ${m.company}${m.station ? `, ${m.station}` : ""}`;
             return (
               <div key={m.id} className={`space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm ${m.ref === searchParams.ref ? "border-2 border-amber" : ""}`}>
-                <p className="text-base font-bold">{m.to_return ? "À rendre à l'expéditeur" : m.kind === "collecte" ? "Collecte" : "Livraison"} · {m.ref} <span className="text-sm font-normal">· {m.weight_kg} kg · {COLIS_SERVICE_LABELS[m.service]} · {m.to_return ? "non payée" : fcfa(m.net_fcfa)}</span></p>
-                <p><b>{m.mode === "relais" ? "Point relais" : m.contact_name}</b> · {m.zone}, {m.address}{m.landmark ? ` · ${m.landmark}` : ""}</p>
-                <p className="flex flex-wrap gap-3"><a href={`tel:${m.contact_phone}`} className="font-semibold underline">Appeler {m.contact_phone}</a><a href={maps} target="_blank" rel="noreferrer" className="font-semibold underline">Voir sur la carte</a></p>
-                {m.slot_at && <p>Créneau : <b>{fmtSlot(m.slot_at)}</b></p>}
-                {!m.to_return && !(m.kind === "livraison" && m.status === "recupere") && <p>{m.status === "retour" ? `À rapporter : ${station}` : m.kind === "collecte" ? `À déposer : ${station}, avant ${fmtDate(new Date(Date.parse(m.departs_at) - 3600000).toISOString())}` : `À prendre : ${station}`} ({m.trip})</p>}
+                <p className="text-base font-bold">{m.to_return ? tr("À rendre à l'expéditeur", "To return to the sender") : m.kind === "collecte" ? tr("Collecte", "Collection") : tr("Livraison", "Delivery")} · {m.ref} <span className="text-sm font-normal">· {m.weight_kg} kg · {tx(COLIS_SERVICE_LABELS[m.service])} · {m.to_return ? tr("non payée", "unpaid") : fcfa(m.net_fcfa)}</span></p>
+                <p><b>{m.mode === "relais" ? tr("Point relais", "Pick-up point") : m.contact_name}</b> · {m.zone}, {m.address}{m.landmark ? ` · ${m.landmark}` : ""}</p>
+                <p className="flex flex-wrap gap-3"><a href={`tel:${m.contact_phone}`} className="font-semibold underline">{tr("Appeler", "Call")} {m.contact_phone}</a><a href={maps} target="_blank" rel="noreferrer" className="font-semibold underline">{tr("Voir sur la carte", "See on the map")}</a></p>
+                {m.slot_at && <p>{tr("Créneau :", "Time slot:")} <b>{fmtSlot(m.slot_at)}</b></p>}
+                {!m.to_return && !(m.kind === "livraison" && m.status === "recupere") && <p>{m.status === "retour" ? `${tr("À rapporter :", "To bring back:")} ${station}` : m.kind === "collecte" ? `${tr("À déposer :", "To drop off:")} ${station}${tr(", avant", ", before")} ${fmtDate(new Date(Date.parse(m.departs_at) - 3600000).toISOString())}` : `${tr("À prendre :", "To pick up:")} ${station}`} ({m.trip})</p>}
 
                 {m.to_return ? (
-                  <form action={giveBack} className="flex flex-wrap gap-2"><input type="hidden" name="from" value="coursier" /><input type="hidden" name="ref" value={m.ref} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label="Code de l'expéditeur" placeholder="Code de l'expéditeur" className={input} /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Colis rendu</button></form>
+                  <form action={giveBack} className="flex flex-wrap gap-2"><input type="hidden" name="from" value="coursier" /><input type="hidden" name="ref" value={m.ref} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code de l'expéditeur", "Sender's code")} placeholder={tr("Code de l'expéditeur", "Sender's code")} className={input} /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Colis rendu", "Parcel returned")}</button></form>
                 ) : m.status === "prise" ? (
                   <>
                     {m.kind === "collecte" && m.mode === "domicile" && (
                       <form action={pickParcel} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} />
-                        <input name="weight" required inputMode="decimal" aria-label="Poids pesé en kg" placeholder="Poids pesé (kg)" className={`${input} w-36`} /><input name="code" required inputMode="numeric" maxLength={4} aria-label="Code de collecte" placeholder="Code de collecte" className={`${input} w-36`} />
-                        <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">J&apos;ai le colis</button>
+                        <input name="weight" required inputMode="decimal" aria-label={tr("Poids pesé en kg", "Weight in kg")} placeholder={tr("Poids pesé (kg)", "Weight (kg)")} className={`${input} w-36`} /><input name="code" required inputMode="numeric" maxLength={4} aria-label={tr("Code de collecte", "Collection code")} placeholder={tr("Code de collecte", "Collection code")} className={`${input} w-36`} />
+                        <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("J'ai le colis", "I have the parcel")}</button>
                       </form>
                     )}
-                    {m.kind === "collecte" && m.mode === "relais" && <p>Présentez-vous au point relais : il confirme la remise du colis {m.ref}.</p>}
-                    {m.kind === "livraison" && <p>Présentez-vous à la gare : l&apos;agent confirme la remise du colis {m.ref}.</p>}
-                    <form action={untakeMission}><input type="hidden" name="leg" value={m.id} /><button className="font-semibold underline" type="submit">Renoncer à cette mission</button></form>
+                    {m.kind === "collecte" && m.mode === "relais" && <p>{tr("Présentez-vous au point relais : il confirme la remise du colis", "Go to the pick-up point: they confirm handing over the parcel")} {m.ref}.</p>}
+                    {m.kind === "livraison" && <p>{tr("Présentez-vous à la gare : l'agent confirme la remise du colis", "Go to the station: the agent confirms handing over the parcel")} {m.ref}.</p>}
+                    <form action={untakeMission}><input type="hidden" name="leg" value={m.id} /><button className="font-semibold underline" type="submit">{tr("Renoncer à cette mission", "Give up this job")}</button></form>
                   </>
-                ) : m.kind === "collecte" ? <p className="font-semibold">Colis en main. À la gare, l&apos;agent le pèse et vous êtes payé.</p>
-                  : m.mode === "relais" ? <p className="font-semibold">Colis en main. Au point relais, la personne confirme la réception et vous êtes payé.</p>
+                ) : m.kind === "collecte" ? <p className="font-semibold">{tr("Colis en main. À la gare, l'agent le pèse et vous êtes payé.", "Parcel in hand. At the station, the agent weighs it and you are paid.")}</p>
+                  : m.mode === "relais" ? <p className="font-semibold">{tr("Colis en main. Au point relais, la personne confirme la réception et vous êtes payé.", "Parcel in hand. At the pick-up point, the person confirms receiving it and you are paid.")}</p>
                   : (
                   <>
-                    <form action={deliverHome} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label="Code du destinataire" placeholder="Code du destinataire" className={input} /><SignaturePad signer={m.contact_name} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Colis livré</button></form>
-                    {m.last_failure && <p className="font-semibold text-red-700">Passage {m.attempts} : {m.last_failure}</p>}
-                    {m.status === "retour" ? <p className="font-semibold">Rapportez ce colis à la gare : l&apos;agent confirme et vous êtes payé.</p> : (
-                      <form action={failDelivery} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><select name="reason" aria-label="Motif" className={input}>{Object.entries(LEG_FAILURES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><button className="rounded border border-red-600 px-3 py-2 font-bold text-red-700" type="submit">Livraison impossible</button></form>
+                    <form action={deliverHome} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad en={en} signer={m.contact_name} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Colis livré", "Parcel delivered")}</button></form>
+                    {m.last_failure && <p className="font-semibold text-red-700">{tr("Passage", "Attempt")} {m.attempts} : {m.last_failure}</p>}
+                    {m.status === "retour" ? <p className="font-semibold">{tr("Rapportez ce colis à la gare : l'agent confirme et vous êtes payé.", "Bring this parcel back to the station: the agent confirms and you are paid.")}</p> : (
+                      <form action={failDelivery} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><select name="reason" aria-label={tr("Motif", "Reason")} className={input}>{Object.entries(LEG_FAILURES).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select><button className="rounded border border-red-600 px-3 py-2 font-bold text-red-700" type="submit">{tr("Livraison impossible", "Delivery not possible")}</button></form>
                     )}
                   </>
                 )}
@@ -98,17 +100,17 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
 
       {active && me && (
         <section className="space-y-2">
-          <h2 className="font-bold">Missions à prendre à {me.city} ({(open ?? []).length})</h2>
-          {(open ?? []).length === 0 && <p className="text-sm text-navy/60">Aucune mission pour le moment. La liste se met à jour toute seule.</p>}
+          <h2 className="font-bold">{tr("Missions à prendre à", "Jobs available in")} {me.city} ({(open ?? []).length})</h2>
+          {(open ?? []).length === 0 && <p className="text-sm text-navy/60">{tr("Aucune mission pour le moment. La liste se met à jour toute seule.", "No job for now. The list updates by itself.")}</p>}
           {((open ?? []) as Mission[]).map((m) => (
             <form key={m.id} action={takeMission} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 text-sm shadow-sm">
               <input type="hidden" name="leg" value={m.id} />
               <div>
-                <p className="font-bold">{m.kind === "collecte" ? `Collecte : ${m.zone} → gare` : `Livraison : gare → ${m.zone}`}{m.near ? " · votre quartier" : ""}</p>
-                <p>{m.mode === "relais" ? "Point relais" : "À domicile"} · {m.weight_kg} kg{m.fragile ? " · fragile" : ""} · {m.slot_at ? fmtSlot(m.slot_at) : m.kind === "collecte" ? `avant ${fmtDate(new Date(Date.parse(m.departs_at) - 3600000).toISOString())}` : "dès que possible"}</p>
-                <p>Vous gagnez <b>{fcfa(m.net_fcfa)}</b></p>
+                <p className="font-bold">{m.kind === "collecte" ? `${tr("Collecte :", "Collection:")} ${m.zone} ${tr("→ gare", "→ station")}` : `${tr("Livraison : gare →", "Delivery: station →")} ${m.zone}`}{m.near ? tr(" · votre quartier", " · your area") : ""}</p>
+                <p>{m.mode === "relais" ? tr("Point relais", "Pick-up point") : tr("À domicile", "To the door")} · {m.weight_kg} kg{m.fragile ? " · fragile" : ""} · {m.slot_at ? fmtSlot(m.slot_at) : m.kind === "collecte" ? `${tr("avant", "before")} ${fmtDate(new Date(Date.parse(m.departs_at) - 3600000).toISOString())}` : tr("dès que possible", "as soon as possible")}</p>
+                <p>{tr("Vous gagnez", "You earn")} <b>{fcfa(m.net_fcfa)}</b></p>
               </div>
-              <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Accepter</button>
+              <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Accepter", "Accept")}</button>
             </form>
           ))}
         </section>
@@ -116,19 +118,19 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
 
       {active && (
         <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
-          <h2 className="text-base font-bold">Mes gains</h2>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{((stats ?? []) as Stat[]).map((s) => <div key={s.period} className="rounded bg-sand p-2"><p className="text-xs">{s.period}</p><p className="font-extrabold">{fcfa(s.net_fcfa)}</p><p className="text-xs">{s.missions} mission(s){s.failed > 0 ? `, ${s.failed} non livrée(s)` : ""}</p></div>)}</div>
-          <details open={!me}><summary className="cursor-pointer font-semibold">{me ? "Modifier ma ville ou mon véhicule" : "Ma ville et mon véhicule"}</summary>
+          <h2 className="text-base font-bold">{tr("Mes gains", "My earnings")}</h2>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{((stats ?? []) as Stat[]).map((s) => <div key={s.period} className="rounded bg-sand p-2"><p className="text-xs">{tx(s.period)}</p><p className="font-extrabold">{fcfa(s.net_fcfa)}</p><p className="text-xs">{s.missions} {tr("mission(s)", "job(s)")}{s.failed > 0 ? `, ${s.failed} ${tr("non livrée(s)", "not delivered")}` : ""}</p></div>)}</div>
+          <details open={!me}><summary className="cursor-pointer font-semibold">{me ? tr("Modifier ma ville ou mon véhicule", "Change my city or my vehicle") : tr("Ma ville et mon véhicule", "My city and my vehicle")}</summary>
             <form action={saveCourier} className="mt-2 grid gap-2 sm:grid-cols-2">
-              <label>Ville<select name="city" defaultValue={me?.city ?? "Abidjan"} className={`${input} mt-1 block w-full`}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label>Quartier à Abidjan<select name="zone" defaultValue={me?.zone} className={`${input} mt-1 block w-full`}>{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select></label>
-              <label>Quartier dans une autre ville<input name="zone_other" maxLength={60} defaultValue={me && me.city !== "Abidjan" ? me.zone : ""} className={`${input} mt-1 block w-full`} /></label>
-              <label>Véhicule<select name="vehicle" defaultValue={me?.vehicle ?? "moto"} className={`${input} mt-1 block w-full`}>{Object.entries(VEHICLES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-              <label>Plaque<input name="plate" required minLength={3} maxLength={20} defaultValue={me?.plate} className={`${input} mt-1 block w-full`} /></label>
-              <button className="self-end rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Enregistrer</button>
+              <label>{tr("Ville", "City")}<select name="city" defaultValue={me?.city ?? "Abidjan"} className={`${input} mt-1 block w-full`}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>{tr("Quartier à Abidjan", "Area in Abidjan")}<select name="zone" defaultValue={me?.zone} className={`${input} mt-1 block w-full`}>{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select></label>
+              <label>{tr("Quartier dans une autre ville", "Area in another city")}<input name="zone_other" maxLength={60} defaultValue={me && me.city !== "Abidjan" ? me.zone : ""} className={`${input} mt-1 block w-full`} /></label>
+              <label>{tr("Véhicule", "Vehicle")}<select name="vehicle" defaultValue={me?.vehicle ?? "moto"} className={`${input} mt-1 block w-full`}>{Object.entries(VEHICLES).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select></label>
+              <label>{tr("Plaque", "Number plate")}<input name="plate" required minLength={3} maxLength={20} defaultValue={me?.plate} className={`${input} mt-1 block w-full`} /></label>
+              <button className="self-end rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
             </form>
           </details>
-          <p className="text-xs text-navy/60">Vous recevez le prix payé par le client moins 12 % pour Transvia, et moins 200 FCFA quand un point relais intervient. Une livraison impossible après deux passages est payée au retour en gare.</p>
+          <p className="text-xs text-navy/60">{tr("Vous recevez le prix payé par le client moins 12 % pour Transvia, et moins 200 FCFA quand un point relais intervient. Une livraison impossible après deux passages est payée au retour en gare.", "You receive the price paid by the customer minus 12% for Transvia, and minus 200 FCFA when a pick-up point is involved. A delivery that fails after two attempts is paid when the parcel is back at the station.")}</p>
         </section>
       )}
     </div>

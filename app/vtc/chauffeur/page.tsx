@@ -1,9 +1,10 @@
+import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import VehicleDocuments from "@/components/VehicleDocuments";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
-import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, fcfa, fmtDate, routeText } from "@/lib/roles";
+import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, fcfa, routeText } from "@/lib/roles";
 import { acceptRide, acceptScheduled, addVtcVehicle, answerAssignment, answerLost, arriveRide, completeRide, driverCancel, goOnline, launchRide, leaveVehicle, startRide } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ type Card = { traveller: string | null; phone: string | null };
 type Stat = { period: string; rides: number; net_fcfa: number; drops: number };
 
 export default async function VtcDriverPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
+  const { tr, tx, fmtDate } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -48,57 +50,57 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
   const offers = cars.filter((v) => v.assignment_status === "proposee");
   const Traveller = ({ id }: { id: string }) => {
     const c = card.get(id);
-    return c ? <p className="text-sm">Passager : <b>{c.traveller ?? "client"}</b>{c.phone ? <> · <a href={`tel:${c.phone}`} className="font-semibold underline">{c.phone}</a></> : ""}</p> : null;
+    return c ? <p className="text-sm">{tr("Passager :", "Passenger:")} <b>{c.traveller ?? "client"}</b>{c.phone ? <> · <a href={`tel:${c.phone}`} className="font-semibold underline">{c.phone}</a></> : ""}</p> : null;
   };
 
   return (
     <div className="space-y-5">
       {hasRole && <AutoRefresh seconds={online ? 6 : 30} />}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-extrabold">Espace chauffeur — VTC</h1>
-        <div className="flex gap-3 text-sm font-semibold"><Link href="/vtc" className="underline">Commander une course</Link><Link href="/vtc/flotte" className="underline">Espace flotte</Link></div>
+        <h1 className="text-2xl font-extrabold">{tr("Espace chauffeur — VTC", "Driver space: VTC")}</h1>
+        <div className="flex gap-3 text-sm font-semibold"><Link href="/vtc" className="underline">{tr("Commander une course", "Order a ride")}</Link><Link href="/vtc/flotte" className="underline">{tr("Espace flotte", "Fleet space")}</Link></div>
       </div>
-      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
-      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
+      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
+      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
 
       {!hasRole && (
         <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">
-          Le rôle « Chauffeur VTC » n&apos;est pas actif. Demandez-le depuis <Link href="/compte" className="underline">Mon compte</Link> ; l&apos;équipe Transvia le valide après vérification. Si vous possédez des véhicules sans conduire, utilisez l&apos;<Link href="/vtc/flotte" className="underline">Espace flotte</Link>.
+          {tr("Le rôle « Chauffeur VTC » n'est pas actif. Demandez-le depuis", "The “VTC driver” role is not active. Request it from")} <Link href="/compte" className="underline">{tr("Mon compte", "My account")}</Link> {tr("; l'équipe Transvia le valide après vérification. Si vous possédez des véhicules sans conduire, utilisez l'", "; the Transvia team approves it after checking. If you own vehicles without driving, use the")}<Link href="/vtc/flotte" className="underline">{tr("Espace flotte", "Fleet space")}</Link>.
         </p>
       )}
 
       {ride && (
         <section className="space-y-2 rounded-xl border-2 border-amber bg-white p-4 shadow-sm">
-          <p className="text-sm font-bold text-amber-700">{VTC_STATUS_LABELS[ride.status]}</p>
+          <p className="text-sm font-bold text-amber-700">{tx(VTC_STATUS_LABELS[ride.status])}</p>
           <p className="font-bold">{routeText(ride)} <span className="text-sm font-normal">· {fcfa(ride.price_fcfa)} ({ride.ref})</span></p>
-          {ride.scheduled_at && <p className="text-sm">Attendu le <b>{fmtDate(ride.scheduled_at)}</b></p>}
+          {ride.scheduled_at && <p className="text-sm">{tr("Attendu le", "Expected on")} <b>{fmtDate(ride.scheduled_at)}</b></p>}
           <Traveller id={ride.id} />
-          <p className="text-sm font-semibold"><Link href="/securite" className="underline">Sécurité et SOS</Link> · <Link href={`/signalements?service=vtc&id=${ride.id}`} className="underline">Signaler un problème</Link></p>
+          <p className="text-sm font-semibold"><Link href="/securite" className="underline">{tr("Sécurité et SOS", "Safety and SOS")}</Link> · <Link href={`/signalements?service=vtc&id=${ride.id}`} className="underline">{tr("Signaler un problème", "Report a problem")}</Link></p>
           {ride.status === "acceptee" && (
             <div className="flex gap-2">
-              <form action={arriveRide}><input type="hidden" name="ride" value={ride.id} /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Je suis arrivé</button></form>
-              <form action={driverCancel}><input type="hidden" name="ride" value={ride.id} /><button className="rounded border border-red-600 px-3 py-2 text-sm font-bold text-red-700" type="submit">Annuler</button></form>
+              <form action={arriveRide}><input type="hidden" name="ride" value={ride.id} /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Je suis arrivé", "I have arrived")}</button></form>
+              <form action={driverCancel}><input type="hidden" name="ride" value={ride.id} /><button className="rounded border border-red-600 px-3 py-2 text-sm font-bold text-red-700" type="submit">{tr("Annuler", "Cancel")}</button></form>
             </div>
           )}
           {ride.status === "arrivee" && (
             <div className="space-y-2">
               <form action={startRide} className="flex gap-2">
                 <input type="hidden" name="ride" value={ride.id} />
-                <input name="pin" required inputMode="numeric" maxLength={4} aria-label="Code du passager" placeholder="Code du passager" className="w-40 rounded border px-2 py-2" />
-                <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Démarrer</button>
+                <input name="pin" required inputMode="numeric" maxLength={4} aria-label={tr("Code du passager", "Passenger's code")} placeholder={tr("Code du passager", "Passenger's code")} className="w-40 rounded border px-2 py-2" />
+                <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Démarrer", "Start")}</button>
               </form>
-              <form action={driverCancel}><input type="hidden" name="ride" value={ride.id} /><button className="rounded border border-red-600 px-3 py-1 text-xs font-bold text-red-700" type="submit">Annuler (passager absent)</button></form>
+              <form action={driverCancel}><input type="hidden" name="ride" value={ride.id} /><button className="rounded border border-red-600 px-3 py-1 text-xs font-bold text-red-700" type="submit">{tr("Annuler (passager absent)", "Cancel (passenger not there)")}</button></form>
             </div>
           )}
           {ride.status === "en_cours" && (
-            <form action={completeRide}><input type="hidden" name="ride" value={ride.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Arrivée à destination</button></form>
+            <form action={completeRide}><input type="hidden" name="ride" value={ride.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Arrivée à destination", "Arrived at destination")}</button></form>
           )}
         </section>
       )}
 
       {upcoming.length > 0 && (
         <section className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
-          <h2 className="font-bold">Mes courses programmées ({upcoming.length})</h2>
+          <h2 className="font-bold">{tr("Mes courses programmées (", "My scheduled rides (")}{upcoming.length})</h2>
           {upcoming.map((r) => {
             const min = Math.round((Date.parse(r.scheduled_at!) - Date.now()) / 60000);
             return (
@@ -106,33 +108,33 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
                 <p className="font-bold">{fmtDate(r.scheduled_at!)} <span className="font-normal">· {routeText(r)}</span></p>
                 <Traveller id={r.id} />
                 <div className="flex flex-wrap items-center gap-2">
-                  {min <= 90 ? <form action={launchRide}><input type="hidden" name="ride" value={r.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Je pars</button></form> : <span className="text-xs text-navy/60">« Je pars » s&apos;ouvre 90 minutes avant.</span>}
-                  <form action={driverCancel}><input type="hidden" name="ride" value={r.id} /><button className="rounded border border-red-600 px-3 py-2 text-sm font-bold text-red-700" type="submit">Me désister</button></form>
+                  {min <= 90 ? <form action={launchRide}><input type="hidden" name="ride" value={r.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Je pars", "I'm leaving")}</button></form> : <span className="text-xs text-navy/60">{tr("« Je pars » s'ouvre 90 minutes avant.", "“I'm leaving” opens 90 minutes before.")}</span>}
+                  <form action={driverCancel}><input type="hidden" name="ride" value={r.id} /><button className="rounded border border-red-600 px-3 py-2 text-sm font-bold text-red-700" type="submit">{tr("Me désister", "Withdraw")}</button></form>
                 </div>
               </div>
             );
           })}
-          <p className="text-xs text-navy/60">Sans départ 15 minutes après l&apos;heure prévue, la course est annulée et le passager remboursé.</p>
+          <p className="text-xs text-navy/60">{tr("Sans départ 15 minutes après l'heure prévue, la course est annulée et le passager remboursé.", "If you have not left 15 minutes after the planned time, the ride is cancelled and the passenger refunded.")}</p>
         </section>
       )}
 
       {offers.map((v) => (
         <form key={v.id} action={answerAssignment} className="space-y-2 rounded-xl border-2 border-amber bg-white p-4 text-sm shadow-sm">
           <input type="hidden" name="id" value={v.assignment_id!} />
-          <p><b>{v.fleet}</b> vous propose de conduire : <b>{v.model} — {v.plate}</b> ({VTC_CATEGORY_LABELS[v.category]}).</p>
-          <p>Votre part : <b>{v.driver_share} %</b> de chaque course après la commission Transvia de 8 %. Le reste va à la flotte.</p>
-          <div className="flex gap-2"><button name="answer" value="oui" className="rounded bg-green-600 px-4 py-2 font-bold text-white">Accepter</button><button name="answer" value="non" className="rounded border px-4 py-2 font-bold">Refuser</button></div>
+          <p><b>{v.fleet}</b> {tr("vous propose de conduire :", "invites you to drive:")} <b>{v.model} — {v.plate}</b> ({tx(VTC_CATEGORY_LABELS[v.category])}).</p>
+          <p>{tr("Votre part :", "Your share:")} <b>{v.driver_share} %</b> {tr("de chaque course après la commission Transvia de 8 %. Le reste va à la flotte.", "of each ride after Transvia's 8% commission. The rest goes to the fleet.")}</p>
+          <div className="flex gap-2"><button name="answer" value="oui" className="rounded bg-green-600 px-4 py-2 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="answer" value="non" className="rounded border px-4 py-2 font-bold">{tr("Refuser", "Decline")}</button></div>
         </form>
       ))}
 
       {lost.map((o) => (
         <form key={o.id} action={answerLost} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
           <input type="hidden" name="id" value={o.id} />
-          <p>Objet oublié : <b>{o.description}</b> · {fmtDate(o.created_at)} · {VTC_LOST_LABELS[o.status]}{o.answer ? ` : ${o.answer}` : ""}</p>
+          <p>{tr("Objet oublié :", "Lost item:")} <b>{o.description}</b> · {fmtDate(o.created_at)} · {tx(VTC_LOST_LABELS[o.status])}{o.answer ? ` : ${o.answer}` : ""}</p>
           {o.status !== "retrouve" && (
             <>
-              <input name="note" maxLength={300} aria-label="Lieu et heure de remise" placeholder="Où et quand le récupérer" className="w-full rounded border px-3 py-2" />
-              <div className="flex gap-2"><button name="answer" value="oui" className="rounded bg-green-600 px-4 py-2 font-bold text-white">Je l&apos;ai trouvé</button>{o.status === "declare" && <button name="answer" value="non" className="rounded border px-4 py-2 font-bold">Pas trouvé</button>}</div>
+              <input name="note" maxLength={300} aria-label={tr("Lieu et heure de remise", "Place and time to hand it over")} placeholder={tr("Où et quand le récupérer", "Where and when to collect it")} className="w-full rounded border px-3 py-2" />
+              <div className="flex gap-2"><button name="answer" value="oui" className="rounded bg-green-600 px-4 py-2 font-bold text-white">{tr("Je l'ai trouvé", "I found it")}</button>{o.status === "declare" && <button name="answer" value="non" className="rounded border px-4 py-2 font-bold">{tr("Pas trouvé", "Not found")}</button>}</div>
             </>
           )}
         </form>
@@ -143,80 +145,80 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
           <section className="rounded-xl bg-white p-4 shadow-sm">
             {online ? (
               <form action={goOnline} className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-green-700">● En ligne — zone {me?.zone}, {cars.find((v) => v.id === me?.vehicle_id)?.plate}</span>
+                <span className="font-bold text-green-700">{tr("● En ligne — zone", "● Online: area")} {me?.zone}, {cars.find((v) => v.id === me?.vehicle_id)?.plate}</span>
                 <input type="hidden" name="online" value="no" />
-                <button className="rounded border px-3 py-1 font-bold" type="submit">Passer hors ligne</button>
+                <button className="rounded border px-3 py-1 font-bold" type="submit">{tr("Passer hors ligne", "Go offline")}</button>
               </form>
             ) : (
               <form action={goOnline} className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="online" value="yes" />
-                <select name="vehicle" aria-label="Véhicule" className="rounded border px-2 py-2">{usable.map((v) => <option key={v.id} value={v.id}>{v.plate} ({VTC_CATEGORY_LABELS[v.category]}){v.fleet ? ` · ${v.fleet}` : ""}</option>)}</select>
-                <select name="zone" aria-label="Quartier" className="rounded border px-2 py-2">{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select>
-                <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Passer en ligne</button>
-                {usable.length === 0 && <span className="text-xs text-navy/60">Il faut d&apos;abord un véhicule approuvé et en service.</span>}
+                <select name="vehicle" aria-label={tr("Véhicule", "Vehicle")} className="rounded border px-2 py-2">{usable.map((v) => <option key={v.id} value={v.id}>{v.plate} ({tx(VTC_CATEGORY_LABELS[v.category])}){v.fleet ? ` · ${v.fleet}` : ""}</option>)}</select>
+                <select name="zone" aria-label={tr("Quartier", "Area")} className="rounded border px-2 py-2">{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select>
+                <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Passer en ligne", "Go online")}</button>
+                {usable.length === 0 && <span className="text-xs text-navy/60">{tr("Il faut d'abord un véhicule approuvé et en service.", "You first need a vehicle that is approved and in service.")}</span>}
               </form>
             )}
           </section>
 
           {online && !ride && (
             <section className="space-y-2">
-              <h2 className="font-bold">Demandes immédiates ({open.length})</h2>
-              {open.length === 0 && <p className="text-sm text-navy/60">Aucune demande pour votre catégorie. La liste se met à jour toute seule.</p>}
+              <h2 className="font-bold">{tr("Demandes immédiates (", "Immediate requests (")}{open.length})</h2>
+              {open.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune demande pour votre catégorie. La liste se met à jour toute seule.", "No request for your category. The list updates by itself.")}</p>}
               {open.map((o) => (
                 <form key={o.id} action={acceptRide} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
                   <input type="hidden" name="ride" value={o.id} />
-                  <div><p className="font-bold">{routeText(o)}</p><p className="text-xs text-navy/70">{o.distance_km} km · {VTC_CATEGORY_LABELS[o.category]} · vous gagnez {fcfa(o.net_fcfa)}</p></div>
-                  <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Accepter</button>
+                  <div><p className="font-bold">{routeText(o)}</p><p className="text-xs text-navy/70">{o.distance_km} km · {tx(VTC_CATEGORY_LABELS[o.category])} {tr("· vous gagnez", "· you earn")} {fcfa(o.net_fcfa)}</p></div>
+                  <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Accepter", "Accept")}</button>
                 </form>
               ))}
             </section>
           )}
 
           <section className="space-y-2">
-            <h2 className="font-bold">Courses programmées à prendre ({scheduled.length})</h2>
-            {scheduled.length === 0 && <p className="text-sm text-navy/60">Aucune pour vos véhicules. Pas besoin d&apos;être en ligne pour en réserver une.</p>}
+            <h2 className="font-bold">{tr("Courses programmées à prendre (", "Scheduled rides available (")}{scheduled.length})</h2>
+            {scheduled.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune pour vos véhicules. Pas besoin d'être en ligne pour en réserver une.", "None for your vehicles. You do not need to be online to book one.")}</p>}
             {scheduled.map((o) => (
               <form key={o.id + o.vehicle_id} action={acceptScheduled} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
                 <input type="hidden" name="ride" value={o.id} /><input type="hidden" name="vehicle" value={o.vehicle_id} />
-                <div><p className="font-bold">{fmtDate(o.scheduled_at)}</p><p className="text-sm">{routeText(o)}</p><p className="text-xs text-navy/70">{o.distance_km} km · {VTC_CATEGORY_LABELS[o.category]} · avec {o.plate} · vous gagnez {fcfa(o.net_fcfa)}</p></div>
-                <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Réserver</button>
+                <div><p className="font-bold">{fmtDate(o.scheduled_at)}</p><p className="text-sm">{routeText(o)}</p><p className="text-xs text-navy/70">{o.distance_km} km · {tx(VTC_CATEGORY_LABELS[o.category])} {tr("· avec", "· with")} {o.plate} {tr("· vous gagnez", "· you earn")} {fcfa(o.net_fcfa)}</p></div>
+                <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Réserver", "Book")}</button>
               </form>
             ))}
           </section>
 
           <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
-            <h2 className="text-base font-bold">Mes gains</h2>
-            <p className="text-navy/70">Note moyenne : {rating?.avg_rating ? `${rating.avg_rating} ★ (${rating.rides} avis)` : "pas encore d'avis"}</p>
+            <h2 className="text-base font-bold">{tr("Mes gains", "My earnings")}</h2>
+            <p className="text-navy/70">{tr("Note moyenne :", "Average rating:")} {rating?.avg_rating ? `${rating.avg_rating} ★ (${rating.rides} ${tr("avis)", "reviews)")}` : tr("pas encore d'avis", "no review yet")}</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {stats.map((s) => <div key={s.period} className="rounded bg-sand p-2"><p className="text-xs">{s.period}</p><p className="font-extrabold">{fcfa(s.net_fcfa)}</p><p className="text-xs">{s.rides} course(s){s.drops > 0 ? `, ${s.drops} désistement(s)` : ""}</p></div>)}
+              {stats.map((s) => <div key={s.period} className="rounded bg-sand p-2"><p className="text-xs">{tx(s.period)}</p><p className="font-extrabold">{fcfa(s.net_fcfa)}</p><p className="text-xs">{s.rides} {tr("course(s)", "ride(s)")}{s.drops > 0 ? `, ${s.drops} ${tr("désistement(s)", "withdrawal(s)")}` : ""}</p></div>)}
             </div>
-            <p className="text-xs"><Link href="/wallet" className="underline">Télécharger le relevé du mois depuis le Wallet</Link></p>
-            <details><summary className="cursor-pointer font-semibold">Dernières courses ({past.length})</summary>
+            <p className="text-xs"><Link href="/wallet" className="underline">{tr("Télécharger le relevé du mois depuis le Wallet", "Download the statement for the month from the Wallet")}</Link></p>
+            <details><summary className="cursor-pointer font-semibold">{tr("Dernières courses (", "Latest rides (")}{past.length})</summary>
               {past.map((r) => <p key={r.id} className="border-t py-1">{fmtDate((r.ended_at ?? r.updated_at) as string)} · {routeText(r)} · <b>{fcfa(r.driver_net_fcfa)}</b>{r.rating ? ` · ${r.rating} ★` : ""}{r.comment ? ` « ${r.comment} »` : ""}</p>)}
             </details>
           </section>
 
           {demand.length > 0 && (
             <section className="rounded-xl bg-white p-4 text-sm shadow-sm">
-              <h2 className="text-base font-bold">Où sont les clients</h2>
-              {demand.map((z) => <p key={z.zone} className="flex justify-between border-t py-1"><span>{z.zone}</span><span>{z.waiting > 0 && <b className="text-green-700">{z.waiting} en attente · </b>}{z.week} sur 7 jours</span></p>)}
+              <h2 className="text-base font-bold">{tr("Où sont les clients", "Where the customers are")}</h2>
+              {demand.map((z) => <p key={z.zone} className="flex justify-between border-t py-1"><span>{z.zone}</span><span>{z.waiting > 0 && <b className="text-green-700">{z.waiting} {tr("en attente ·", "waiting ·")} </b>}{z.week} {tr("sur 7 jours", "in 7 days")}</span></p>)}
             </section>
           )}
 
           <section className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
-            <h2 className="font-bold">Mes véhicules</h2>
+            <h2 className="font-bold">{tr("Mes véhicules", "My vehicles")}</h2>
             {cars.filter((v) => v.assignment_status !== "proposee").map((v) => (
               <div key={v.id} className="space-y-1">
-                <p className="text-sm">{v.plate} — {v.model} · {VTC_CATEGORY_LABELS[v.category]} · <b>{!v.approved ? "En attente d'approbation Transvia" : v.paused ? "Immobilisé" : "Approuvé"}</b>{v.fleet ? ` · ${v.fleet}, votre part ${v.driver_share} %` : ""}</p>
-                {v.mine ? <VehicleDocuments vehicleId={v.id} docs={docs} /> : <form action={leaveVehicle}><input type="hidden" name="id" value={v.assignment_id!} /><button className="text-xs font-semibold underline" type="submit">Rendre ce véhicule à la flotte</button></form>}
+                <p className="text-sm">{v.plate} — {v.model} · {tx(VTC_CATEGORY_LABELS[v.category])} · <b>{!v.approved ? tr("En attente d'approbation Transvia", "Waiting for Transvia's approval") : v.paused ? tr("Immobilisé", "Out of service") : tr("Approuvé", "Approved")}</b>{v.fleet ? ` · ${v.fleet}${tr(", votre part", ", your share")} ${v.driver_share} %` : ""}</p>
+                {v.mine ? <VehicleDocuments vehicleId={v.id} docs={docs} /> : <form action={leaveVehicle}><input type="hidden" name="id" value={v.assignment_id!} /><button className="text-xs font-semibold underline" type="submit">{tr("Rendre ce véhicule à la flotte", "Give this vehicle back to the fleet")}</button></form>}
               </div>
             ))}
             <form action={addVtcVehicle} className="flex flex-wrap gap-2">
-              <input name="plate" required aria-label="Plaque" placeholder="Plaque" className="rounded border px-2 py-1" />
-              <input name="model" required aria-label="Modèle" placeholder="Modèle" className="rounded border px-2 py-1" />
-              <select name="category" aria-label="Catégorie" className="rounded border px-2 py-1">{Object.entries(VTC_CATEGORY_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-              <input name="seats" type="number" min={2} max={9} defaultValue={4} aria-label="Places" className="w-16 rounded border px-2 py-1" />
-              <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Ajouter</button>
+              <input name="plate" required aria-label={tr("Plaque", "Number plate")} placeholder={tr("Plaque", "Number plate")} className="rounded border px-2 py-1" />
+              <input name="model" required aria-label={tr("Modèle", "Model")} placeholder={tr("Modèle", "Model")} className="rounded border px-2 py-1" />
+              <select name="category" aria-label={tr("Catégorie", "Category")} className="rounded border px-2 py-1">{Object.entries(VTC_CATEGORY_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
+              <input name="seats" type="number" min={2} max={9} defaultValue={4} aria-label={tr("Places", "Seats")} className="w-16 rounded border px-2 py-1" />
+              <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Ajouter", "Add")}</button>
             </form>
           </section>
         </>

@@ -1,6 +1,6 @@
 import { driverLevel as level } from "@/lib/carpool";
 import { fmtSlot as slot } from "@/lib/colis";
-import { toEn } from "@/lib/en";
+import { toEnAll } from "@/lib/en-pro";
 import { starsText as stars } from "@/lib/fret";
 import { getLang, when } from "@/lib/i18n";
 import * as R from "@/lib/roles";
@@ -12,7 +12,7 @@ export function getTr() {
   return {
     en,
     tr: (fr: string, e: string) => (en ? e : fr),
-    tx: <T extends string | undefined | null>(text: T) => (en && text ? toEn(text) : text) as T,
+    tx: <T extends string | undefined | null>(text: T) => (en && text ? toEnAll(text) : text) as T,
     fmtDate: (iso: string) => (en ? when(iso, "en") : R.fmtDate(iso)),
     fmtDay: (d: string) => (en ? day(d) : R.fmtDay(d)),
     fmtSlot: (iso: string) => { const h = new Date(iso).getUTCHours(); return en ? `${day(iso)}, ${h}:00–${h + 2}:00` : slot(iso); },

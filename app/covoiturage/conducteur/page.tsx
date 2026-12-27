@@ -1,3 +1,4 @@
+import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import CarpoolNav from "@/components/CarpoolNav";
 import CarpoolRating from "@/components/CarpoolRating";
@@ -5,7 +6,7 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { CIRCLE_KINDS, DAYS, LUGGAGE, TRIP_NEEDS, TRIP_OPTIONS, TRIP_STATUS } from "@/lib/carpool";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { BOOKING_STATUS_LABELS, CITIES, ROLE_STATUS, fcfa, fmtDate } from "@/lib/roles";
+import { BOOKING_STATUS_LABELS, CITIES, ROLE_STATUS, fcfa } from "@/lib/roles";
 import { addVehicle, boardPassenger, cancelSeries, cancelTrip, completeTrip, decideBooking, publishTrip, removeVehicle, updateTrip } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ type Stats = { trips: number; seats_offered: number; seats_sold: number; net_fcf
 type Vehicle = { id: string; plate: string; model: string; color: string; year: number; seats: number; approved: boolean };
 
 export default async function ConducteurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
+  const { tr, tx, fmtDate } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -43,119 +45,119 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">Espace conducteur — Covoiturage</h1>
+      <h1 className="text-2xl font-extrabold">{tr("Espace conducteur — Covoiturage", "Driver space: Carpooling")}</h1>
       <CarpoolNav current="/covoiturage/conducteur" ok={searchParams.ok} error={searchParams.error} />
 
       {!active && (
         <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">
-          Le rôle « Conducteur Covoiturage » n&apos;est pas actif ({role ? ROLE_STATUS[role.status] : "non demandé"}). Demandez-le depuis{" "}
-          <Link href="/compte" className="underline">Mon compte</Link> ; l&apos;équipe Transvia le valide après vérification de votre identité.
+          {tr("Le rôle « Conducteur Covoiturage » n'est pas actif (", "The “Carpooling driver” role is not active (")}{role ? tx(ROLE_STATUS[role.status]) : tr("non demandé", "not requested")}{tr("). Demandez-le depuis", "). Request it from")}{" "}
+          <Link href="/compte" className="underline">{tr("Mon compte", "My account")}</Link> {tr("; l'équipe Transvia le valide après vérification de votre identité.", "; the Transvia team approves it after checking your identity.")}
         </p>
       )}
 
       {active && s && (
         <section className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-          {([["Gagné sur 30 jours", fcfa(s.net_fcfa)], ["En attente", fcfa(s.pending_fcfa)], ["Places vendues", s.seats_offered > 0 ? `${s.seats_sold} sur ${s.seats_offered}` : "—"], ["Note", s.stars ? `${s.stars} ★ (${s.ratings} avis)` : "pas encore d'avis"]] as [string, string][]).map(([l, v]) => <div key={l} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs">{l}</p><p className="font-extrabold">{v}</p></div>)}
+          {([[tr("Gagné sur 30 jours", "Earned in 30 days"), fcfa(s.net_fcfa)], [tr("En attente", "Pending"), fcfa(s.pending_fcfa)], [tr("Places vendues", "Seats sold"), s.seats_offered > 0 ? `${s.seats_sold} ${tr("sur", "out of")} ${s.seats_offered}` : "—"], [tr("Note", "Rating"), s.stars ? `${s.stars} ★ (${s.ratings} ${tr("avis)", "reviews)")}` : tr("pas encore d'avis", "no review yet")]] as [string, string][]).map(([l, v]) => <div key={tx(l)} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs">{tx(l)}</p><p className="font-extrabold">{v}</p></div>)}
         </section>
       )}
 
       {active && (
         <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
-          <h2 className="text-base font-bold">Mon véhicule</h2>
+          <h2 className="text-base font-bold">{tr("Mon véhicule", "My vehicle")}</h2>
           {vehicles.map((v) => (
             <div key={v.id} className="space-y-1 border-t pt-2">
-              <p><b>{v.plate}</b> · {v.model}, {v.color}, {v.year} · {v.seats} place(s) passagers · <b>{v.approved ? "Approuvé" : "En attente d'approbation Transvia"}</b></p>
+              <p><b>{v.plate}</b> · {v.model}, {v.color}, {v.year} · {v.seats} {tr("place(s) passagers ·", "passenger seat(s) ·")} <b>{v.approved ? tr("Approuvé", "Approved") : tr("En attente d'approbation Transvia", "Waiting for Transvia's approval")}</b></p>
               <VehicleDocuments vehicleId={v.id} docs={docs} />
-              <form action={removeVehicle}><input type="hidden" name="vehicle" value={v.id} /><button className="text-xs underline" type="submit">Retirer ce véhicule</button></form>
+              <form action={removeVehicle}><input type="hidden" name="vehicle" value={v.id} /><button className="text-xs underline" type="submit">{tr("Retirer ce véhicule", "Remove this vehicle")}</button></form>
             </div>
           ))}
-          <details open={vehicles.length === 0}><summary className="cursor-pointer font-semibold underline">Ajouter un véhicule</summary>
+          <details open={vehicles.length === 0}><summary className="cursor-pointer font-semibold underline">{tr("Ajouter un véhicule", "Add a vehicle")}</summary>
             <form action={addVehicle} className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
-              <input name="model" required minLength={2} maxLength={60} aria-label="Marque et modèle" placeholder="Marque et modèle" className="rounded border px-2 py-2" /><input name="plate" required minLength={3} maxLength={20} aria-label="Plaque" placeholder="Plaque" className="rounded border px-2 py-2" />
-              <input name="color" required minLength={2} maxLength={30} aria-label="Couleur" placeholder="Couleur" className="rounded border px-2 py-2" /><input name="year" type="number" required min={1980} max={2100} aria-label="Année" placeholder="Année" className="rounded border px-2 py-2" />
-              <input name="seats" type="number" required min={1} max={8} aria-label="Places passagers" placeholder="Places passagers" className="rounded border px-2 py-2" />
-              <button className="col-span-2 rounded bg-navy px-3 py-2 font-bold text-white sm:col-span-5" type="submit">Ajouter</button>
+              <input name="model" required minLength={2} maxLength={60} aria-label={tr("Marque et modèle", "Make and model")} placeholder={tr("Marque et modèle", "Make and model")} className="rounded border px-2 py-2" /><input name="plate" required minLength={3} maxLength={20} aria-label={tr("Plaque", "Number plate")} placeholder={tr("Plaque", "Number plate")} className="rounded border px-2 py-2" />
+              <input name="color" required minLength={2} maxLength={30} aria-label={tr("Couleur", "Colour")} placeholder={tr("Couleur", "Colour")} className="rounded border px-2 py-2" /><input name="year" type="number" required min={1980} max={2100} aria-label={tr("Année", "Year")} placeholder={tr("Année", "Year")} className="rounded border px-2 py-2" />
+              <input name="seats" type="number" required min={1} max={8} aria-label={tr("Places passagers", "Passenger seats")} placeholder={tr("Places passagers", "Passenger seats")} className="rounded border px-2 py-2" />
+              <button className="col-span-2 rounded bg-navy px-3 py-2 font-bold text-white sm:col-span-5" type="submit">{tr("Ajouter", "Add")}</button>
             </form>
           </details>
         </section>
       )}
 
       {active && approved.length > 0 && (
-        <details open={(open ?? []).length === 0} className="rounded-xl bg-white p-4 shadow-sm"><summary className="cursor-pointer font-bold">Publier un trajet</summary>
+        <details open={(open ?? []).length === 0} className="rounded-xl bg-white p-4 shadow-sm"><summary className="cursor-pointer font-bold">{tr("Publier un trajet", "Publish a trip")}</summary>
           <form action={publishTrip} className="mt-3 space-y-3 text-sm font-semibold">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <label>Départ<select name="origin" className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label>Arrivée<select name="destination" defaultValue="Bouaké" className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label>Date et heure<input name="departs_at" type="datetime-local" required className={field} /></label>
-              <label>Étape 1<select name="stop" className={field}><option value="">Aucune</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label>Étape 2<select name="stop" className={field}><option value="">Aucune</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label>Véhicule<select name="vehicle" className={field}>{approved.map((v) => <option key={v.id} value={v.id}>{v.plate} ({v.seats} places)</option>)}</select></label>
-              <label>Places<input name="seats" type="number" required min={1} max={8} defaultValue={3} className={field} /></label>
-              <label>Prix par place<input name="price" type="number" required min={500} step={100} defaultValue={6000} className={field} /></label>
-              <label>Bagage par personne<select name="luggage" defaultValue="moyen" className={field}>{Object.entries(LUGGAGE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+              <label>{tr("Départ", "Departure")}<select name="origin" className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>{tr("Arrivée", "Arrival")}<select name="destination" defaultValue="Bouaké" className={field}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>{tr("Date et heure", "Date and time")}<input name="departs_at" type="datetime-local" required className={field} /></label>
+              <label>{tr("Étape 1", "Stop 1")}<select name="stop" className={field}><option value="">{tr("Aucune", "None")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>{tr("Étape 2", "Stop 2")}<select name="stop" className={field}><option value="">{tr("Aucune", "None")}</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>{tr("Véhicule", "Vehicle")}<select name="vehicle" className={field}>{approved.map((v) => <option key={v.id} value={v.id}>{v.plate} ({v.seats} {tr("places)", "seats)")}</option>)}</select></label>
+              <label>{tr("Places", "Seats")}<input name="seats" type="number" required min={1} max={8} defaultValue={3} className={field} /></label>
+              <label>{tr("Prix par place", "Price per seat")}<input name="price" type="number" required min={500} step={100} defaultValue={6000} className={field} /></label>
+              <label>{tr("Bagage par personne", "Luggage per person")}<select name="luggage" defaultValue="moyen" className={field}>{Object.entries(LUGGAGE).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select></label>
             </div>
-            <label className="block">Point de rencontre<input name="meeting" required minLength={5} maxLength={200} placeholder="Lieu connu et éclairé : station, gare, grande enseigne" className={field} /></label>
-            <fieldset><legend>Options</legend><div className="mt-1 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_OPTIONS).map(([k, l]) => <label key={k}><input type="checkbox" name="option" value={k} className="mr-1" />{l}</label>)}</div></fieldset>
-            <label className="block">Visible par<select name="audience" className={field}><option value="">Tout le monde</option>{women?.status === "valide" && <option value="femmes">Entre femmes</option>}{circles.map((c) => <option key={c.id} value={c.id}>{CIRCLE_KINDS[c.kind]} : {c.name}</option>)}</select></label>
-            <fieldset><legend>Trajet régulier (facultatif)</legend>
-              <div className="mt-1 flex flex-wrap items-center gap-3 font-normal">{DAYS.map(([n, l]) => <label key={n}><input type="checkbox" name="day" value={n} className="mr-1" />{l}</label>)}<label>pendant <select name="weeks" className="rounded border px-2 py-1">{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} semaine(s)</option>)}</select></label></div>
-              <p className="mt-1 text-xs font-normal">Un trajet est publié pour chaque jour coché, à partir de la date choisie et à la même heure.</p>
+            <label className="block">{tr("Point de rencontre", "Meeting point")}<input name="meeting" required minLength={5} maxLength={200} placeholder={tr("Lieu connu et éclairé : station, gare, grande enseigne", "Well-known, well-lit place: petrol station, coach station, big store")} className={field} /></label>
+            <fieldset><legend>Options</legend><div className="mt-1 flex flex-wrap gap-3 font-normal">{Object.entries(TRIP_OPTIONS).map(([k, l]) => <label key={k}><input type="checkbox" name="option" value={k} className="mr-1" />{tx(l)}</label>)}</div></fieldset>
+            <label className="block">{tr("Visible par", "Visible to")}<select name="audience" className={field}><option value="">{tr("Tout le monde", "Everyone")}</option>{women?.status === "valide" && <option value="femmes">{tr("Entre femmes", "Women only")}</option>}{circles.map((c) => <option key={c.id} value={c.id}>{tx(CIRCLE_KINDS[c.kind])} : {c.name}</option>)}</select></label>
+            <fieldset><legend>{tr("Trajet régulier (facultatif)", "Regular trip (optional)")}</legend>
+              <div className="mt-1 flex flex-wrap items-center gap-3 font-normal">{DAYS.map(([n, l]) => <label key={n}><input type="checkbox" name="day" value={n} className="mr-1" />{tx(l)}</label>)}<label>{tr("pendant", "for")} <select name="weeks" className="rounded border px-2 py-1">{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} {tr("semaine(s)", "week(s)")}</option>)}</select></label></div>
+              <p className="mt-1 text-xs font-normal">{tr("Un trajet est publié pour chaque jour coché, à partir de la date choisie et à la même heure.", "One trip is published for each ticked day, from the chosen date and at the same time.")}</p>
             </fieldset>
-            <label className="block">Note pour les passagers (facultatif)<input name="note" maxLength={300} className={field} /></label>
-            <label className="block font-normal"><input type="checkbox" name="instant" defaultChecked className="mr-2" />Réservation immédiate, sans votre accord</label>
-            <p className="text-xs font-normal">Le prix est plafonné : c&apos;est un partage de frais. Un passager qui monte ou descend à une étape paie selon la distance. Heure d&apos;Abidjan.</p>
-            <button className="w-full rounded bg-amber px-4 py-3 font-bold text-navy" type="submit">Publier</button>
+            <label className="block">{tr("Note pour les passagers (facultatif)", "Note for passengers (optional)")}<input name="note" maxLength={300} className={field} /></label>
+            <label className="block font-normal"><input type="checkbox" name="instant" defaultChecked className="mr-2" />{tr("Réservation immédiate, sans votre accord", "Instant booking, without your approval")}</label>
+            <p className="text-xs font-normal">{tr("Le prix est plafonné : c'est un partage de frais. Un passager qui monte ou descend à une étape paie selon la distance. Heure d'Abidjan.", "The price is capped: this is cost sharing. A passenger who gets on or off at a stop pays according to the distance. Abidjan time.")}</p>
+            <button className="w-full rounded bg-amber px-4 py-3 font-bold text-navy" type="submit">{tr("Publier", "Publish")}</button>
           </form>
         </details>
       )}
-      {active && vehicles.length > 0 && approved.length === 0 && <p className="text-sm font-semibold">Vous pourrez publier dès que Transvia aura approuvé votre véhicule.</p>}
+      {active && vehicles.length > 0 && approved.length === 0 && <p className="text-sm font-semibold">{tr("Vous pourrez publier dès que Transvia aura approuvé votre véhicule.", "You can publish as soon as Transvia has approved your vehicle.")}</p>}
 
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold">Mes trajets</h2>{(open ?? []).length > 0 && <Link href="/covoiturage/embarquement" className="rounded bg-navy px-3 py-2 text-sm font-bold text-white">Scanner un passager</Link>}</div>
-        {trips.length === 0 && <p className="text-sm">Aucun trajet publié.</p>}
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold">{tr("Mes trajets", "My trips")}</h2>{(open ?? []).length > 0 && <Link href="/covoiturage/embarquement" className="rounded bg-navy px-3 py-2 text-sm font-bold text-white">{tr("Scanner un passager", "Scan a passenger")}</Link>}</div>
+        {trips.length === 0 && <p className="text-sm">{tr("Aucun trajet publié.", "No trip published.")}</p>}
         {trips.map((t) => {
           const list = passengers.get(t.id) ?? [];
           const departs = Date.parse(t.departs_at);
           const boarding = t.status === "ouvert" && departs < Date.now() + 2 * 3600000;
           return (
             <div key={t.id} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
-              <p className="text-base font-bold">{[t.origin, ...(t.stops ?? []), t.destination].join(" → ")} <span className="text-xs font-normal">({TRIP_STATUS[t.status]})</span></p>
-              <p>{fmtDate(t.departs_at)} · {t.seats_total} place(s) · {fcfa(t.price_fcfa)} / place · {t.instant_booking ? "réservation immédiate" : "sur votre accord"}{t.women_only ? " · entre femmes" : ""}{t.circle_id ? ` · groupe ${circles.find((c) => c.id === t.circle_id)?.name ?? ""}` : ""}{t.series_id ? " · régulier" : ""}</p>
-              {t.meeting_point && <p>Rendez-vous : {t.meeting_point}</p>}
+              <p className="text-base font-bold">{[t.origin, ...(t.stops ?? []), t.destination].join(" → ")} <span className="text-xs font-normal">({tx(TRIP_STATUS[t.status])})</span></p>
+              <p>{fmtDate(t.departs_at)} · {t.seats_total} {tr("place(s) ·", "seat(s) ·")} {fcfa(t.price_fcfa)} {tr("/ place ·", "/ seat ·")} {t.instant_booking ? tr("réservation immédiate", "instant booking") : tr("sur votre accord", "with your approval")}{t.women_only ? tr(" · entre femmes", " · women only") : ""}{t.circle_id ? ` ${tr("· groupe", "· group")} ${circles.find((c) => c.id === t.circle_id)?.name ?? ""}` : ""}{t.series_id ? tr(" · régulier", " · regular") : ""}</p>
+              {t.meeting_point && <p>{tr("Rendez-vous :", "Meeting point:")} {t.meeting_point}</p>}
               <ul className="divide-y">
                 {list.map((p) => {
                   const r = ratings.get(p.booking_id);
                   return (
                     <li key={p.booking_id} className="space-y-1 py-2">
-                      <p><b>{p.passenger_name}</b>{p.verified ? " ✓" : ""}{r?.stars ? ` · ${r.stars} ★ (${r.ratings} avis)` : ""} · {p.seats} place(s) · {p.from_city} → {p.to_city}{p.phone ? <> · <a href={`tel:${p.phone}`} className="underline">{p.phone}</a></> : ""}</p>
-                      <p><em>{p.boarded_at && p.status === "confirmee" ? "À bord" : p.status === "confirmee" && t.status === "termine" ? "Payé 24 h après le départ, sauf signalement" : BOOKING_STATUS_LABELS[p.status]}</em> · bagage {p.luggage}{p.needs.length > 0 ? <b> · besoin : {p.needs.map((n) => TRIP_NEEDS[n]).join(", ")}</b> : ""}</p>
+                      <p><b>{p.passenger_name}</b>{p.verified ? " ✓" : ""}{r?.stars ? ` · ${r.stars} ★ (${r.ratings} ${tr("avis)", "reviews)")}` : ""} · {p.seats} {tr("place(s) ·", "seat(s) ·")} {p.from_city} → {p.to_city}{p.phone ? <> · <a href={`tel:${p.phone}`} className="underline">{p.phone}</a></> : ""}</p>
+                      <p><em>{p.boarded_at && p.status === "confirmee" ? tr("À bord", "On board") : p.status === "confirmee" && t.status === "termine" ? tr("Payé 24 h après le départ, sauf signalement", "Paid 24 h after departure, unless a problem is reported") : tx(BOOKING_STATUS_LABELS[p.status])}</em> {tr("· bagage", "· luggage")} {p.luggage}{p.needs.length > 0 ? <b> {tr("· besoin :", "· needs:")} {p.needs.map((n) => tx(TRIP_NEEDS[n])).join(", ")}</b> : ""}</p>
                       <div className="flex flex-wrap items-center gap-2">
                         {p.status === "en_attente" && t.status === "ouvert" && (
-                          <form action={decideBooking} className="flex gap-1"><input type="hidden" name="booking" value={p.booking_id} /><button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 font-bold text-white">Accepter</button><button name="decision" value="refuse" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Refuser</button></form>
+                          <form action={decideBooking} className="flex gap-1"><input type="hidden" name="booking" value={p.booking_id} /><button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="decision" value="refuse" className="rounded bg-red-600 px-3 py-1 font-bold text-white">{tr("Refuser", "Decline")}</button></form>
                         )}
                         {boarding && p.status === "confirmee" && !p.boarded_at && (
-                          <form action={boardPassenger} className="flex gap-1"><input type="hidden" name="booking" value={p.booking_id} /><input name="code" required inputMode="numeric" maxLength={6} aria-label="Code du passager" placeholder="Code du passager" className="w-40 rounded border px-2 py-1" /><button className="rounded bg-green-600 px-3 py-1 font-bold text-white" type="submit">À bord</button></form>
+                          <form action={boardPassenger} className="flex gap-1"><input type="hidden" name="booking" value={p.booking_id} /><input name="code" required inputMode="numeric" maxLength={6} aria-label={tr("Code du passager", "Passenger's code")} placeholder={tr("Code du passager", "Passenger's code")} className="w-40 rounded border px-2 py-1" /><button className="rounded bg-green-600 px-3 py-1 font-bold text-white" type="submit">{tr("À bord", "On board")}</button></form>
                         )}
                         <Link href={`/covoiturage/messages/${t.id}?p=${p.passenger_id}`} className="font-semibold underline">Messages{p.unread > 0 ? ` (${p.unread})` : ""}</Link>
-                        {departs <= Date.now() && ["confirmee", "terminee"].includes(p.status) && <Link href={`/signalements?service=covoiturage&id=${p.booking_id}`} className="font-semibold underline">Signaler</Link>}
+                        {departs <= Date.now() && ["confirmee", "terminee"].includes(p.status) && <Link href={`/signalements?service=covoiturage&id=${p.booking_id}`} className="font-semibold underline">{tr("Signaler", "Report")}</Link>}
                       </div>
-                      {p.status === "terminee" && !r?.rated && <CarpoolRating booking={p.booking_id} label="Noter ce passager" from="conducteur" />}
+                      {p.status === "terminee" && !r?.rated && <CarpoolRating booking={p.booking_id} label={tr("Noter ce passager", "Rate this passenger")} from="conducteur" />}
                     </li>
                   );
                 })}
               </ul>
               {t.status === "ouvert" && (
                 <div className="flex flex-wrap items-start gap-2">
-                  {departs <= Date.now() && <form action={completeTrip}><input type="hidden" name="trip" value={t.id} /><button className="rounded bg-green-600 px-3 py-1 font-bold text-white" type="submit">Terminer le trajet</button></form>}
-                  <form action={cancelTrip}><input type="hidden" name="trip" value={t.id} /><button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">Annuler le trajet</button></form>
-                  {t.series_id && departs > Date.now() && <form action={cancelSeries}><input type="hidden" name="series" value={t.series_id} /><button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">Annuler toute la série</button></form>}
+                  {departs <= Date.now() && <form action={completeTrip}><input type="hidden" name="trip" value={t.id} /><button className="rounded bg-green-600 px-3 py-1 font-bold text-white" type="submit">{tr("Terminer le trajet", "Finish the trip")}</button></form>}
+                  <form action={cancelTrip}><input type="hidden" name="trip" value={t.id} /><button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">{tr("Annuler le trajet", "Cancel the trip")}</button></form>
+                  {t.series_id && departs > Date.now() && <form action={cancelSeries}><input type="hidden" name="series" value={t.series_id} /><button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">{tr("Annuler toute la série", "Cancel the whole series")}</button></form>}
                   {departs > Date.now() && (
-                    <details className="w-full"><summary className="cursor-pointer font-semibold underline">Modifier</summary>
+                    <details className="w-full"><summary className="cursor-pointer font-semibold underline">{tr("Modifier", "Change")}</summary>
                       <form action={updateTrip} className="mt-2 grid gap-2 font-semibold sm:grid-cols-3"><input type="hidden" name="trip" value={t.id} />
-                        <label>Places<input name="seats" type="number" required min={1} max={8} defaultValue={t.seats_total} className={field} /></label>
-                        <label>Point de rencontre<input name="meeting" required minLength={5} maxLength={200} defaultValue={t.meeting_point ?? ""} className={field} /></label>
-                        <label>Note<input name="note" maxLength={300} defaultValue={t.note ?? ""} className={field} /></label>
-                        <button className="rounded bg-navy px-3 py-2 font-bold text-white sm:col-span-3" type="submit">Enregistrer</button>
+                        <label>{tr("Places", "Seats")}<input name="seats" type="number" required min={1} max={8} defaultValue={t.seats_total} className={field} /></label>
+                        <label>{tr("Point de rencontre", "Meeting point")}<input name="meeting" required minLength={5} maxLength={200} defaultValue={t.meeting_point ?? ""} className={field} /></label>
+                        <label>{tr("Note", "Rating")}<input name="note" maxLength={300} defaultValue={t.note ?? ""} className={field} /></label>
+                        <button className="rounded bg-navy px-3 py-2 font-bold text-white sm:col-span-3" type="submit">{tr("Enregistrer", "Save")}</button>
                       </form>
                     </details>
                   )}
