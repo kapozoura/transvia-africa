@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import KeepOffline from "@/components/KeepOffline";
 import PrintButton from "@/components/PrintButton";
 import QrCode from "@/components/QrCode";
 import { siteOrigin, type BusBooking, type BusTicket } from "@/lib/bus";
@@ -26,6 +27,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
         <PrintButton label={usable ? "Imprimer ou enregistrer en PDF" : "Imprimer le reçu"} />
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700 print:hidden">{searchParams.ok}</p>}
+      {usable && <KeepOffline title={`Autocar ${b.origin} → ${b.destination}, ${fmtDate(b.departs_at)}`} />}
       <section className="space-y-1 rounded-xl bg-white p-4 shadow-sm">
         <h1 className="text-2xl font-extrabold">{b.origin} → {b.destination}</h1>
         <p className="font-semibold">{fmtDate(b.departs_at)}{b.delay_min > 0 ? ` (retard annoncé +${b.delay_min} min)` : ""}</p>

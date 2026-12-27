@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CarpoolNav from "@/components/CarpoolNav";
 import CarpoolRating from "@/components/CarpoolRating";
+import KeepOffline from "@/components/KeepOffline";
 import QrCode from "@/components/QrCode";
 import { siteOrigin } from "@/lib/bus";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +28,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">Mes réservations</h1>
       <CarpoolNav current="/covoiturage/reservations" ok={searchParams.ok} error={searchParams.error} />
+      {bookings.some((b) => b.status === "confirmee") && <KeepOffline title="Mes covoiturages" />}
       {bookings.length === 0 && <p className="text-sm">Aucune réservation. <Link href="/covoiturage" className="font-semibold underline">Chercher un trajet</Link></p>}
       {bookings.map((b) => {
         const gone = Date.parse(b.trip_departs_at) <= Date.now();

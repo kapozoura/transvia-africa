@@ -1,4 +1,33 @@
-// Affiche les alertes de Transvia et ouvre la bonne page au toucher. Aucune page n'est mise en cache.
+// Transvia : alertes, fichiers du site et billets consultables sans réseau. Aucune autre page n'est gardée.
+const STATIC = "tv-fichiers-1", TICKETS = "tv-billets", OFFLINE = "/hors-ligne.html";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(STATIC).then((c) => c.addAll([OFFLINE, "/icons/icon-192.png"])).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== STATIC && k !== TICKETS).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // Fichiers au nom unique : jamais modifiés, on les garde.
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(STATIC);
+      const hit = await cache.match(request, { ignoreVary: true });
+      if (hit) return hit;
+      const response = await fetch(request);
+      if (response.ok) event.waitUntil(cache.put(request, response.clone()).then(async () => { const keys = await cache.keys(); await Promise.all(keys.slice(2, Math.max(keys.length - 150, 2)).map((k) => cache.delete(k))); }));
+      return response;
+    })());
+    return;
+  }
+  // Pages : toujours le réseau ; sans réseau, la copie du billet ou la page « hors ligne ».
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).catch(async () => (await (await caches.open(TICKETS)).match(url.pathname)) ?? (await caches.match(OFFLINE)) ?? Response.error()));
+  }
+});
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL(event.notification.data?.link ?? "/notifications", self.location.origin).href;

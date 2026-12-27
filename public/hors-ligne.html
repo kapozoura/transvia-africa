@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hors ligne — Transvia Africa</title>
+<style>body{margin:0;background:#F7F4EE;color:#12213B;font:16px/1.5 system-ui,sans-serif}header{background:#12213B;color:#fff;padding:14px 16px;font-weight:800}header span{color:#F6A61B}main{max-width:560px;margin:0 auto;padding:24px 16px}h1{font-size:24px;margin:0 0 8px}a,button{display:block;box-sizing:border-box;width:100%;margin-top:12px;padding:14px;border-radius:10px;border:0;font:inherit;font-weight:700;text-align:left;text-decoration:none;color:#12213B;background:#fff}button{background:#F6A61B;text-align:center;cursor:pointer}</style></head>
+<body><header>TRANSVIA <span>AFRICA</span></header><main><h1>Pas de réseau</h1><p id="t">Cette page a besoin d'Internet.</p><div id="l"></div><button type="button" onclick="location.reload()">Réessayer</button></main>
+<script>
+caches.open("tv-billets").then(async (c) => {
+  const keys = await c.keys(); if (!keys.length) return;
+  document.getElementById("t").textContent = "Vos billets et titres gardés sur cet appareil :";
+  for (const k of keys.reverse()) { const r = await c.match(k); const a = document.createElement("a"); a.href = new URL(k.url).pathname; a.textContent = decodeURIComponent(r.headers.get("X-Titre") || "Billet"); document.getElementById("l").append(a); }
+}).catch(() => {});
+</script></body></html>

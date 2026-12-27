@@ -40,7 +40,7 @@ export default function ConfidentialitePage() {
         <p>Vous pouvez demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur usage. Le nom, le téléphone et la ville se corrigent directement dans <Link href="/compte" className="font-semibold underline">Mon compte</Link>. Pour le reste, <Link href="/aide" className="font-semibold underline">écrivez-nous depuis la page Aide</Link>. Certaines informations, comme les opérations financières, peuvent devoir être conservées. Vous pouvez aussi saisir l&apos;ARTCI.</p>
       </LegalSection>
       <LegalSection title="Cookies">
-        <p>Le site utilise les cookies nécessaires pour vous garder connecté. Si vous ouvrez un lien de campagne Transvia ou le lien d&apos;invitation d&apos;un proche, un cookie retient ce lien pendant 7 jours : si vous créez un compte, nous savons quelle campagne ou quelle personne vous a fait venir.</p>
+        <p>Le site utilise les cookies nécessaires pour vous garder connecté et retenir votre langue. Vos billets peuvent être gardés sur votre appareil pour être montrés sans réseau ; ils sont effacés à la déconnexion. Si vous ouvrez un lien de campagne Transvia ou le lien d&apos;invitation d&apos;un proche, un cookie retient ce lien pendant 7 jours : si vous créez un compte, nous savons quelle campagne ou quelle personne vous a fait venir.</p>
       </LegalSection>
     </LegalPage>
   );

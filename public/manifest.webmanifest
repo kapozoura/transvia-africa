@@ -1,0 +1,21 @@
+{
+  "name": "Transvia Africa",
+  "short_name": "Transvia",
+  "description": "Autocar, covoiturage, VTC, colis, fret, location et transports publics.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "fr",
+  "background_color": "#F7F4EE",
+  "theme_color": "#12213B",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Rechercher un trajet", "url": "/recherche" },
+    { "name": "Mes voyages", "url": "/voyages" }
+  ]
+}

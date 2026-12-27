@@ -9,7 +9,7 @@ type Notif = { id: number; title: string; body: string; link: string };
 const EVERY = 20000;
 
 // Compteur dans l'en-tête : vérifie toutes les 20 s, et tout de suite au retour sur l'onglet.
-export default function NotificationBell({ initial, latest }: { initial: number; latest: number }) {
+export default function NotificationBell({ initial, latest, label }: { initial: number; latest: number; label: string }) {
   const router = useRouter();
   const [count, setCount] = useState(initial);
   const [toast, setToast] = useState<Notif | null>(null);
@@ -52,9 +52,9 @@ export default function NotificationBell({ initial, latest }: { initial: number;
   return (
     <>
       <Link href="/notifications" className="hover:text-amber">
-        Notifications{count > 0 && <span className="ml-1 rounded-full bg-amber px-2 py-0.5 text-xs font-bold text-navy">{count > 99 ? "99+" : count}<span className="sr-only"> non lues</span></span>}
+        {label}{count > 0 && <span className="ml-1 rounded-full bg-amber px-2 py-0.5 text-xs font-bold text-navy">{count > 99 ? "99+" : count}<span className="sr-only"> non lues</span></span>}
       </Link>
-      <div role="status" className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md">
+      <div role="status" className="fixed inset-x-4 bottom-20 z-50 sm:bottom-4 mx-auto max-w-md">
         {toast && (
           <div className="flex items-start justify-between gap-3 rounded-xl bg-navy p-4 text-white shadow-lg ring-1 ring-white/20">
             <button type="button" className="min-w-0 text-left" onClick={() => { setToast(null); router.push("/notifications"); }}>

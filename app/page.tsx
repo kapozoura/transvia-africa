@@ -1,64 +1,65 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import Icon, { ServiceBadge } from "@/components/Icon";
+import InstallApp from "@/components/InstallApp";
+import SearchForm from "@/components/SearchForm";
+import TripRow from "@/components/TripRow";
+import { getLang, getT } from "@/lib/i18n";
 import { configured } from "@/lib/roles";
+import { SERVICES } from "@/lib/services";
+import { createClient } from "@/lib/supabase/server";
+import type { MyTrip } from "@/lib/voyages";
 
 export const dynamic = "force-dynamic";
 
-const SERVICES = [
-  ["/covoiturage", "Covoiturage", "Partager un trajet entre villes"],
-  ["/autocar", "Autocar", "Réserver un siège auprès d'une compagnie"],
-  ["/vtc", "VTC", "Commander une course à Abidjan"],
-  ["/colis", "Colis", "Envoyer jusqu'à 30 kg par autocar"],
-  ["/fret", "Fret", "Transporter 500 kg et plus par camion"],
-  ["/location", "Location", "Louer ou mettre en location un véhicule"],
-  ["/transports", "Transports publics", "Horaires, itinéraires et tickets"],
-  ["/entreprise", "Entreprise", "Faire voyager et expédier vos collaborateurs"],
-  ["/avantages", "Mes avantages", "Points, parrainage et codes promo"],
-  ["/suivi", "Suivi", "Suivre un colis ou un fret avec son code"],
-];
-
 export default async function Home() {
-  const signedIn = configured() && Boolean((await createClient().auth.getUser()).data.user);
+  const lang = getLang(), t = getT(lang);
+  const supabase = configured() ? createClient() : null;
+  const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+  const next = user ? (((await supabase!.rpc("vis_my")).data ?? []) as MyTrip[]).filter((x) => x.state === "en_cours").slice(0, 3) : [];
+  const more: [string, string, string, string][] = [
+    ["/entreprise", "entreprise", t("Entreprise", "Business"), t("Faire voyager et expédier vos collaborateurs", "Travel and shipping for your team")],
+    ["/avantages", "avantages", t("Mes avantages", "Rewards"), t("Points, parrainage et codes promo", "Points, referrals and promo codes")],
+    ["/suivi", "suivi", t("Suivi", "Tracking"), t("Suivre un colis ou un fret avec son code", "Track a parcel or freight with its code")],
+  ];
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-navy p-8 text-white">
-        <h1 className="text-3xl font-extrabold">Voyagez l&apos;Afrique autrement</h1>
-        <p className="mt-2 text-white/80">Réservez. Voyagez. Suivez. Autocar, covoiturage, VTC, colis, fret, location et transports publics — avec un seul compte et un seul Wallet.</p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          {signedIn ? (
-            <>
-              <Link href="/compte" className="rounded bg-amber px-4 py-2 font-bold text-navy">Mon compte</Link>
-              <Link href="/wallet" className="rounded border border-white/40 px-4 py-2 font-semibold">Mon Wallet</Link>
-            </>
-          ) : (
-            <>
-          <Link href="/auth/signup" className="rounded bg-amber px-4 py-2 font-bold text-navy">Créer mon compte unique</Link>
-          <Link href="/auth/login" className="rounded border border-white/40 px-4 py-2 font-semibold">Se connecter</Link>
-            </>
-          )}
-        </div>
+      <section className="space-y-4 rounded-2xl bg-navy p-5 text-white sm:p-8">
+        <h1 className="text-3xl font-extrabold">{t("Voyagez l'Afrique autrement", "Travel Africa differently")}</h1>
+        <p className="text-white/80">{t("Autocar, covoiturage, VTC, colis, fret, location et transports publics, avec un seul compte et un seul Wallet.", "Coach, carpool, city rides, parcels, freight, car rental and public transport, with one account and one Wallet.")}</p>
+        <SearchForm />
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold"><Link href="/recherche?type=vtc" className="underline">{t("Course à Abidjan", "Ride in Abidjan")}</Link><Link href="/recherche?type=envoi" className="underline">{t("Prix d'un envoi", "Shipping prices")}</Link><Link href="/recherche?type=location" className="underline">{t("Louer un véhicule", "Rent a vehicle")}</Link></div>
       </section>
       {!configured() && (
         <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">
           Base de données non configurée : renseignez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY (voir README) pour activer les comptes.
         </p>
       )}
-      <section className="grid gap-3 sm:grid-cols-2">
-        {SERVICES.map(([href, label, text]) => (
-          <Link key={href} href={href} className="rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-amber">
-            <p className="font-bold">{label}</p>
-            <p className="mt-1 text-sm text-navy/70">{text}</p>
-          </Link>
-        ))}
+      {next.length > 0 && <section className="space-y-3"><div className="flex items-center justify-between"><h2 className="font-bold">{t("Mes prochains voyages", "My next trips")}</h2><Link href="/voyages" className="text-sm font-semibold underline">{t("Tout voir", "See all")}</Link></div>{next.map((x) => <TripRow key={x.service + x.id} x={x} />)}</section>}
+      {!user && <div className="flex flex-wrap gap-3"><Link href="/auth/signup" className="rounded bg-amber px-4 py-2 font-bold text-navy">{t("Créer mon compte", "Create my account")}</Link><Link href="/auth/login" className="rounded border border-navy/30 px-4 py-2 font-semibold">{t("Se connecter", "Sign in")}</Link></div>}
+      <section className="space-y-3">
+        <h2 className="font-bold">{t("Services", "Services")}</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {SERVICES.map((s) => (
+            <Link key={s.key} href={s.href} className="rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-amber">
+              <ServiceBadge name={s.key} color={s.color} size={44} />
+              <p className="mt-2 font-bold">{lang === "en" ? s.en : s.fr}</p>
+              <p className="mt-1 text-sm text-navy/70">{lang === "en" ? s.textEn : s.textFr}</p>
+            </Link>
+          ))}
+        </div>
       </section>
       <section className="grid gap-3 sm:grid-cols-3">
+        {more.map(([href, icon, label, text]) => <Link key={href} href={href} className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-amber"><Icon name={icon} /><span><span className="block font-bold">{label}</span><span className="block text-sm text-navy/70">{text}</span></span></Link>)}
+      </section>
+      <InstallApp en={lang === "en"} />
+      <section className="grid gap-3 sm:grid-cols-3">
         {[
-          ["Un seul compte", "Une identité vérifiée une seule fois, valable pour tous les services."],
-          ["Des rôles à la demande", "Conducteur, chauffeur, loueur, opérateur… activés sur le même compte après validation Transvia."],
-          ["Un seul Wallet", "Un portefeuille unique pour payer, être payé et suivre chaque mouvement."],
-        ].map(([t, d]) => (
-          <div key={t} className="rounded-xl bg-white p-4 shadow-sm">
-            <p className="font-bold">{t}</p>
+          [t("Un seul compte", "One account"), t("Une identité vérifiée une seule fois, valable pour tous les services.", "Your identity is checked once, for every service.")],
+          [t("Des rôles à la demande", "Roles on request"), t("Conducteur, chauffeur, loueur, opérateur… activés sur le même compte après validation Transvia.", "Driver, owner, operator… added to the same account once Transvia approves them.")],
+          [t("Un seul Wallet", "One Wallet"), t("Un portefeuille unique pour payer, être payé et suivre chaque mouvement.", "One place to pay, get paid and follow every movement.")],
+        ].map(([title, d]) => (
+          <div key={title} className="rounded-xl bg-white p-4 shadow-sm">
+            <p className="font-bold">{title}</p>
             <p className="mt-1 text-sm text-navy/70">{d}</p>
           </div>
         ))}

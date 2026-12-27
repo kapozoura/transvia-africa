@@ -1,4 +1,5 @@
 import Link from "next/link";
+import KeepOffline from "@/components/KeepOffline";
 import PayBy from "@/components/PayBy";
 import { createClient } from "@/lib/supabase/server";
 import { TP_KIND_LABELS, TP_MODE_LABELS, TP_PASS_STATUS_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
@@ -37,6 +38,7 @@ export default async function TitresPage({ searchParams }: { searchParams: { lin
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
 
+      {code.size > 0 && <KeepOffline title="Mes titres de transport" />}
       {(mine ?? []).length === 0 && <p className="text-sm text-navy/60">Vous n&apos;avez pas encore de titre.</p>}
       {(mine ?? []).map((p) => {
         const c = code.get(p.id);
