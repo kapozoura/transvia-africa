@@ -10,6 +10,7 @@ type DetectorClass = new (options: { formats: string[] }) => Detector;
 const TARGETS = {
   billet: { pattern: /[?&]b=([0-9A-F]{16})(?:&|$)/i, url: "/autocar/controle?b=", title: "Scanner un billet", wrong: "Ce QR code n'est pas un billet Transvia.", manual: "la référence du billet" },
   colis: { pattern: /[?&]c=(TVC-[0-9A-Z]{6})(?:&|$)/i, url: "/colis/scan?c=", title: "Scanner une étiquette de colis", wrong: "Ce QR code n'est pas un colis Transvia.", manual: "le code TVC du colis" },
+  titre: { pattern: /[?&]c=([0-9]{8})(?:&|$)/, url: "/transports/controle?c=", title: "Scanner un titre de transport", wrong: "Ce QR code n'est pas un titre de transport Transvia.", manual: "le code à 8 chiffres" },
   covoiturage: { pattern: /[?&](b=[0-9a-f-]{36}&c=[0-9]{6})(?:&|$)/i, url: "/covoiturage/embarquement?", title: "Scanner un passager", wrong: "Ce QR code n'est pas une réservation de covoiturage.", manual: "le code du passager" },
 };
 

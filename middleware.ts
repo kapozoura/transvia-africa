@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // Rafraîchit la session Supabase à chaque requête et protège les espaces
 // qui exigent d'être connecté. Si Supabase n'est pas encore configuré
 // (variables d'environnement absentes), le site reste consultable.
-const PROTECTED_PREFIXES = ["/compte", "/wallet", "/admin", "/covoiturage", "/autocar", "/vtc", "/colis", "/fret", "/location", "/transports/titres", "/transports/operateur", "/transports/controle", "/auth/nouveau-mot-de-passe", "/documents", "/notifications", "/securite", "/signalements", "/entreprise", "/avantages", "/voyages"];
+const PROTECTED_PREFIXES = ["/compte", "/wallet", "/admin", "/covoiturage", "/autocar", "/vtc", "/colis", "/fret", "/location", "/transports/titres", "/transports/operateur", "/transports/controle", "/auth/nouveau-mot-de-passe", "/documents", "/notifications", "/securite", "/signalements", "/entreprise", "/avantages", "/voyages", "/favoris"];
 const TEAM_PREFIXES = ["/admin"];
 // Finance et Fondateur sont séparés de l'Admin. La base refuse de toute façon ce qui n'est pas permis.
 const TEAM_PAGES: Record<string, (path: string) => boolean> = {

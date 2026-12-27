@@ -2,6 +2,8 @@ import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import KeepOffline from "@/components/KeepOffline";
 import PayBy from "@/components/PayBy";
+import QrCode from "@/components/QrCode";
+import { siteOrigin } from "@/lib/bus";
 import { createClient } from "@/lib/supabase/server";
 import { TP_KIND_LABELS, TP_MODE_LABELS, TP_PASS_STATUS_LABELS, dayPlus, fcfa } from "@/lib/roles";
 import { buyPass, refundPass } from "../actions";
@@ -30,6 +32,7 @@ export default async function TitresPage({ searchParams }: { searchParams: { lin
   const opName = (id: string) => ops.find((x) => x.profile_id === id)?.name ?? "";
   const code = new Map(((codes ?? []) as { pass_id: string; code: string }[]).map((c) => [c.pass_id, c.code]));
   const chosen = onSale.find((x) => x.id === searchParams.line);
+  const origin = siteOrigin();
   const today = dayPlus(0);
   return (
     <div className="space-y-5">
@@ -49,7 +52,8 @@ export default async function TitresPage({ searchParams }: { searchParams: { lin
           <section key={p.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
             <p className="font-bold">{tx(TP_KIND_LABELS[p.kind])}{line ? ` ${tr("· ligne", "· line")} ${line.code}` : ""} <span className="text-sm font-normal">· {opName(p.operator_id)} · {fcfa(p.price_fcfa)}</span></p>
             <p className="text-sm">{tx(TP_PASS_STATUS_LABELS[p.status])}{p.status === "valide" ? (p.kind === "ticket" ? ` ${tr("jusqu'au", "until")} ${fmtDay(p.valid_until)}` : ` ${tr("du", "from")} ${fmtDay(p.valid_from)} ${tr("au", "to")} ${fmtDay(p.valid_until)}`) : ""}</p>
-            {c && <p className="rounded bg-amber/20 p-2 text-sm">{tr("Code à montrer au contrôleur :", "Code to show the inspector:")} <b className="block text-2xl tracking-widest">{c.slice(0, 4)} {c.slice(4)}</b></p>}
+            {c && <QrCode text={`${origin}/transports/controle?c=${c}`} label={tr("QR code du titre", "Ticket QR code")} />}
+            {c && <p className="rounded bg-amber/20 p-2 text-sm">{tr("Montrez le QR code au contrôleur, ou donnez ce code :", "Show the QR code to the inspector, or give this code:")} <b className="block text-2xl tracking-widest">{c.slice(0, 4)} {c.slice(4)}</b></p>}
             {p.status === "valide" && (p.kind === "ticket" || p.valid_from > today) && (
               <form action={refundPass}><input type="hidden" name="pass" value={p.id} /><button className="rounded border px-3 py-1 text-sm font-bold" type="submit">{tr("Me faire rembourser", "Get a refund")}</button></form>
             )}

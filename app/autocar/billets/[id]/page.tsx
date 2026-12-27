@@ -2,6 +2,7 @@ import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BusRides from "@/components/BusRides";
 import KeepOffline from "@/components/KeepOffline";
 import PrintButton from "@/components/PrintButton";
 import QrCode from "@/components/QrCode";
@@ -14,7 +15,7 @@ import { rateBus } from "../../actions";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Billet Autocar — Transvia Africa" };
 
-export default async function BilletPage({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; error?: string } }) {
+export default async function BilletPage({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; error?: string; vtc?: string; zone?: string; station?: string } }) {
   const { en, tr, tx, fmtDate } = getTr();
   const supabase = createClient();
   const { data } = await supabase.rpc("bus_my_bookings");
@@ -54,6 +55,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
         </div>
       )}
       {usable && <p className="text-sm text-navy/70 print:hidden">{tr("Montrez un QR code par voyageur à l'embarquement, ouvert 2 h avant le départ. Ne le partagez pas : la première personne qui le présente embarque.", "Show one QR code per traveller when boarding, open 2 h before departure. Do not share it: the first person to show it boards.")}</p>}
+      <BusRides booking={b.id} query={searchParams} />
       {b.status === "arrive" && (
         <section id="note" className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm print:hidden">
           <h2 className="font-bold">{rated ? tr("Votre note", "Your rating") : tr("Comment s'est passé le voyage ?", "How was the trip?")}</h2>

@@ -52,6 +52,18 @@ export async function bookBus(formData: FormData) {
   done(data ? `/autocar/billets/${data}` : "/autocar/billets", "ok", note ?? "Billet confirmé, payé par votre Wallet. L'argent est gardé jusqu'à l'arrivée.");
 }
 
+export async function bookBusRide(formData: FormData) {
+  const id = str(formData, "booking");
+  const { error, note } = await buy(formData, "vtc", "bus_ride_book", {
+    p_booking: id, p_kind: str(formData, "kind"), p_zone: str(formData, "zone"), p_station: str(formData, "station") || null, p_category: str(formData, "category"),
+  });
+  if (error) redirect(`/autocar/billets/${id}?${new URLSearchParams({ vtc: str(formData, "kind"), zone: str(formData, "zone"), station: str(formData, "station"), error })}`);
+  done(`/autocar/billets/${id}`, "ok", note ?? "VTC réservé et payé par votre Wallet : nous cherchons un chauffeur et vous prévenons.");
+}
+export async function setStation(formData: FormData) {
+  await company(createClient().rpc("bus_station_set", { p_zone: str(formData, "zone") }), "Quartier de la gare enregistré.");
+}
+
 export async function cancelBusBooking(formData: FormData) {
   const { data, error } = await createClient().rpc("bus_cancel_booking", { p_booking: str(formData, "booking") });
   revalidatePath("/autocar/billets");

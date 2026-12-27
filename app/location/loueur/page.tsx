@@ -4,8 +4,8 @@ import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
-import { CITIES, RENTAL_KIND_LABELS, RENTAL_LISTING_LABELS, RENTAL_STATUS_LABELS, fcfa, fmtDay } from "@/lib/roles";
-import { acceptRental, addRentalVehicle, cancelRental, confirmReturn, handoverRental, openDispute, rateRental, updateRentalVehicle } from "../actions";
+import { CITIES, RENTAL_KIND_LABELS, RENTAL_LISTING_LABELS, RENTAL_STATUS_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
+import { acceptRental, addRentalVehicle, cancelRental, confirmReturn, handoverRental, openDispute, rateRental, retireVehicle, updateRentalVehicle } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,8 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
       .eq("owner_id", user!.id).order("start_date", { ascending: false }).limit(100),
   ]);
   const hasRole = (role ?? []).length > 0;
-  const cars = vehicles ?? [];
+  const every = vehicles ?? [];
+  const cars = every.filter((v) => v.status !== "retiree");
   const all = bookings ?? [];
   const open = all.filter((b) => ["demandee", "acceptee", "en_cours", "litige"].includes(b.status)).reverse();
   const past = all.filter((b) => ["terminee", "annulee", "refusee", "expiree"].includes(b.status));
@@ -32,7 +33,10 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
     const { data } = await supabase.rpc("rental_contact", { p_booking: b.id });
     if (data?.[0]) contacts.set(b.id, data[0]);
   }));
-  const car = (id: string) => cars.find((c) => c.id === id);
+  const car = (id: string) => every.find((c) => c.id === id);
+  const { data: rows } = await supabase.rpc("rental_statement", { p_month: dayPlus(0) });
+  const statement = (rows ?? []) as { status: string; days: number; net_fcfa: number; deposit_kept_fcfa: number; commission_fcfa: number }[];
+  const sum = (k: "net_fcfa" | "deposit_kept_fcfa" | "commission_fcfa") => statement.reduce((n, r) => n + r[k], 0);
   const revenue = past.reduce((s, b) => s + b.owner_net_fcfa + b.deposit_kept_fcfa, 0);
   const field = "rounded border px-3 py-2";
   const { data: docRows } = await supabase.from("documents").select(DOC_COLUMNS).eq("owner_id", user!.id).eq("subject", "vehicule").is("replaced_at", null);
@@ -107,6 +111,14 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
         );
       })}
 
+      {past.length > 0 && (
+        <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
+          <h2 className="text-base font-bold">Mes gains ce mois</h2>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[["Reçu, commission déduite", fcfa(sum("net_fcfa"))], ["Dédommagements", fcfa(sum("deposit_kept_fcfa"))], ["Commission Transvia", fcfa(sum("commission_fcfa"))], ["Jours loués", String(statement.filter((r) => r.status === "terminee").reduce((n, r) => n + r.days, 0))]].map(([l, v]) => <div key={l} className="rounded bg-sand p-2"><p className="text-xs">{l}</p><p className="font-extrabold">{v}</p></div>)}</div>
+          <form action="/location/loueur/releve" className="flex flex-wrap items-end gap-2"><label>Mois<input name="mois" type="month" required defaultValue={dayPlus(0).slice(0, 7)} className="ml-2 rounded border px-2 py-2" /></label><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">Télécharger le relevé (Excel)</button></form>
+        </section>
+      )}
+
       {cars.length > 0 && <h2 className="font-bold">Mes véhicules ({cars.length})</h2>}
       {cars.map((v) => (
         <section key={v.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
@@ -124,6 +136,9 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
               <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Enregistrer</button>
             </form>
           )}
+          <details className="text-sm"><summary className="cursor-pointer font-semibold text-red-700">Retirer cette annonce pour de bon</summary>
+            <form action={retireVehicle} className="mt-2 space-y-2 rounded bg-red-50 p-3"><input type="hidden" name="vehicle" value={v.id} /><p>L&apos;annonce disparaît et ne peut pas être rouverte. Pour une pause, décochez plutôt « Disponible ».</p><button className="rounded bg-red-600 px-3 py-2 font-bold text-white" type="submit">Confirmer le retrait</button></form>
+          </details>
         </section>
       ))}
 

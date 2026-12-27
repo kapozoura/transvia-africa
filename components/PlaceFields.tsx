@@ -1,17 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import FavPick from "@/components/FavPick";
+import type { Favorite } from "@/lib/favoris";
 import { SLOTS, slotText, type Relay } from "@/lib/colis";
 import { VTC_ZONES, fcfa } from "@/lib/roles";
 
 type Values = { zone?: string; address?: string; landmark?: string | null; name?: string; phone?: string; date?: string; hour?: number };
 
 // Adresse, contact et créneau de deux heures, pour une collecte ou une livraison.
-export function HomeFields({ prefix, city, min, max, values = {}, contact, en = false }: { prefix: string; city: string; min: string; max: string; values?: Values; contact: string; en?: boolean }) {
+export function HomeFields({ prefix, city, min, max, values = {}, contact, en = false, places = [] }: { prefix: string; city: string; min: string; max: string; values?: Values; contact: string; en?: boolean; places?: Favorite[] }) {
   const tr = (fr: string, e: string) => (en ? e : fr);
   const field = "mt-1 block w-full rounded border px-3 py-2 font-normal";
   return (
     <div className="grid gap-2 text-sm font-semibold sm:grid-cols-2">
+      {places.some((p) => p.city === city) && <div className="sm:col-span-2"><FavPick label={tr("Mes adresses", "My addresses")} items={places.filter((p) => p.city === city).map((p) => ({ id: p.id, label: p.name, values: { [`${prefix}_zone`]: p.zone ?? "", [`${prefix}_address`]: p.address ?? "", [`${prefix}_landmark`]: p.landmark ?? "" } }))} /></div>}
       <label>{tr("Quartier", "Area")}{city === "Abidjan"
         ? <select name={`${prefix}_zone`} defaultValue={values.zone} className={field}>{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select>
         : <input name={`${prefix}_zone`} required minLength={2} maxLength={60} defaultValue={values.zone} className={field} />}</label>
@@ -25,8 +28,8 @@ export function HomeFields({ prefix, city, min, max, values = {}, contact, en = 
   );
 }
 
-export default function PlaceFields({ prefix, title, station, city, relays, fees, min, max, contact, en = false }: {
-  prefix: string; title: string; station: string; city: string; relays: Relay[]; fees: { domicile: number; relais: number }; min: string; max: string; contact: string; en?: boolean;
+export default function PlaceFields({ prefix, title, station, city, relays, fees, min, max, contact, en = false, places = [] }: {
+  prefix: string; title: string; station: string; city: string; relays: Relay[]; fees: { domicile: number; relais: number }; min: string; max: string; contact: string; en?: boolean; places?: Favorite[];
 }) {
   const tr = (fr: string, e: string) => (en ? e : fr);
   const [mode, setMode] = useState("gare");
@@ -37,7 +40,7 @@ export default function PlaceFields({ prefix, title, station, city, relays, fees
       {options.map(([k, l]) => (
         <label key={k} className={`block text-sm ${k === "relais" && relays.length === 0 ? "text-navy/50" : ""}`}><input type="radio" name={`${prefix}_mode`} value={k} checked={mode === k} disabled={k === "relais" && relays.length === 0} onChange={() => setMode(k)} className="mr-2" />{l}{k === "relais" && relays.length === 0 ? tr(" (aucun point relais ouvert dans cette ville)", " (no pick-up point open in this city)") : ""}</label>
       ))}
-      {mode === "domicile" && <HomeFields prefix={prefix} city={city} min={min} max={max} contact={contact} en={en} />}
+      {mode === "domicile" && <HomeFields prefix={prefix} city={city} min={min} max={max} contact={contact} en={en} places={places} />}
       {mode === "relais" && <select name={`${prefix}_relay`} aria-label={tr("Point relais", "Pick-up point")} className="w-full rounded border px-3 py-2 text-sm">{relays.map((r) => <option key={r.id} value={r.id}>{r.zone} : {r.name}, {r.address} ({r.hours})</option>)}</select>}
     </fieldset>
   );

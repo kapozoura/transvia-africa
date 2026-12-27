@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
@@ -32,7 +33,7 @@ export async function buyPass(formData: FormData) {
     p_kind: str(formData, "kind"), p_target: str(formData, "target"), p_start: str(formData, "start") || null, p_expected: num(formData, "expected"),
   });
   if (error) done(PASSES, "error", error);
-  done(PASSES, "ok", note ? `${note} Montrez le code au contrôleur.` : "Titre acheté. Montrez son code au contrôleur.");
+  done(PASSES, "ok", note ? `${note} Montrez le code au contrôleur.` : "Titre acheté. Montrez son QR code au contrôleur.");
 }
 export async function refundPass(formData: FormData) {
   const { data, error } = await createClient().rpc("tp_refund", { p_pass: str(formData, "pass") });
@@ -96,6 +97,7 @@ export async function validatePass(formData: FormData) {
   const line = str(formData, "line");
   const path = `${CONTROL}?line=${encodeURIComponent(line)}`;
   const { data, error } = await createClient().rpc("tp_validate", { p_code: str(formData, "code"), p_line: line });
+  cookies().set("tv_ligne", line, { path: CONTROL, maxAge: 12 * 3600, httpOnly: true, sameSite: "lax" }); // la ligne reste choisie pour le voyageur suivant
   if (error) done(path, "error", frError(error));
   const r = data?.[0] as { kind: string; holder: string; valid_until: string; previous_check: string | null } | undefined;
   if (!r) done(path, "error", "Contrôle impossible : réessayez.");

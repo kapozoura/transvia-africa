@@ -4,6 +4,7 @@ import DocumentLinks from "@/components/DocumentLinks";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
 import { COLIS_PLACE_LABELS, RENTAL_KIND_LABELS, ROLE_LABELS, TP_MODE_LABELS, dayPlus, fcfa, fmtDay } from "@/lib/roles";
+import Signature, { type Signed } from "@/components/Signature";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
 import { approveCarpoolVehicle, decideWomen, decideRelay, decideDocument, decideTransportLine, decideRentalDispute, decideRentalVehicle, approveTruck, decideClaim, approveVtcVehicle, approveVehicle, decideIdentity, decideRole } from "./actions";
 
@@ -27,6 +28,8 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
   ]);
   const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }, { data: relays }, { data: carpoolCars }, { data: women }] = results;
   const claimPhotos = new Map(await Promise.all((claims ?? []).map(async (k) => [k.id as string, ((await supabase.rpc("colis_photo_list", { p_parcel: k.parcel_id })).data ?? []) as { id: string; place: string }[]] as const)));
+  const { data: signedRows } = await supabase.rpc("colis_signature_list", { p_parcels: (claims ?? []).map((k) => k.parcel_id) });
+  const signed = new Map(((signedRows ?? []) as Signed[]).map((x) => [x.parcel_id, x]));
   const { data: photoRows } = await supabase.rpc("rental_photo_list", { p_refs: [...(rentals ?? []), ...(disputes ?? [])].map((x) => x.id) });
   const rentalPhotos = (ref: string, place?: string) => ((photoRows ?? []) as RentalPhoto[]).filter((p) => p.ref === ref && (!place || p.place === place));
   // Fichiers des seuls dossiers en attente.
@@ -186,6 +189,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
               <input type="hidden" name="claim" value={k.id} />
               <p className="font-semibold">{p?.ref} — {k.kind} (valeur déclarée {p?.declared_value_fcfa} FCFA)</p>
               <p className="text-sm">{k.description}</p>
+              {signed.has(k.parcel_id) && <Signature s={signed.get(k.parcel_id)!} />}
               <p className="flex flex-wrap gap-3 text-sm"><Link href={`/suivi?ref=${p?.ref}`} className="underline">Parcours du colis</Link>{(claimPhotos.get(k.id) ?? []).map((f, i) => <a key={f.id} href={`/colis/photo/${f.id}?colis=${k.parcel_id}`} target="_blank" rel="noreferrer" className="underline">Photo {i + 1} ({COLIS_PLACE_LABELS[f.place]})</a>)}</p>
               <div className="flex flex-wrap gap-2">
                 <input name="amount" type="number" min={1} placeholder="Indemnité (FCFA)" className="w-40 rounded border px-2 py-1" />

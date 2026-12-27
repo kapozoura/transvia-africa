@@ -3,6 +3,7 @@ import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import TicketScanner from "@/components/TicketScanner";
 import { ARRIVAL_LABELS } from "@/lib/colis";
+import SignaturePad from "@/components/SignaturePad";
 import { createClient } from "@/lib/supabase/server";
 import { BUS_DEPARTURE_LABELS, COLIS_PLACE_LABELS, COLIS_STATUS_LABELS, fmtDate } from "@/lib/roles";
 import { checkArrival, deliverParcel, giveBack, handOver, receiveParcel, takeBack } from "../actions";
@@ -60,7 +61,8 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
             {r.arrival_state !== "manquant" && (
               <form action={deliverParcel} className="flex flex-wrap items-center gap-2">{hidden}
                 <input name="otp" required inputMode="numeric" maxLength={6} aria-label="Code de retrait" placeholder="Code du destinataire" className={`${input} w-44`} />
-                <button className="rounded bg-green-600 px-3 py-1 font-bold text-white" type="submit">Remettre au destinataire</button>
+                <SignaturePad signer={r.recipient_name} />
+                <button className="rounded bg-green-600 px-3 py-2 font-bold text-white" type="submit">Remettre au destinataire</button>
               </form>
             )}
           </>

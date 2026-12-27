@@ -2,9 +2,11 @@ import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import PayBy from "@/components/PayBy";
 import { notFound } from "next/navigation";
+import FavPick from "@/components/FavPick";
 import HoldTimer from "@/components/HoldTimer";
 import SeatMap from "@/components/SeatMap";
 import type { BusInfo } from "@/lib/bus";
+import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
 import { fcfa } from "@/lib/roles";
 import { bookBus, hideComment, holdSeats, releaseSeats } from "../actions";
@@ -23,6 +25,7 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
   const [{ data: held }, { data: notes }] = await Promise.all([supabase.rpc("bus_my_hold", { p_departure: params.id }), supabase.rpc("bus_ratings_public", { p_departure: params.id })]);
   const hold = ((held ?? []) as { seats: number[]; expires_at: string }[])[0];
   const rating = ((notes ?? []) as { average: number; ratings: number; comments: Comment[] }[])[0];
+  const people = (hold ? await getFavorites() : []).filter((f) => f.kind === "personne");
   const seatPrice = hold ? hold.seats.reduce((s, n) => s + dep.price_fcfa + ([1, 0].includes(n % 4) ? 500 : 0), 0) : 0;
 
   return (
@@ -58,6 +61,7 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
                     <legend className="text-sm font-semibold">{`${tr("Siège", "Seat")} ${n}${[1, 0].includes(n % 4) ? tr(", fenêtre", ", window") : ""}`}</legend>
                     <input type="hidden" name="seat" value={n} />
                     <input name={`name_${i + 1}`} required aria-label={tr("Nom du voyageur", "Traveller's name")} placeholder={tr("Nom du voyageur", "Traveller's name")} className="min-w-0 flex-1 rounded border px-3 py-2" />
+                    <FavPick label={tr("Mes favoris", "My favourites")} items={people.map((p) => ({ id: p.id, label: p.name, values: { [`name_${i + 1}`]: p.name, [`phone_${i + 1}`]: p.phone ?? "" } }))} />
                     <input name={`phone_${i + 1}`} type="tel" aria-label={tr("Téléphone", "Phone")} placeholder={tr("Téléphone", "Phone")} className="w-40 rounded border px-3 py-2" />
                   </fieldset>
                 ))}

@@ -3,8 +3,8 @@ import VehicleDocuments from "@/components/VehicleDocuments";
 import { TEAM_LABELS, toLocalInput } from "@/lib/bus";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
-import { BUS_DEPARTURE_LABELS, CITIES, ROLE_STATUS, fcfa, fmtDate } from "@/lib/roles";
-import { addDriver, addTeam, addVehicle, assignDriver, cancelDeparture, publishDeparture, registerCompany, removeDriver, removeTeam, replyRating, saveCompany, setSales, updateDeparture } from "../actions";
+import { BUS_DEPARTURE_LABELS, CITIES, ROLE_STATUS, VTC_ZONES, fcfa, fmtDate } from "@/lib/roles";
+import { addDriver, addTeam, addVehicle, assignDriver, cancelDeparture, publishDeparture, registerCompany, removeDriver, removeTeam, replyRating, saveCompany, setSales, setStation, updateDeparture } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +37,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
       ])
     : [[] as Dep[], [] as Person[], undefined, [] as Vehicle[], [] as Doc[]];
   const ratings = manager ? (((await supabase.rpc("bus_company_ratings")).data ?? []) as Rating[]) : [];
+  const station = manager ? ((await supabase.rpc("bus_station_get")).data as string | null) : null;
   const drivers = people.filter((p) => p.kind === "chauffeur");
   const team = people.filter((p) => p.kind !== "chauffeur");
   const approved = cars.filter((v) => v.approved);
@@ -179,6 +180,11 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
               <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">Ajouter</button>
             </form>
           </section>
+          <form action={setStation} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
+            <h2 className="text-base font-bold">Gare d&apos;Abidjan</h2>
+            <p className="text-navy/70">Vos voyageurs peuvent réserver un VTC vers votre gare ou à l&apos;arrivée. Indiquez son quartier pour que le chauffeur aille au bon endroit.</p>
+            <div className="flex flex-wrap gap-2"><select name="zone" aria-label="Quartier de la gare" defaultValue={station ?? ""} className="rounded border px-2 py-2"><option value="">Non indiqué</option>{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">Enregistrer</button></div>
+          </form>
           <form action={saveCompany} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
             <h2 className="text-base font-bold">Fiche de la compagnie</h2>
             <p className="text-navy/70">Visible sur les billets de vos voyageurs.</p>

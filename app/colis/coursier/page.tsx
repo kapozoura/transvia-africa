@@ -3,6 +3,7 @@ import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import { LEG_FAILURES, VEHICLES, fmtSlot } from "@/lib/colis";
+import SignaturePad from "@/components/SignaturePad";
 import { createClient } from "@/lib/supabase/server";
 import { CITIES, COLIS_SERVICE_LABELS, ROLE_STATUS, VTC_ZONES, fcfa, fmtDate } from "@/lib/roles";
 import { courierOnline, deliverHome, failDelivery, giveBack, pickParcel, saveCourier, takeMission, untakeMission } from "../actions";
@@ -81,7 +82,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
                   : m.mode === "relais" ? <p className="font-semibold">Colis en main. Au point relais, la personne confirme la réception et vous êtes payé.</p>
                   : (
                   <>
-                    <form action={deliverHome} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label="Code du destinataire" placeholder="Code du destinataire" className={input} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Colis livré</button></form>
+                    <form action={deliverHome} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label="Code du destinataire" placeholder="Code du destinataire" className={input} /><SignaturePad signer={m.contact_name} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Colis livré</button></form>
                     {m.last_failure && <p className="font-semibold text-red-700">Passage {m.attempts} : {m.last_failure}</p>}
                     {m.status === "retour" ? <p className="font-semibold">Rapportez ce colis à la gare : l&apos;agent confirme et vous êtes payé.</p> : (
                       <form action={failDelivery} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} /><select name="reason" aria-label="Motif" className={input}>{Object.entries(LEG_FAILURES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><button className="rounded border border-red-600 px-3 py-2 font-bold text-red-700" type="submit">Livraison impossible</button></form>

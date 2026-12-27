@@ -1,6 +1,8 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
+import FavPick from "@/components/FavPick";
 import PayBy from "@/components/PayBy";
+import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import { smsLink, waLink } from "@/lib/phone";
@@ -41,6 +43,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
     const [card, pin, fee] = await Promise.all([supabase.rpc("vtc_ride_card", { p_ride: r.id }), supabase.rpc("vtc_my_pin", { p_ride: r.id }), supabase.rpc("vtc_cancel_fee", { p_ride: r.id })]);
     return { card: ((card.data ?? []) as Card[])[0], pin: (pin.data as string) ?? null, fee: fee.data as number | null };
   }));
+  const people = (await getFavorites()).filter((f) => f.kind === "personne");
   const immediate = open.some((r) => !r.scheduled_at);
 
   const { from, to, at } = searchParams;
@@ -121,6 +124,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
               <legend className="font-semibold">{tr("Pour qui ?", "Who is it for?")}</legend>
               <label className="mr-4"><input type="radio" name="who" value="moi" defaultChecked className="mr-2" />{tr("Moi", "Me")}</label>
               <label><input type="radio" name="who" value="autre" className="mr-2" />{tr("Un proche", "Someone else")}</label>
+              <FavPick label={tr("Mes favoris", "My favourites")} items={people.map((p) => ({ id: p.id, label: p.name, values: { name: p.name, phone: p.phone ?? "" } }))} />
               <div className="flex flex-wrap gap-2">
                 <input name="name" maxLength={60} aria-label={tr("Nom du proche", "Their name")} placeholder={tr("Nom du proche", "Their name")} className="min-w-0 flex-1 rounded border px-3 py-2" />
                 <input name="phone" type="tel" maxLength={22} aria-label={tr("Téléphone du proche", "Their phone")} placeholder={tr("Téléphone du proche", "Their phone")} className="min-w-0 flex-1 rounded border px-3 py-2" />

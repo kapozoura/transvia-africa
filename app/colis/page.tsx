@@ -1,5 +1,6 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
+import Signature, { type Signed } from "@/components/Signature";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
@@ -37,6 +38,8 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
     ]);
     return [p.id as string, { otp: otp.data as string | null, code: code.data as string | null, legs: (legs.data ?? []) as Leg[], photos: (photos.data ?? []) as Photo[] }] as const;
   })));
+  const { data: signedRows } = await supabase.rpc("colis_signature_list", { p_parcels: list.filter((p) => p.status === "livre").map((p) => p.id) });
+  const signed = new Map(((signedRows ?? []) as Signed[]).map((x) => [x.parcel_id, x]));
   const inGroup = (g: string | null) => (g ? list.filter((p) => p.group_id === g).length : 0);
   const origin = siteOrigin();
 
@@ -122,6 +125,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                 </div>
               ))}
 
+              {signed.has(p.id) && <Signature s={signed.get(p.id)!} />}
               {x && <ColisPhotos en={en} parcelId={p.id} photos={x.photos} />}
               <div className="flex flex-wrap items-center gap-3 text-sm">
                 {p.status === "enregistre" && <Link href={`/colis/etiquette/${p.id}`} className="font-semibold underline">{tr("Étiquette à coller", "Label to stick on")}</Link>}

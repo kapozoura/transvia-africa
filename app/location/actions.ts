@@ -56,6 +56,11 @@ export async function rateRental(formData: FormData) {
 }
 
 // ---- Loueur ----
+export async function retireVehicle(formData: FormData) {
+  const { error } = await createClient().rpc("rental_retire_vehicle", { p_vehicle: str(formData, "vehicle") });
+  if (error) done(OWNER, "error", frError(error));
+  done(OWNER, "ok", "Annonce retirée. Vos anciennes locations restent dans l'historique.");
+}
 export async function removeRentalPhoto(formData: FormData) {
   const path = str(formData, "from") === "admin" ? "/admin" : OWNER;
   const { error } = await createClient().rpc("rental_photo_remove", { p_photo: str(formData, "photo") });

@@ -4,6 +4,7 @@ import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import TicketScanner from "@/components/TicketScanner";
 import { RELAY_STATUS } from "@/lib/colis";
+import SignaturePad from "@/components/SignaturePad";
 import { createClient } from "@/lib/supabase/server";
 import { CITIES, ROLE_STATUS, VTC_ZONES, fmtDate } from "@/lib/roles";
 import { giveBack, handOver, openRelay, relayDeliver, relayReceive, saveRelay } from "../actions";
@@ -56,7 +57,7 @@ export default async function RelayPage({ searchParams }: { searchParams: { ref?
           ) : p.kind === "collecte" ? (
             p.leg_status === "prise" ? <form action={handOver}><input type="hidden" name="from" value="relais" /><input type="hidden" name="leg" value={p.leg_id} /><button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Remettre au coursier {p.courier}</button></form> : <p>En attente d&apos;un coursier. Départ de l&apos;autocar : {fmtDate(p.departs_at)}.</p>
           ) : (
-            <form action={relayDeliver} className="flex flex-wrap items-center gap-2"><input type="hidden" name="ref" value={p.ref} /><span>Pour <b>{p.who}</b></span><input name="otp" required inputMode="numeric" maxLength={6} aria-label="Code du destinataire" placeholder="Code du destinataire" className={input} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Colis remis</button></form>
+            <form action={relayDeliver} className="flex flex-wrap items-center gap-2"><input type="hidden" name="ref" value={p.ref} /><span>Pour <b>{p.who}</b></span><input name="otp" required inputMode="numeric" maxLength={6} aria-label="Code du destinataire" placeholder="Code du destinataire" className={input} /><SignaturePad signer={p.who} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Colis remis</button></form>
           )}
           <ColisPhotos parcelId={p.parcel_id} photos={photos.get(p.ref) ?? []} />
         </div>

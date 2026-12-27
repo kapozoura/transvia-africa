@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
+import FavPick from "@/components/FavPick";
 import PayBy from "@/components/PayBy";
 import FretNav from "@/components/FretNav";
 import { ClaimForm, RateForm } from "@/components/FretParts";
 import { frError } from "@/lib/errors";
 import { num, type Offer, type Shipment } from "@/lib/fret";
 import { CITIES, FRET_CARGO_LABELS, FRET_CLAIM_LABELS, FRET_CLAIM_STATUS, FRET_STATUS_LABELS, FRET_TRUCK_LABELS, dayPlus, fcfa } from "@/lib/roles";
+import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
 import { cancelMission, chooseOffer, createMission } from "./actions";
 
@@ -36,6 +38,7 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
     Promise.all(list.filter((m) => m.status === "disponible" && m.offers > 0).map(async (m) => [m.id, ((await supabase.rpc("fret_offer_list", { p_mission: m.id })).data ?? []) as Offer[]] as const)).then((x) => new Map(x)),
     Promise.all(list.filter((m) => m.carrier && m.status !== "annulee").map(async (m) => [m.id, ((await supabase.rpc("fret_photo_list", { p_mission: m.id })).data ?? []) as Photo[]] as const)).then((x) => new Map(x)),
   ]);
+  const people = (await getFavorites()).filter((f) => f.kind === "personne");
   const active = (m: Shipment) => ["disponible", "acceptee", "en_cours"].includes(m.status);
   return (
     <div className="space-y-5">
@@ -67,6 +70,7 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
             <select name="cargo" aria-label={tr("Type de marchandise", "Type of goods")} className="rounded border px-3 py-2">{Object.entries(FRET_CARGO_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
             <input name="description" required minLength={3} aria-label={tr("Nature de la marchandise", "Description of the goods")} placeholder={tr("Nature de la marchandise", "Description of the goods")} className="rounded border px-3 py-2" />
             <input name="volume" required inputMode="decimal" aria-label={tr("Volume en m³", "Volume in m³")} placeholder={tr("Volume estimé (m³)", "Estimated volume (m³)")} className="rounded border px-3 py-2" />
+            {people.length > 0 && <div className="sm:col-span-2"><FavPick label={tr("Destinataire favori", "Favourite recipient")} items={people.map((p) => ({ id: p.id, label: p.name, values: { recipient_name: p.name, recipient_phone: p.phone ?? "" } }))} /></div>}
             <input name="recipient_name" required aria-label={tr("Nom du destinataire", "Recipient's name")} placeholder={tr("Nom du destinataire", "Recipient's name")} className="rounded border px-3 py-2" />
             <input name="recipient_phone" required type="tel" aria-label={tr("Téléphone du destinataire", "Recipient's phone")} placeholder={tr("Téléphone du destinataire (10 chiffres)", "Recipient's phone (10 digits)")} className="rounded border px-3 py-2" />
           </div>

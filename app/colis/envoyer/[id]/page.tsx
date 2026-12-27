@@ -1,9 +1,11 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
+import FavPick from "@/components/FavPick";
 import PayBy from "@/components/PayBy";
 import { notFound } from "next/navigation";
 import PlaceFields from "@/components/PlaceFields";
 import type { Relay } from "@/lib/colis";
+import { getFavorites } from "@/lib/favoris";
 import { createClient } from "@/lib/supabase/server";
 import { COLIS_SERVICE_LABELS, COLIS_SIZE_LABELS, COLIS_TIER_LABELS, dayPlus, fcfa } from "@/lib/roles";
 import { createParcel } from "../../actions";
@@ -33,6 +35,9 @@ export default async function SendPage({ params, searchParams }: { params: { id:
   ]);
   const quote = (Array.isArray(q) ? q[0] : q) as { transport: number; insurance: number; total: number } | null;
   const fees = feeRows.reduce((a, b) => ({ domicile: a.domicile + b.domicile, relais: a.relais + b.relais }));
+  const favs = await getFavorites();
+  const people = favs.filter((f) => f.kind === "personne");
+  const places = favs.filter((f) => f.kind === "adresse");
   const many = items.length > 1;
 
   return (
@@ -69,11 +74,13 @@ export default async function SendPage({ params, searchParams }: { params: { id:
         <form action={createParcel} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
           <h2 className="font-bold">{tr("2. Collecte, livraison et destinataire", "2. Collection, delivery and recipient")}</h2>
           <input type="hidden" name="departure" value={dep.id} />{items.map((x, i) => <span key={i} hidden><input type="hidden" name="weight" value={x.weight} /><input type="hidden" name="size" value={x.size} /></span>)}<input type="hidden" name="service" value={service} /><input type="hidden" name="tier" value={tier} />
-          <PlaceFields en={en} prefix="pick" title={tr("Collecte", "Collection")} station={tr("Je dépose en gare", "I drop it at the station")} city={dep.origin} relays={(from ?? []) as Relay[]} fees={fees} min={dayPlus(0)} max={day(dep.departs_at)} contact={tr("Vous, sauf indication", "You, unless stated")} />
-          <PlaceFields en={en} prefix="deliv" title={tr("Livraison", "Delivery")} station={tr("Retrait en gare", "Collected at the station")} city={dep.destination} relays={(to ?? []) as Relay[]} fees={fees} min={day(dep.arrives_at)} max={day(dep.arrives_at, 7)} contact={tr("Le destinataire", "The recipient")} />
+          <PlaceFields en={en} places={places} prefix="pick" title={tr("Collecte", "Collection")} station={tr("Je dépose en gare", "I drop it at the station")} city={dep.origin} relays={(from ?? []) as Relay[]} fees={fees} min={dayPlus(0)} max={day(dep.departs_at)} contact={tr("Vous, sauf indication", "You, unless stated")} />
+          <PlaceFields en={en} places={places} prefix="deliv" title={tr("Livraison", "Delivery")} station={tr("Retrait en gare", "Collected at the station")} city={dep.destination} relays={(to ?? []) as Relay[]} fees={fees} min={day(dep.arrives_at)} max={day(dep.arrives_at, 7)} contact={tr("Le destinataire", "The recipient")} />
+          <FavPick label={tr("Destinataire favori", "Favourite recipient")} items={people.map((p) => ({ id: p.id, label: p.name, values: { recipient_name: p.name, recipient_phone: p.phone ?? "" } }))} />
           <input name="recipient_name" required minLength={2} aria-label={tr("Nom du destinataire", "Recipient's name")} placeholder={tr("Nom du destinataire", "Recipient's name")} className="w-full rounded border px-3 py-2" />
           <input name="recipient_phone" required type="tel" aria-label={tr("Téléphone du destinataire", "Recipient's phone")} placeholder={tr("Téléphone du destinataire (10 chiffres)", "Recipient's phone (10 digits)")} className="w-full rounded border px-3 py-2" />
           {items.map((_, i) => <input key={i} name="declared" type="number" required min={1000} step={500} aria-label={many ? `${tr("Valeur du colis", "Value of parcel")} ${i + 1}` : tr("Valeur du contenu", "Value of the contents")} placeholder={many ? `${tr("Valeur du colis", "Value of parcel")} ${i + 1} (FCFA)` : tr("Valeur du contenu (FCFA)", "Value of the contents (FCFA)")} className="w-full rounded border px-3 py-2" />)}
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="keep_fav" className="mt-1" />{tr("Garder ce destinataire dans mes favoris", "Keep this recipient in my favourites")}</label>
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="ack" required className="mt-1" />
             {many ? tr("Je certifie que ces colis ne contiennent", "I certify that these parcels contain") : tr("Je certifie que le colis ne contient", "I certify that the parcel contains")} {tr("ni explosif, ni produit inflammable, illicite ou dangereux.", "nothing explosive, flammable, illegal or dangerous.")}</label>
 <PayBy service="colis" />
