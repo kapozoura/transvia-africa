@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { frError } from "@/lib/errors";
 import { fcfa } from "@/lib/roles";
+import { unlockPin } from "@/lib/pin";
 import { createClient } from "@/lib/supabase/server";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -23,5 +24,9 @@ export async function setRole(f: FormData) { await call("corp_member_role", { p_
 export async function removeMember(f: FormData) { await call("fret_company_remove", { p_company: str(f, "company"), p_profile: str(f, "profile") }, "C'est fait. Ce qui est déjà réservé continue."); }
 export async function askFret(f: FormData) { await call("corp_ask_fret", { p_company: str(f, "company"), p_amount: num(f, "amount"), p_reason: str(f, "reason") }, "Demande envoyée. Vous serez prévenu de la réponse."); }
 export async function decide(f: FormData) { const y = str(f, "answer") === "oui"; await call("corp_decide", { p_request: str(f, "request"), p_accept: y, p_note: str(f, "note") || null }, y ? "Accord donné : la personne a 48 h pour confirmer." : "Demande refusée."); }
-export async function confirmApproval(f: FormData) { await call("corp_use", { p_request: str(f, "request") }, (d) => { const r = d as { label: string; amount: number }; return `C'est réservé : ${r.label}, ${fcfa(r.amount)} payés par votre entreprise.`; }); }
+export async function confirmApproval(f: FormData) {
+  const wrong = await unlockPin(f);
+  if (wrong) redirect(`/entreprise?error=${encodeURIComponent(wrong)}`);
+  await call("corp_use", { p_request: str(f, "request") }, (d) => { const r = d as { label: string; amount: number }; return `C'est réservé : ${r.label}, ${fcfa(r.amount)} payés par votre entreprise.`; });
+}
 export async function cancelRequest(f: FormData) { await call("corp_request_cancel", { p_request: str(f, "request") }, "Demande annulée."); }

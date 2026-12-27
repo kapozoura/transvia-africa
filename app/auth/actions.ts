@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { deviceInfo } from "@/lib/device";
 import { frError, safeNext } from "@/lib/errors";
 import { getT } from "@/lib/i18n";
 import { TERMS_VERSION } from "@/lib/roles";
@@ -45,8 +46,10 @@ export async function signIn(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const next = safeNext(String(formData.get("next") ?? ""));
-  const { error } = await createClient().auth.signInWithPassword({ email, password });
+  const supabase = createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) back(`/auth/login?next=${encodeURIComponent(next)}`, error.code === "invalid_credentials" ? t("E-mail ou mot de passe incorrect.", "Wrong e-mail or password.") : frError(error));
+  await supabase.rpc("sec_login_note", deviceInfo()); // historique des connexions : un échec ici ne bloque pas l'entrée
   redirect(next);
 }
 

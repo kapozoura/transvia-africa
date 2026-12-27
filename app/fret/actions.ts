@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { fcfa } from "@/lib/roles";
+import { unlockPin } from "@/lib/pin";
 import { createClient } from "@/lib/supabase/server";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -31,10 +32,16 @@ export async function createMission(f: FormData) {
     revalidatePath("/fret");
     redirect(`/fret?${error ? "error" : "ok"}=${encodeURIComponent(error ?? `${note} L'argent est gardé jusqu'à la livraison. Donnez le code de livraison à votre destinataire.`)}`);
   }
+  const wrong = await unlockPin(f);
+  if (wrong) redirect(`/fret?error=${encodeURIComponent(wrong)}`);
   await call("/fret", "fret_create", args, offers ? "Demande publiée. Vous serez prévenu à chaque offre ; vous payez en choisissant." : "Demande publiée et payée : l'argent est gardé jusqu'à la livraison. Donnez le code à votre destinataire.");
 }
 export async function cancelMission(f: FormData) { await call("/fret", "fret_cancel", { p_mission: str(f, "mission") }, (n) => (Number(n) > 0 ? `Demande annulée. Remboursement : ${fcfa(Number(n))}.` : "Demande annulée.")); }
-export async function chooseOffer(f: FormData) { await call("/fret", "fret_choose", { p_offer: str(f, "offer") }, "Offre choisie et payée. L'argent est gardé jusqu'à la livraison."); }
+export async function chooseOffer(f: FormData) {
+  const wrong = await unlockPin(f);
+  if (wrong) redirect(`/fret?error=${encodeURIComponent(wrong)}`);
+  await call("/fret", "fret_choose", { p_offer: str(f, "offer") }, "Offre choisie et payée. L'argent est gardé jusqu'à la livraison.");
+}
 export async function rateMission(f: FormData) { await call(back(f), "fret_rate", { p_mission: str(f, "mission"), p_stars: num(f, "stars"), p_comment: str(f, "comment") }, "Merci pour votre note."); }
 export async function openClaim(f: FormData) { await call(back(f), "fret_claim", { p_mission: str(f, "mission"), p_kind: str(f, "kind"), p_description: str(f, "description") }, (r) => `Litige ${r} enregistré : l'équipe Transvia vous répondra.`); }
 
@@ -62,3 +69,8 @@ export async function saveFleet(f: FormData) { await call("/fret/flotte", "fret_
 export async function inviteDriver(f: FormData) { await call("/fret/flotte", "fret_driver_invite", { p_email: str(f, "email") }, "Proposition envoyée au chauffeur."); }
 export async function endDriver(f: FormData) { await call(back(f), "fret_driver_end", { p_fleet: str(f, "fleet"), p_driver: str(f, "driver") }, "Collaboration terminée."); }
 export async function answerFleet(f: FormData) { const y = str(f, "answer") === "oui"; await call("/fret/chauffeur", "fret_driver_answer", { p_fleet: str(f, "fleet"), p_accept: y }, y ? "Vous faites partie de cette flotte." : "Proposition refusée."); }
+
+// ---- Entretien des camions ----
+export async function addTruckCare(f: FormData) { await call(back(f), "fret_maint_add", { p_truck: str(f, "truck"), p_kind: str(f, "kind"), p_due: str(f, "due") || null, p_cost: num(f, "cost") ?? 0, p_note: str(f, "note") }, "Entretien programmé."); }
+export async function doneTruckCare(f: FormData) { await call(back(f), "fret_maint_done", { p_id: str(f, "id"), p_done: str(f, "done") || null, p_cost: num(f, "cost") ?? 0 }, "Entretien effectué."); }
+export async function deleteTruckCare(f: FormData) { await call(back(f), "fret_maint_delete", { p_id: str(f, "id") }, "Entretien supprimé."); }

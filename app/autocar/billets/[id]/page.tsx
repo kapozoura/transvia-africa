@@ -10,7 +10,7 @@ import StarPick from "@/components/StarPick";
 import { siteOrigin, type BusBooking, type BusTicket } from "@/lib/bus";
 import { createClient } from "@/lib/supabase/server";
 import { BUS_BOOKING_LABELS, fcfa } from "@/lib/roles";
-import { rateBus } from "../../actions";
+import { declareLostBus, rateBus } from "../../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Billet Autocar — Transvia Africa" };
@@ -25,6 +25,9 @@ export default async function BilletPage({ params, searchParams }: { params: { i
   const tickets = (rows ?? []) as BusTicket[];
   const { data: mark } = await supabase.rpc("bus_my_rating", { p_booking: b.id });
   const rated = ((mark ?? []) as { stars: number; comment: string; reply: string | null }[])[0];
+  const [{ data: place }, { data: lostRows }] = await Promise.all([supabase.from("bus_departures").select("quay").eq("id", b.departure_id).maybeSingle(), supabase.rpc("bus_lost_mine", { p_booking: b.id })]);
+  const lost = (lostRows ?? []) as { id: string; description: string; status: string; answer: string | null }[];
+  const travelled = ["embarque", "arrive"].includes(b.status) && Date.parse(b.arrives_at) > Date.now() - 30 * 86400000;
   const usable = ["confirme", "embarque"].includes(b.status);
   const origin = siteOrigin();
   return (
@@ -39,6 +42,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
       <section className="space-y-1 rounded-xl bg-white p-4 shadow-sm">
         <h1 className="text-2xl font-extrabold">{b.origin} → {b.destination}</h1>
         <p className="font-semibold">{fmtDate(b.departs_at)}{b.delay_min > 0 ? ` ${tr("(retard annoncé +", "(delay announced +")}${b.delay_min} min)` : ""}</p>
+        {usable && place?.quay && <p className="w-fit rounded bg-amber/20 px-3 py-2 text-lg font-extrabold">{tr("Quai", "Platform")} {place.quay}</p>}
         <p className="text-sm">{tr("Arrivée prévue :", "Expected arrival:")} {fmtDate(b.arrives_at)}{tr(". Heure d'Abidjan.", ". Abidjan time.")}</p>
         <p className="text-sm">{b.company}{b.phone ? ` · ${b.phone}` : ""}{b.address ? ` · ${b.address}` : ""}</p>
         <p className="text-sm">{tr("Autocar", "Coach")} {b.vehicle}, {b.plate} {tr("· Référence", "· Reference")} <b>{b.ref}</b> · <b>{tx(BUS_BOOKING_LABELS[b.status])}</b></p>
@@ -67,6 +71,13 @@ export default async function BilletPage({ params, searchParams }: { params: { i
               <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Envoyer ma note", "Send my rating")}</button>
             </form>
           )}
+        </section>
+      )}
+      {(lost.length > 0 || travelled) && (
+        <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm print:hidden">
+          <h2 className="font-bold">{tr("Objet perdu", "Lost item")}</h2>
+          {lost.map((o) => <p key={o.id} className="rounded bg-sand p-2"><b>{o.description}</b> · {o.status === "declare" ? tr("la compagnie cherche", "the company is looking") : o.status === "retrouve" ? tr("retrouvé", "found") : o.status === "rendu" ? tr("rendu", "returned") : tr("pas trouvé", "not found")}{o.answer ? ` : ${o.answer}` : ""}</p>)}
+          {travelled && lost.length < 3 && <details><summary className="cursor-pointer font-semibold underline">{tr("Vous avez oublié quelque chose dans l'autocar ?", "Left something on the coach?")}</summary><form action={declareLostBus} className="mt-2 flex flex-wrap gap-2"><input type="hidden" name="booking" value={b.id} /><input name="description" required minLength={5} maxLength={300} aria-label={tr("Description de l'objet", "Description of the item")} placeholder={tr("Décrivez l'objet et l'endroit", "Describe the item and where it was")} className="min-w-0 flex-1 rounded border px-3 py-2" /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Déclarer", "Report it")}</button></form></details>}
         </section>
       )}
       <section className="rounded-xl bg-white p-4 text-sm shadow-sm">

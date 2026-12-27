@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
+import { unlockPin } from "@/lib/pin";
 import { createClient } from "@/lib/supabase/server";
 import { toIsoZ } from "@/lib/roles";
 
@@ -74,6 +75,8 @@ export async function cancelBusBooking(formData: FormData) {
 export async function changeBusBooking(formData: FormData) {
   const id = str(formData, "booking");
   const seats = formData.getAll("seat").map(Number);
+  const wrong = await unlockPin(formData);
+  if (wrong) done(`/autocar/billets/${id}/modifier`, "error", wrong);
   const { error } = await createClient().rpc("bus_change", { p_booking: id, p_departure: str(formData, "dep"), p_seats: seats, p_expected: Number(formData.get("expected")) });
   revalidatePath("/autocar/billets");
   if (error) done(`/autocar/billets/${id}/modifier`, "error", frError(error));
@@ -183,4 +186,22 @@ export async function completeDeparture(formData: FormData) {
   revalidatePath("/autocar/chauffeur");
   if (error) done("/autocar/chauffeur", "error", frError(error));
   done("/autocar/chauffeur", "ok", `Arrivée enregistrée. ${data} FCFA versés à la compagnie (commission Transvia de 8 % déduite).`);
+}
+
+// ---- Quais et objets trouvés ----
+async function station(fn: string, args: Record<string, unknown>, ok: string | ((n: number) => string)): Promise<never> {
+  const { data, error } = await createClient().rpc(fn, args);
+  revalidatePath("/autocar/gare");
+  if (error) done("/autocar/gare", "error", frError(error));
+  done("/autocar/gare", "ok", typeof ok === "string" ? ok : ok(Number(data ?? 0)));
+}
+export async function setQuay(f: FormData) { await station("bus_set_quay", { p_departure: str(f, "departure"), p_quay: str(f, "quay") }, (n) => (n > 0 ? `Quai annoncé : ${n} réservation(s) prévenue(s).` : "Quai enregistré.")); }
+export async function addFound(f: FormData) { await station("bus_lost_found", { p_description: str(f, "description"), p_shelf: str(f, "shelf") }, "Objet enregistré."); }
+export async function answerLostBus(f: FormData) { await station("bus_lost_answer", { p_id: str(f, "id"), p_found: f.get("answer") === "oui", p_note: str(f, "note"), p_shelf: str(f, "shelf") }, "Réponse envoyée au voyageur."); }
+export async function returnLostBus(f: FormData) { await station("bus_lost_returned", { p_id: str(f, "id"), p_to: str(f, "to") }, "Objet rendu."); }
+export async function declareLostBus(f: FormData) {
+  const path = `/autocar/billets/${str(f, "booking")}`;
+  const { error } = await createClient().rpc("bus_lost_declare", { p_booking: str(f, "booking"), p_description: str(f, "description") });
+  if (error) done(path, "error", frError(error));
+  done(path, "ok", "Objet déclaré : la compagnie est prévenue.");
 }

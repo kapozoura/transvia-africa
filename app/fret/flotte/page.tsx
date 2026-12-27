@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import type { Photo } from "@/components/ColisPhotos";
+import FretMaintenance from "@/components/FretMaintenance";
 import FretNav from "@/components/FretNav";
 import { JobCard, OpenList, TruckList, driverChoices } from "@/components/FretParts";
 import { monthRange } from "@/lib/csv";
@@ -88,6 +89,7 @@ export default async function FretFleetPage({ searchParams }: { searchParams: { 
       </section>
 
       <TruckList trucks={trucks} docs={docs} from={HERE} money />
+      <FretMaintenance trucks={trucks} from={HERE} />
       {past.length > 0 && <details className="space-y-3"><summary className="cursor-pointer font-bold">Missions terminées, 30 derniers jours ({past.length})</summary>{past.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</details>}
     </div>
   );

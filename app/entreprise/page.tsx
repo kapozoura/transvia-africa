@@ -4,6 +4,7 @@ import { CORP_ROLES, REQUEST_STATUS, type Account, type CorpRequest, type CorpTo
 import { monthRange } from "@/lib/csv";
 import { SERVICE_LABELS, sum } from "@/lib/pilotage";
 import { dayPlus, fcfa, fmtDate } from "@/lib/roles";
+import PinField from "@/components/PinField";
 import { createClient } from "@/lib/supabase/server";
 import { answerCompany, askFret, cancelRequest, decide, inviteMember, removeMember, saveCompany, saveRules, setCap, setRole, confirmApproval } from "./actions";
 
@@ -106,7 +107,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
               <p>{r.mine ? "" : `${r.who} · `}{r.label} · <b>{fcfa(r.amount_fcfa)}</b> · {REQUEST_STATUS[r.status]}{r.note ? ` : ${r.note}` : ""}<br /><span className="text-navy/60">{r.company}, {fmtDate(r.created_at)}</span></p>
               {r.mine && ["attente", "accordee"].includes(r.status) && (
                 <div className="flex flex-wrap gap-2">
-                  {r.usable && <form action={confirmApproval}><input type="hidden" name="request" value={r.id} /><button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">Confirmer et réserver</button></form>}
+                  {r.usable && <form action={confirmApproval} className="flex flex-wrap items-center gap-2"><input type="hidden" name="request" value={r.id} /><PinField /><button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">Confirmer et réserver</button></form>}
                   {r.service === "fret" && r.status === "accordee" && <Link href="/fret" className="rounded bg-amber px-3 py-2 font-bold text-navy">Expédier</Link>}
                   <form action={cancelRequest}><input type="hidden" name="request" value={r.id} /><button className={light} type="submit">Annuler</button></form>
                 </div>

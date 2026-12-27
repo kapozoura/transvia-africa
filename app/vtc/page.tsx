@@ -61,7 +61,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
       {open.length > 0 && quotes.length === 0 && <AutoRefresh />}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">{tr("VTC", "City ride")}</h1>
-        <div className="flex gap-3 text-sm font-semibold"><Link href="/vtc/chauffeur" className="underline">{tr("Espace chauffeur", "Driver area")}</Link><Link href="/vtc/flotte" className="underline">{tr("Espace flotte", "Fleet area")}</Link></div>
+        <div className="flex flex-wrap gap-3 text-sm font-semibold"><Link href="/vtc/series" className="underline">{tr("Course qui se répète", "Repeating ride")}</Link><Link href="/vtc/chauffeur" className="underline">{tr("Espace chauffeur", "Driver area")}</Link><Link href="/vtc/flotte" className="underline">{tr("Espace flotte", "Fleet area")}</Link></div>
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}

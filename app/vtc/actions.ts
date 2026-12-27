@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { buy } from "@/lib/corp";
 import { frError } from "@/lib/errors";
 import { toIsoZ } from "@/lib/roles";
+import { unlockPin } from "@/lib/pin";
 import { createClient } from "@/lib/supabase/server";
 
 function done(path: string, key: "ok" | "error", msg: string): never {
@@ -103,6 +104,22 @@ export async function leaveVehicle(f: FormData) { await call(D, "vtc_assignment_
 export async function answerLost(f: FormData) { await call(D, "vtc_lost_answer", { p_id: str(f, "id"), p_found: f.get("answer") === "oui", p_note: str(f, "note") }, "Réponse envoyée au passager."); }
 export async function declareLost(f: FormData) { await call("/vtc", "vtc_lost_declare", { p_ride: str(f, "ride"), p_description: str(f, "description") }, "Objet déclaré : le chauffeur est prévenu."); }
 export async function returnedLost(f: FormData) { await call("/vtc", "vtc_lost_returned", { p_id: str(f, "id") }, "Merci : l'objet est marqué comme rendu."); }
+
+// ---- Courses répétées ----
+const S = "/vtc/series";
+export async function createSeries(f: FormData) {
+  const wrong = await unlockPin(f);
+  if (wrong) done(S, "error", wrong);
+  const { data, error } = await createClient().rpc("vtc_series_create", {
+    p_pickup: str(f, "pickup"), p_dropoff: str(f, "dropoff"), p_category: str(f, "category"), p_stops: [str(f, "stop")].filter(Boolean), p_days: f.getAll("day").map(Number), p_time: str(f, "time") || null,
+    p_start: str(f, "start") || null, p_end: str(f, "end") || null, p_name: str(f, "name") || null, p_phone: str(f, "phone") || null,
+  });
+  revalidatePath(S);
+  if (error) done(S, "error", frError(error));
+  const n = (data as { booked: number }).booked;
+  done(S, "ok", n > 0 ? `C'est programmé. ${n} course(s) déjà réservée(s) et payée(s).` : "C'est programmé. Chaque course sera réservée et payée 48 heures avant.");
+}
+export async function stopSeries(f: FormData) { await call(S, "vtc_series_stop", { p_series: str(f, "id"), p_cancel: f.get("cancel") === "on" }, (n) => (n > 0 ? `Arrêté : ${n} course(s) annulée(s) et remboursée(s) selon les règles du VTC.` : "Arrêté.")); }
 
 // ---- Flotte ----
 export async function saveFleet(f: FormData) { await call(F, "vtc_fleet_save", { p_name: str(f, "name") }, "Nom de la flotte enregistré."); }

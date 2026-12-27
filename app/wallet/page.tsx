@@ -1,3 +1,4 @@
+import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { fcfa } from "@/lib/roles";
@@ -6,6 +7,7 @@ import { topUp } from "@/app/compte/actions";
 export const dynamic = "force-dynamic";
 
 export default async function WalletPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
+  const { tr, tx } = getTr();
   const supabase = createClient();
   const {
     data: { user },
@@ -20,28 +22,28 @@ export default async function WalletPage({ searchParams }: { searchParams: { ok?
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">Mon Wallet</h1>
-      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
-      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
+      <h1 className="text-2xl font-extrabold">{tr("Mon Wallet", "My Wallet")}</h1>
+      {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
+      {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       <section className="rounded-2xl bg-navy p-5 text-white">
-        <p className="text-sm text-white/70">Solde</p>
+        <p className="text-sm text-white/70">{tr("Solde", "Balance")}</p>
         <p className="text-3xl font-extrabold">{fcfa(wallet?.balance_fcfa)}</p>
         <form action={topUp} className="mt-3 flex gap-2">
           <input name="amount" type="number" min={1000} max={100000} step={500} defaultValue={5000} className="w-32 rounded px-2 py-1 text-navy" />
-          <button className="rounded bg-amber px-3 py-1 font-bold text-navy" type="submit">Recharger (simulation)</button>
+          <button className="rounded bg-amber px-3 py-1 font-bold text-navy" type="submit">{tr("Recharger (simulation)", "Top up (simulation)")}</button>
         </form>
-        <p className="mt-2 text-xs text-white/60">Recharge de démonstration : aucun paiement réel (Mobile Money à venir).</p>
+        <p className="mt-2 text-xs text-white/60">{tr("Recharge de démonstration : aucun paiement réel (Mobile Money à venir).", "Demo top-up: no real payment (Mobile Money coming).")}</p>
       </section>
       <section className="rounded-xl bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-bold">Mouvements</h2>
-          <form action="/wallet/releve" className="flex flex-wrap items-center gap-2 text-sm"><label>Relevé du mois <input name="mois" type="month" required defaultValue={new Date().toISOString().slice(0, 7)} pattern="20[0-9]{2}-[0-9]{2}" placeholder="2026-12" className="rounded border px-2 py-1" /></label><button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">Télécharger</button></form>
+          <h2 className="font-bold">{tr("Mouvements", "Transactions")}</h2>
+          <form action="/wallet/releve" className="flex flex-wrap items-center gap-2 text-sm"><label>{tr("Relevé du mois", "Statement for")} <input name="mois" type="month" required defaultValue={new Date().toISOString().slice(0, 7)} pattern="20[0-9]{2}-[0-9]{2}" placeholder="2026-12" className="rounded border px-2 py-1" /></label><button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Télécharger", "Download")}</button></form>
         </div>
-        {(entries ?? []).length === 0 && <p className="mt-2 text-sm text-navy/60">Aucun mouvement.</p>}
+        {(entries ?? []).length === 0 && <p className="mt-2 text-sm text-navy/60">{tr("Aucun mouvement.", "No transaction yet.")}</p>}
         <ul className="mt-2 divide-y text-sm">
           {(entries ?? []).map((e) => (
             <li key={e.id} className="flex justify-between py-2">
-              <span>{e.label} <span className="text-xs text-navy/50">· {new Date(e.created_at).toLocaleDateString("fr-FR", { timeZone: "Africa/Abidjan" })} · <Link href={`/wallet/recu/${e.id}`} className="underline">Reçu</Link></span></span>
+              <span>{e.label} <span className="text-xs text-navy/50">· {new Date(e.created_at).toLocaleDateString("fr-FR", { timeZone: "Africa/Abidjan" })} · <Link href={`/wallet/recu/${e.id}`} className="underline">{tr("Reçu", "Receipt")}</Link></span></span>
               <span className={e.amount_fcfa < 0 ? "font-bold text-red-700" : "font-bold text-green-700"}>{fcfa(e.amount_fcfa)}</span>
             </li>
           ))}

@@ -1,6 +1,7 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import PinField from "@/components/PinField";
 import SeatMap from "@/components/SeatMap";
 import type { BusBooking, BusInfo, BusTicket } from "@/lib/bus";
 import { frError } from "@/lib/errors";
@@ -59,6 +60,7 @@ export default async function ModifierPage({ params, searchParams }: { params: {
             <p className="text-sm">{tr("Frais de modification :", "Change fee:")} {fcfa(q.fee)}{tr(". Différence de prix :", ". Price difference:")} {q.diff > 0 ? "+" : ""}{fcfa(q.diff)}.</p>
             <p className="font-bold">{pay > 0 ? `${tr("À payer avec votre Wallet :", "To pay with your Wallet:")} ${fcfa(pay)}` : pay < 0 ? `${tr("Remboursé sur votre Wallet :", "Refunded to your Wallet:")} ${fcfa(-pay)}` : tr("Rien à payer", "Nothing to pay")}</p>
             <p className="text-sm text-navy/70">{tr("Vos anciens QR codes ne marcheront plus : utilisez les nouveaux.", "Your old QR codes will stop working: use the new ones.")}</p>
+            {pay > 0 && <PinField />}
             <div className="flex flex-wrap items-center gap-3"><button className="rounded bg-amber px-5 py-2 font-bold text-navy" type="submit">{tr("Confirmer la modification", "Confirm the change")}</button><Link href={`${path}?dep=${d.id}`} className="text-sm font-semibold underline">{tr("Choisir d'autres sièges", "Choose other seats")}</Link></div>
           </form>
         ) : (

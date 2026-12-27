@@ -4,6 +4,7 @@ import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import FavPick from "@/components/FavPick";
+import PinField from "@/components/PinField";
 import PayBy from "@/components/PayBy";
 import FretNav from "@/components/FretNav";
 import { ClaimForm, RateForm } from "@/components/FretParts";
@@ -104,6 +105,7 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
                 <input type="hidden" name="offer" value={o.id} />
                 <div><p><b className="text-base">{fcfa(o.price_fcfa)}</b> · {o.carrier}{o.fleet ? tr(" (entreprise)", " (company)") : ""} · {starsText(o.stars, o.ratings)}</p>
                   <p>{o.truck} · {o.delivered} {tr("livraison(s) sur Transvia", "delivery(ies) on Transvia")}{o.dropped > 0 ? ` · ${o.dropped} ${tr("désistement(s) en 6 mois", "withdrawal(s) in 6 months")}` : ""}</p>{o.note && <p className="text-navy/70">« {o.note} »</p>}</div>
+                <PinField />
                 <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Choisir et payer", "Choose and pay")}</button>
               </form>
             ))}

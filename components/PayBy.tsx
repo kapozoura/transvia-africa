@@ -1,5 +1,6 @@
 import { getTr } from "@/lib/langue";
 import { fcfa } from "@/lib/roles";
+import PinField from "@/components/PinField";
 import { createClient } from "@/lib/supabase/server";
 
 type Choice = { id: string; name: string; left_fcfa: number | null; threshold_fcfa: number | null };
@@ -18,6 +19,7 @@ export default async function PayBy({ service, reason = true }: { service: strin
           {reason && <input name="corp_reason" maxLength={200} aria-label={tr("Motif pour l'entreprise", "Reason for the company")} placeholder={tr("Motif pour l'entreprise (facultatif)", "Reason for the company (optional)")} className="min-w-0 flex-1 rounded border px-2 py-2" />}
         </div>
       )}
+      <PinField />
       {limits.map((c) => <p key={c.id} className="text-xs text-navy/70">{c.name} {tr(": au-dessus de", ": above")} {fcfa(c.threshold_fcfa)}{tr(", il faut un accord", ", approval is needed")}{reason ? tr(". Votre demande sera envoyée, sans rien réserver.", ". Your request will be sent, nothing is booked yet.") : tr(", à demander avant depuis la page Entreprise.", ", to request first from the Company page.")}</p>)}
     </div>
   );

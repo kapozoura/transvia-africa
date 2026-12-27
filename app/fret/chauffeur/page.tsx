@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import type { Photo } from "@/components/ColisPhotos";
+import FretMaintenance from "@/components/FretMaintenance";
 import FretNav from "@/components/FretNav";
 import { JobCard, OpenList, TruckList } from "@/components/FretParts";
 import { DOC_COLUMNS, type Doc } from "@/lib/documents";
@@ -56,6 +57,7 @@ export default async function FretDriverPage({ searchParams }: { searchParams: {
       {driver && <section className="space-y-3"><h2 className="font-bold">Mes missions ({active.length})</h2>{active.length === 0 && <p className="text-sm text-navy/60">Aucune mission en ce moment.</p>}{active.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</section>}
       {own && <OpenList missions={open} from={HERE} />}
       {own && <TruckList trucks={trucks} docs={docs} from={HERE} money />}
+      {own && <FretMaintenance trucks={trucks} from={HERE} />}
       {own && (
         <section className="space-y-1 rounded-xl bg-white p-4 text-sm shadow-sm">
           <p>Votre note : <b>{starsText(stars?.stars ?? null, stars?.ratings ?? 0)}</b> · <a href={`/fret/releve?type=transporteur&mois=${today.slice(0, 7)}`} className="font-semibold underline">Télécharger mon relevé du mois</a></p>

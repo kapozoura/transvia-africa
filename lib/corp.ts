@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { frError } from "@/lib/errors";
 import { fcfa } from "@/lib/roles";
+import { unlockPin } from "@/lib/pin";
 import { createClient } from "@/lib/supabase/server";
 
 export type Account = { id: string; name: string; rccm: string | null; my_role: string; status: string; cap_fcfa: number | null; spent_fcfa: number; budget_fcfa: number | null; threshold_fcfa: number | null; services: string[]; total_fcfa: number | null; balance_fcfa: number | null };
@@ -13,6 +14,8 @@ export const REQUEST_STATUS: Record<string, string> = { attente: "En attente", a
 
 // Achat payé par le Wallet de la personne (avec un code promo ou non), ou par l'entreprise choisie dans PayBy. La base vérifie les règles et peut demander un accord.
 export async function buy(f: FormData, service: string, fn: string, args: Record<string, unknown>): Promise<{ data: unknown; error: string | null; note: string | null }> {
+  const wrong = await unlockPin(f);
+  if (wrong) return { data: null, error: wrong, note: null };
   const supabase = createClient();
   const company = String(f.get("company") ?? "");
   const promo = String(f.get("promo") ?? "").trim();

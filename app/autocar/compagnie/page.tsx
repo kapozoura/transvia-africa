@@ -51,7 +51,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">{space?.name ?? "Espace compagnie"}</h1>
-        <div className="flex gap-3 text-sm font-semibold"><Link href="/autocar/chauffeur" className="underline">Embarquement</Link><Link href="/colis/gare" className="underline">Colis en gare</Link></div>
+        <div className="flex gap-3 text-sm font-semibold"><Link href="/autocar/chauffeur" className="underline">Embarquement</Link>{space && <Link href="/autocar/gare" className="underline">Quais et objets trouvés</Link>}<Link href="/colis/gare" className="underline">Colis en gare</Link></div>
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
