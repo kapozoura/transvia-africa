@@ -71,7 +71,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
           <select name="to" aria-label={tr("Ville d'arrivée", "Arrival city")} defaultValue={searchParams.to ?? ""} className="rounded border px-2 py-2"><option value="">{tr("Arrivée (toutes)", "To (any city)")}</option><CityOptions places={places} /></select>
           <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Rechercher", "Search")}</button>
         </form>
-        {((deps ?? []) as Dep[]).length === 0 && <p className="text-sm text-navy/60">{tr("Aucun départ ouvert aux colis pour le moment (le dépôt ferme 1 h avant le départ).", "No departure open to parcels for now (drop-off closes 1 h before departure).")}</p>}
+        {((deps ?? []) as Dep[]).length === 0 && <p className="text-sm text-navy/70">{tr("Aucun départ ouvert aux colis pour le moment (le dépôt ferme 1 h avant le départ).", "No departure open to parcels for now (drop-off closes 1 h before departure).")}</p>}
         {((deps ?? []) as Dep[]).map((d) => (
           <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded border px-3 py-2 text-sm">
             <span><b>{d.origin} → {d.destination}</b> · {d.company_name} · {fmtDate(d.departs_at)}{d.delay_min > 0 ? ` ${tr("(retard +", "(delay +")}${d.delay_min} min)` : ""}</span>
@@ -82,7 +82,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
 
       <section className="space-y-3">
         <h2 className="font-bold">{tr("Mes colis", "My parcels")}</h2>
-        {list.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun colis.", "No parcel.")}</p>}
+        {list.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun colis.", "No parcel.")}</p>}
         {list.map((p) => {
           const mine = (claims ?? []).filter((k) => k.parcel_id === p.id);
           // Un colis remis peut être abîmé ou ouvert ; un colis en route peut être en retard ou perdu.
@@ -105,7 +105,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
               {x?.otp && !back && (
                 <div className="space-y-2 rounded bg-amber/20 p-2 text-sm">
                   <p>{tr("Code de retrait pour", "Collection code for")} {p.recipient_name} : <b className="text-lg tracking-widest">{x.otp}</b>{tr(". Seul le destinataire le donne, au moment où il reçoit le colis.", ". Only the recipient gives it, when they receive the parcel.")}</p>
-                  <p className="flex flex-wrap items-center gap-2">{tr("L'envoyer au destinataire :", "Send it to the recipient:")} <a href={waLink(p.recipient_phone, text)} target="_blank" rel="noreferrer" className="rounded bg-green-600 px-3 py-1 font-bold text-white">WhatsApp</a><a href={smsLink(p.recipient_phone, text)} className="rounded bg-navy px-3 py-1 font-bold text-white">SMS</a><a href={`/retrait#${p.ref}.${x.otp}`} target="_blank" rel="noreferrer" className="font-semibold underline">{tr("Voir son QR code", "See their QR code")}</a></p>
+                  <p className="flex flex-wrap items-center gap-2">{tr("L'envoyer au destinataire :", "Send it to the recipient:")} <a href={waLink(p.recipient_phone, text)} target="_blank" rel="noreferrer" className="rounded bg-green-700 px-3 py-1 font-bold text-white">WhatsApp</a><a href={smsLink(p.recipient_phone, text)} className="rounded bg-navy px-3 py-1 font-bold text-white">SMS</a><a href={`/retrait#${p.ref}.${x.otp}`} target="_blank" rel="noreferrer" className="font-semibold underline">{tr("Voir son QR code", "See their QR code")}</a></p>
                 </div>
               )}
               {back && <p className="rounded bg-amber/20 p-2 text-sm">{tr("Votre colis est", "Your parcel is")} {tx(COLIS_PLACE_LABELS[p.place])}{tr(". Récupérez-le en donnant le code", ". Get it back by giving the code")} <b className="text-lg tracking-widest">{x?.otp}</b> {tr("au moment où on vous le rend.", "when it is handed to you.")}</p>}
@@ -151,7 +151,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                     <select name="kind" aria-label={tr("Type de problème", "Type of problem")} className="rounded border px-2 py-1">{kinds.map((k) => <option key={k} value={k}>{tx(COLIS_CLAIM_LABELS[k])}</option>)}</select>
                     <input name="description" required minLength={5} aria-label={tr("Description", "Description")} placeholder={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 rounded border px-2 py-1" />
                     <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Envoyer", "Send")}</button>
-                    <span className="w-full text-xs text-navy/60">{tr("La compagnie, le coursier et le point relais qui ont eu le colis lisent votre description et peuvent répondre. Votre nom n'est pas affiché.", "The company, courier and pick-up point that handled the parcel read your description and can reply. Your name is not shown.")}</span>
+                    <span className="w-full text-xs text-navy/70">{tr("La compagnie, le coursier et le point relais qui ont eu le colis lisent votre description et peuvent répondre. Votre nom n'est pas affiché.", "The company, courier and pick-up point that handled the parcel read your description and can reply. Your name is not shown.")}</span>
                   </form>
                 </details>
               )}

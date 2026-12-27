@@ -85,7 +85,7 @@ export default async function SendPage({ params, searchParams }: { params: { id:
             {many ? tr("Je certifie que ces colis ne contiennent", "I certify that these parcels contain") : tr("Je certifie que le colis ne contient", "I certify that the parcel contains")} {tr("ni explosif, ni produit inflammable, illicite ou dangereux.", "nothing explosive, flammable, illegal or dangerous.")}</label>
 <PayBy service="colis" />
           <button className="w-full rounded bg-amber px-5 py-3 font-bold text-navy" type="submit">{tr("Payer", "Pay")}</button>
-          <p className="text-xs text-navy/60">{tr("Vous payez", "You pay")} {fcfa(quote.total)}{tr(", plus la collecte et la livraison si vous les choisissez. La collecte finit au moins 2 h avant le départ. Si aucun coursier n'est disponible, vous pouvez passer en gare et ce prix vous est rendu.", ", plus collection and delivery if you choose them. Collection ends at least 2 h before departure. If no courier is available, you can go to the station and that price is returned to you.")}</p>
+          <p className="text-xs text-navy/70">{tr("Vous payez", "You pay")} {fcfa(quote.total)}{tr(", plus la collecte et la livraison si vous les choisissez. La collecte finit au moins 2 h avant le départ. Si aucun coursier n'est disponible, vous pouvez passer en gare et ce prix vous est rendu.", ", plus collection and delivery if you choose them. Collection ends at least 2 h before departure. If no courier is available, you can go to the station and that price is returned to you.")}</p>
         </form>
       )}
     </div>

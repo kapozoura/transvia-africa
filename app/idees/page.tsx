@@ -29,7 +29,7 @@ export default async function IdeasPage({ searchParams }: { searchParams: { ok?:
         <label className="block font-semibold">{tr("Sujet", "Topic")}<select name="topic" className="mt-1 block w-full rounded border px-2 py-2 font-normal">{Object.entries(IDEA_TOPICS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select></label>
         <label className="block font-semibold">{tr("Votre idée", "Your idea")}<textarea name="body" required minLength={10} maxLength={600} rows={4} className="mt-1 block w-full rounded border px-3 py-2 font-normal" /></label>
         <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Envoyer", "Send")}</button>
-        <p className="text-xs text-navy/60">{tr("L'équipe lit chaque idée. Si elle la publie, les autres clients peuvent voter, sans voir votre nom. Un problème sur un voyage ? Utilisez plutôt la page Aide.", "The team reads every idea. If it is published, other customers can vote, without seeing your name. A problem with a trip? Use the Help page instead.")}</p>
+        <p className="text-xs text-navy/70">{tr("L'équipe lit chaque idée. Si elle la publie, les autres clients peuvent voter, sans voir votre nom. Un problème sur un voyage ? Utilisez plutôt la page Aide.", "The team reads every idea. If it is published, other customers can vote, without seeing your name. A problem with a trip? Use the Help page instead.")}</p>
       </form>
       {mine.length > 0 && <section className="space-y-3"><h2 className="font-bold">{tr("Mes idées", "My ideas")}</h2>{mine.map(card)}</section>}
       {others.length > 0 && <section className="space-y-3"><h2 className="font-bold">{tr("Idées des clients", "Customers' ideas")}</h2>{others.map(card)}</section>}

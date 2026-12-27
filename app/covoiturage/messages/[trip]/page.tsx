@@ -36,7 +36,7 @@ export default async function ThreadPage({ params, searchParams }: { params: { t
         {messages.length === 0 && <p>{tr("Aucun message.", "No message.")}</p>}
         {messages.map((m) => {
           const mine = m.from_driver === asDriver && !observer;
-          return <div key={m.id} className={`max-w-[85%] rounded-xl p-3 ${mine ? "ms-auto bg-amber/20" : "bg-sand"}`}><p className="whitespace-pre-wrap break-words">{m.body}</p><p className="mt-1 text-xs text-navy/60">{observer ? (m.from_driver ? tr("Conducteur · ", "Driver · ") : tr("Passager · ", "Passenger · ")) : ""}{fmtDate(m.created_at)}{mine && m.read_at ? tr(" · lu", " · read") : ""}</p></div>;
+          return <div key={m.id} className={`max-w-[85%] rounded-xl p-3 ${mine ? "ms-auto bg-amber/20" : "bg-sand"}`}><p className="whitespace-pre-wrap break-words">{m.body}</p><p className="mt-1 text-xs text-navy/70">{observer ? (m.from_driver ? tr("Conducteur · ", "Driver · ") : tr("Passager · ", "Passenger · ")) : ""}{fmtDate(m.created_at)}{mine && m.read_at ? tr(" · lu", " · read") : ""}</p></div>;
         })}
       </section>
       {!observer && (
@@ -46,7 +46,7 @@ export default async function ThreadPage({ params, searchParams }: { params: { t
           <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Envoyer", "Send")}</button>
         </form>
       )}
-      <p className="text-xs text-navy/60">{tr("Payez toujours par Transvia : hors du site, aucun remboursement n'est possible. Les numéros sont bloqués avant la confirmation. L'équipe ne lit une conversation que si un problème est signalé.", "Always pay through Transvia: outside the site, no refund is possible. Phone numbers are blocked before confirmation. The team only reads a conversation if a problem is reported.")}</p>
+      <p className="text-xs text-navy/70">{tr("Payez toujours par Transvia : hors du site, aucun remboursement n'est possible. Les numéros sont bloqués avant la confirmation. L'équipe ne lit une conversation que si un problème est signalé.", "Always pay through Transvia: outside the site, no refund is possible. Phone numbers are blocked before confirmation. The team only reads a conversation if a problem is reported.")}</p>
     </div>
   );
 }

@@ -3,6 +3,9 @@ import { toEn } from "@/lib/en";
 // Suite du dictionnaire anglais : libellés des espaces professionnels et messages de la base. Utilisé seulement par le serveur, pour ne pas alourdir les pages sur téléphone.
 // {} remplace une partie variable (un montant, un nom). Un texte absent reste en français.
 const MORE: Record<string, string> = {
+  "Votre identité est vérifiée : pour changer de nom, écrivez à l'équipe depuis la page Aide": "Your identity is checked: to change your name, write to the team from the Help page",
+  "Nom complet de 2 à 80 caractères": "Full name of 2 to 80 characters",
+  "Nom de ville trop long": "City name too long",
   "Compagnie": "Company",
   "Coursier": "Courier",
   "Expéditeur": "Sender",

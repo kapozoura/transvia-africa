@@ -89,7 +89,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
             )}
             {pin && r.status !== "demande" && r.passenger_name && card?.phone && (
               <p className="flex flex-wrap items-center gap-2 text-sm">{tr("Envoyer le code à", "Send the code to")} {r.passenger_name} :
-                <a href={waLink(card.phone, message)} target="_blank" rel="noreferrer" className="rounded bg-green-600 px-3 py-2 font-bold text-white">WhatsApp</a>
+                <a href={waLink(card.phone, message)} target="_blank" rel="noreferrer" className="rounded bg-green-700 px-3 py-2 font-bold text-white">WhatsApp</a>
                 <a href={smsLink(card.phone, message)} className="rounded bg-navy px-3 py-2 font-bold text-white">SMS</a>
               </p>
             )}
@@ -98,7 +98,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
               <form action={cancelRide}>
                 <input type="hidden" name="ride" value={r.id} />
                 <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">{tr("Annuler la course", "Cancel the ride")}</button>
-                <span className="ms-2 text-xs text-navy/60">{fee === 0 ? tr("Remboursement intégral", "Full refund") : `${tr("Frais de", "Fee of")} ${fcfa(fee)}`}{booked && fee === 0 ? tr(", gratuit jusqu'à 2 h avant", ", free up to 2 h before") : ""}</span>
+                <span className="ms-2 text-xs text-navy/70">{fee === 0 ? tr("Remboursement intégral", "Full refund") : `${tr("Frais de", "Fee of")} ${fcfa(fee)}`}{booked && fee === 0 ? tr(", gratuit jusqu'à 2 h avant", ", free up to 2 h before") : ""}</span>
               </form>
             )}
           </section>
@@ -135,18 +135,18 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
                 <input name="name" maxLength={60} aria-label={tr("Nom du proche", "Their name")} placeholder={tr("Nom du proche", "Their name")} className="min-w-0 flex-1 rounded border px-3 py-2" />
                 <input name="phone" type="tel" maxLength={22} aria-label={tr("Téléphone du proche", "Their phone")} placeholder={tr("Téléphone du proche", "Their phone")} className="min-w-0 flex-1 rounded border px-3 py-2" />
               </div>
-              <p className="text-xs text-navy/60">{tr("Pour un proche, le chauffeur voit son nom et son téléphone pendant la course seulement.", "For someone else, the driver sees their name and phone during the ride only.")}</p>
+              <p className="text-xs text-navy/70">{tr("Pour un proche, le chauffeur voit son nom et son téléphone pendant la course seulement.", "For someone else, the driver sees their name and phone during the ride only.")}</p>
             </fieldset>
 <PayBy service="vtc" />
             <button className="w-full rounded bg-amber px-4 py-3 font-bold text-navy" type="submit">{at ? tr("Programmer et payer", "Schedule and pay") : tr("Commander et payer", "Order and pay")}</button>
-            <p className="text-xs text-navy/60">{tr("Le prix est débité de votre Wallet et gardé jusqu'à l'arrivée.", "The price is taken from your Wallet and held until arrival.")} {at ? tr("Sans chauffeur 15 minutes avant l'heure, vous êtes remboursé en totalité.", "If there is no driver 15 minutes before the time, you get a full refund.") : tr("Sans chauffeur au bout de 10 minutes, vous êtes remboursé en totalité.", "If there is no driver after 10 minutes, you get a full refund.")}</p>
+            <p className="text-xs text-navy/70">{tr("Le prix est débité de votre Wallet et gardé jusqu'à l'arrivée.", "The price is taken from your Wallet and held until arrival.")} {at ? tr("Sans chauffeur 15 minutes avant l'heure, vous êtes remboursé en totalité.", "If there is no driver 15 minutes before the time, you get a full refund.") : tr("Sans chauffeur au bout de 10 minutes, vous êtes remboursé en totalité.", "If there is no driver after 10 minutes, you get a full refund.")}</p>
           </form>
         )}
       </section>
 
       <section className="space-y-2">
         <h2 className="font-bold">{tr("Mes courses passées", "My past rides")}</h2>
-        {past.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune course pour le moment.", "No ride yet.")}</p>}
+        {past.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune course pour le moment.", "No ride yet.")}</p>}
         {past.map((r) => {
           const items = lost.filter((o) => o.ride_id === r.id);
           const recent = r.status === "terminee" && Date.parse(r.ended_at ?? r.created_at) > Date.now() - 7 * 86400000;

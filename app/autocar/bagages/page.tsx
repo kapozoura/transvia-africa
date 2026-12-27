@@ -35,15 +35,15 @@ export default async function BagsPage({ searchParams }: { searchParams: { c?: s
       {code && !g && <p role="alert" className="rounded bg-red-600 p-4 text-lg font-bold text-white">{tr("Bagage inconnu", "Unknown bag")}<span className="block text-sm font-normal">{tr("Vérifiez que vous êtes connecté avec le bon compte.", "Make sure you are signed in with the right account.")}</span></p>}
       {g && (
         <section className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
-          <p className={`rounded p-3 text-center text-lg font-extrabold text-white ${g.state === "rendu" ? "bg-navy" : g.state === "a_rendre" ? "bg-green-600" : "bg-navy"}`}>{g.state === "a_rendre" ? tr("À rendre à son propriétaire", "To hand back to its owner") : state(Boolean(g.loaded_at), Boolean(g.returned_at))}</p>
+          <p className={`rounded p-3 text-center text-lg font-extrabold text-white ${g.state === "rendu" ? "bg-navy" : g.state === "a_rendre" ? "bg-green-700" : "bg-navy"}`}>{g.state === "a_rendre" ? tr("À rendre à son propriétaire", "To hand back to its owner") : state(Boolean(g.loaded_at), Boolean(g.returned_at))}</p>
           <p className="text-xl font-bold tracking-wide">{g.code}</p>
           <p>{g.names} · {g.ref}<span className="block text-sm">{g.origin} → {g.destination}, {fmtDate(g.departs_at)}</span></p>
-          {g.departure_status === "programme" && !g.loaded_at && !g.returned_at && <form action={loadBag}><input type="hidden" name="code" value={g.code} /><button className={`${wide} bg-green-600 text-white`} type="submit">{tr("Charger en soute", "Load into the hold")}</button></form>}
+          {g.departure_status === "programme" && !g.loaded_at && !g.returned_at && <form action={loadBag}><input type="hidden" name="code" value={g.code} /><button className={`${wide} bg-green-700 text-white`} type="submit">{tr("Charger en soute", "Load into the hold")}</button></form>}
           {!g.returned_at && g.departure_status !== "en_route" && (
             <form action={returnBag} className="space-y-2"><input type="hidden" name="code" value={g.code} />
               <label className="block text-sm font-semibold">{tr("Référence écrite sur le billet du voyageur", "Reference written on the traveller's ticket")}<input name="proof" required maxLength={200} autoComplete="off" autoCapitalize="characters" placeholder="TVB-…" className="mt-1 block w-full rounded border px-3 py-2 font-normal uppercase" /></label>
               <button className={`${wide} ${g.state === "a_rendre" ? "bg-amber text-navy" : "border"}`} type="submit">{tr("Rendre le bagage", "Hand back the bag")}</button>
-              <p className="text-xs text-navy/60">{tr("Demandez toujours le billet : sans la bonne référence, le bagage n'est pas rendu.", "Always ask for the ticket: without the right reference, the bag is not handed back.")}</p>
+              <p className="text-xs text-navy/70">{tr("Demandez toujours le billet : sans la bonne référence, le bagage n'est pas rendu.", "Always ask for the ticket: without the right reference, the bag is not handed back.")}</p>
             </form>
           )}
         </section>

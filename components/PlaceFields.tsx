@@ -45,7 +45,7 @@ export default function PlaceFields({ prefix, title, station, city, relays, fees
     <fieldset className="space-y-2 rounded border p-3">
       <legend className="px-1 font-bold">{title}, {city}</legend>
       {options.map(([k, l]) => (
-        <label key={k} className={`block text-sm ${k === "relais" && relays.length === 0 ? "text-navy/50" : ""}`}><input type="radio" name={`${prefix}_mode`} value={k} checked={mode === k} disabled={k === "relais" && relays.length === 0} onChange={() => setMode(k)} className="me-2" />{l}{k === "relais" && relays.length === 0 ? tr(" (aucun point relais ouvert dans cette ville)", " (no pick-up point open in this city)") : ""}</label>
+        <label key={k} className={`block text-sm ${k === "relais" && relays.length === 0 ? "text-navy/70" : ""}`}><input type="radio" name={`${prefix}_mode`} value={k} checked={mode === k} disabled={k === "relais" && relays.length === 0} onChange={() => setMode(k)} className="me-2" />{l}{k === "relais" && relays.length === 0 ? tr(" (aucun point relais ouvert dans cette ville)", " (no pick-up point open in this city)") : ""}</label>
       ))}
       {mode === "domicile" && <HomeFields prefix={prefix} city={city} min={min} max={max} contact={contact} places={places} />}
       {mode === "relais" && <select name={`${prefix}_relay`} aria-label={tr("Point relais", "Pick-up point")} className="w-full rounded border px-3 py-2 text-sm">{relays.map((r) => <option key={r.id} value={r.id}>{r.zone} : {r.name}, {r.address} ({r.hours})</option>)}</select>}

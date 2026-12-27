@@ -67,7 +67,7 @@ export default async function PilotagePage({ searchParams }: { searchParams: { d
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-navy/60">Montants en FCFA. « Payées » et « Volume » comptent le jour du paiement ; le reste compte le jour où l&apos;opération se termine. Les cautions de location ne sont pas dans le volume.</p>
+        <p className="mt-2 text-xs text-navy/70">Montants en FCFA. « Payées » et « Volume » comptent le jour du paiement ; le reste compte le jour où l&apos;opération se termine. Les cautions de location ne sont pas dans le volume.</p>
       </section>
 
       <section className="rounded-xl bg-white p-4 text-sm shadow-sm">
@@ -78,12 +78,12 @@ export default async function PilotagePage({ searchParams }: { searchParams: { d
             {c.services.length > 0 && <p className="text-xs text-navy/70">{c.services.map((x) => `${SERVICE_LABELS[x.service]} ${num(x.orders)}`).join(" · ")}</p>}
           </div>
         ))}
-        <p className="mt-2 text-xs text-navy/60">Le pays est celui de la ville de départ. Un compte compte dans le pays de la ville écrite dans son profil{unknown > 0 ? ` ; ${num(unknown)} compte(s) sans ville reconnue` : ""}. Les pays fermés et sans activité ne sont pas affichés.</p>
+        <p className="mt-2 text-xs text-navy/70">Le pays est celui de la ville de départ. Un compte compte dans le pays de la ville écrite dans son profil{unknown > 0 ? ` ; ${num(unknown)} compte(s) sans ville reconnue` : ""}. Les pays fermés et sans activité ne sont pas affichés.</p>
       </section>
 
       <section className="rounded-xl bg-white p-4 text-sm shadow-sm">
         <h2 className="text-base font-bold">Trajets les plus demandés</h2>
-        {(routes.data ?? []).length === 0 && <p className="mt-2 text-navy/60">Rien sur cette période.</p>}
+        {(routes.data ?? []).length === 0 && <p className="mt-2 text-navy/70">Rien sur cette période.</p>}
         {((routes.data ?? []) as { service: string; route: string; orders: number; volume_fcfa: number; cancelled: number }[]).map((r) => <p key={r.service + r.route} className="mt-2 flex flex-wrap justify-between gap-2 border-t pt-2"><span><b>{r.route}</b> · {SERVICE_LABELS[r.service]}</span><span className="tabular-nums">{num(r.orders)} opération(s) · {fcfa(r.volume_fcfa)}{r.cancelled ? ` · ${num(r.cancelled)} annulée(s)` : ""}</span></p>)}
       </section>
 
@@ -97,7 +97,7 @@ export default async function PilotagePage({ searchParams }: { searchParams: { d
       {seesAlerts && (
         <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
           <h2 className="text-base font-bold">Situations à regarder ({list.length})</h2>
-          <p className="text-navy/60">Ce ne sont pas des preuves : vérifiez avant de décider.</p>
+          <p className="text-navy/70">Ce ne sont pas des preuves : vérifiez avant de décider.</p>
           {list.map((a, i) => <p key={i} className="border-t pt-2"><b>{ALERTS[a.kind] ?? a.kind}</b> · <Link href={`/admin/utilisateurs?q=${encodeURIComponent(a.email)}`} className="underline">{a.full_name || a.email}</Link> · {a.detail}</p>)}
         </section>
       )}

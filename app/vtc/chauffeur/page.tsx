@@ -93,13 +93,13 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
               <form action={startRide} className="flex gap-2">
                 <input type="hidden" name="ride" value={ride.id} />
                 <input name="pin" required inputMode="numeric" maxLength={4} aria-label={tr("Code du passager", "Passenger's code")} placeholder={tr("Code du passager", "Passenger's code")} className="w-40 rounded border px-2 py-2" />
-                <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Démarrer", "Start")}</button>
+                <button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Démarrer", "Start")}</button>
               </form>
               <form action={driverCancel}><input type="hidden" name="ride" value={ride.id} /><button className="rounded border border-red-600 px-3 py-1 text-xs font-bold text-red-700" type="submit">{tr("Annuler (passager absent)", "Cancel (passenger not there)")}</button></form>
             </div>
           )}
           {ride.status === "en_cours" && (
-            <form action={completeRide}><input type="hidden" name="ride" value={ride.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Arrivée à destination", "Arrived at destination")}</button></form>
+            <form action={completeRide}><input type="hidden" name="ride" value={ride.id} /><button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Arrivée à destination", "Arrived at destination")}</button></form>
           )}
         </section>
       )}
@@ -114,13 +114,13 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
                 <p className="font-bold">{fmtDate(r.scheduled_at!)} <span className="font-normal">· {routeText(r)}</span></p>
                 <Traveller id={r.id} />
                 <div className="flex flex-wrap items-center gap-2">
-                  {min <= 90 ? <form action={launchRide}><input type="hidden" name="ride" value={r.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Je pars", "I'm leaving")}</button></form> : <span className="text-xs text-navy/60">{tr("« Je pars » s'ouvre 90 minutes avant.", "“I'm leaving” opens 90 minutes before.")}</span>}
+                  {min <= 90 ? <form action={launchRide}><input type="hidden" name="ride" value={r.id} /><button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Je pars", "I'm leaving")}</button></form> : <span className="text-xs text-navy/70">{tr("« Je pars » s'ouvre 90 minutes avant.", "“I'm leaving” opens 90 minutes before.")}</span>}
                   <form action={driverCancel}><input type="hidden" name="ride" value={r.id} /><button className="rounded border border-red-600 px-3 py-2 text-sm font-bold text-red-700" type="submit">{tr("Me désister", "Withdraw")}</button></form>
                 </div>
               </div>
             );
           })}
-          <p className="text-xs text-navy/60">{tr("Sans départ 15 minutes après l'heure prévue, la course est annulée et le passager remboursé.", "If you have not left 15 minutes after the planned time, the ride is cancelled and the passenger refunded.")}</p>
+          <p className="text-xs text-navy/70">{tr("Sans départ 15 minutes après l'heure prévue, la course est annulée et le passager remboursé.", "If you have not left 15 minutes after the planned time, the ride is cancelled and the passenger refunded.")}</p>
         </section>
       )}
 
@@ -129,7 +129,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
           <input type="hidden" name="id" value={v.assignment_id!} />
           <p><b>{v.fleet}</b> {tr("vous propose de conduire :", "invites you to drive:")} <b>{v.model} — {v.plate}</b> ({tx(VTC_CATEGORY_LABELS[v.category])}).</p>
           <p>{tr("Votre part :", "Your share:")} <b>{v.driver_share} %</b> {tr("de chaque course après la commission Transvia de 8 %. Le reste va à la flotte.", "of each ride after Transvia's 8% commission. The rest goes to the fleet.")}</p>
-          <div className="flex gap-2"><button name="answer" value="oui" className="rounded bg-green-600 px-4 py-2 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="answer" value="non" className="rounded border px-4 py-2 font-bold">{tr("Refuser", "Decline")}</button></div>
+          <div className="flex gap-2"><button name="answer" value="oui" className="rounded bg-green-700 px-4 py-2 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="answer" value="non" className="rounded border px-4 py-2 font-bold">{tr("Refuser", "Decline")}</button></div>
         </form>
       ))}
 
@@ -140,7 +140,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
           {o.status !== "retrouve" && (
             <>
               <input name="note" maxLength={300} aria-label={tr("Lieu et heure de remise", "Place and time to hand it over")} placeholder={tr("Où et quand le récupérer", "Where and when to collect it")} className="w-full rounded border px-3 py-2" />
-              <div className="flex gap-2"><button name="answer" value="oui" className="rounded bg-green-600 px-4 py-2 font-bold text-white">{tr("Je l'ai trouvé", "I found it")}</button>{o.status === "declare" && <button name="answer" value="non" className="rounded border px-4 py-2 font-bold">{tr("Pas trouvé", "Not found")}</button>}</div>
+              <div className="flex gap-2"><button name="answer" value="oui" className="rounded bg-green-700 px-4 py-2 font-bold text-white">{tr("Je l'ai trouvé", "I found it")}</button>{o.status === "declare" && <button name="answer" value="non" className="rounded border px-4 py-2 font-bold">{tr("Pas trouvé", "Not found")}</button>}</div>
             </>
           )}
         </form>
@@ -160,8 +160,8 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
                 <input type="hidden" name="online" value="yes" />
                 <select name="vehicle" aria-label={tr("Véhicule", "Vehicle")} className="rounded border px-2 py-2">{usable.map((v) => <option key={v.id} value={v.id}>{v.plate} ({tx(VTC_CATEGORY_LABELS[v.category])}){v.fleet ? ` · ${v.fleet}` : ""}</option>)}</select>
                 <select name="zone" aria-label={tr("Quartier", "Area")} className="rounded border px-2 py-2">{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select>
-                <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Passer en ligne", "Go online")}</button>
-                {usable.length === 0 && <span className="text-xs text-navy/60">{tr("Il faut d'abord un véhicule approuvé et en service.", "You first need a vehicle that is approved and in service.")}</span>}
+                <button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Passer en ligne", "Go online")}</button>
+                {usable.length === 0 && <span className="text-xs text-navy/70">{tr("Il faut d'abord un véhicule approuvé et en service.", "You first need a vehicle that is approved and in service.")}</span>}
               </form>
             )}
           </section>
@@ -169,7 +169,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
           {online && !ride && (
             <section className="space-y-2">
               <h2 className="font-bold">{tr("Demandes immédiates (", "Immediate requests (")}{open.length})</h2>
-              {open.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune demande pour votre catégorie. La liste se met à jour toute seule.", "No request for your category. The list updates by itself.")}</p>}
+              {open.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune demande pour votre catégorie. La liste se met à jour toute seule.", "No request for your category. The list updates by itself.")}</p>}
               {open.map((o) => (
                 <form key={o.id} action={acceptRide} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
                   <input type="hidden" name="ride" value={o.id} />
@@ -182,7 +182,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
 
           <section className="space-y-2">
             <h2 className="font-bold">{tr("Courses programmées à prendre (", "Scheduled rides available (")}{scheduled.length})</h2>
-            {scheduled.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune pour vos véhicules. Pas besoin d'être en ligne pour en réserver une.", "None for your vehicles. You do not need to be online to book one.")}</p>}
+            {scheduled.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune pour vos véhicules. Pas besoin d'être en ligne pour en réserver une.", "None for your vehicles. You do not need to be online to book one.")}</p>}
             {scheduled.map((o) => (
               <form key={o.id + o.vehicle_id} action={acceptScheduled} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
                 <input type="hidden" name="ride" value={o.id} /><input type="hidden" name="vehicle" value={o.vehicle_id} />

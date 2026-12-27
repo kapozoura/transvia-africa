@@ -38,7 +38,7 @@ export default async function AdvantagesAdminPage({ searchParams }: { searchPara
           <div className="flex flex-wrap gap-4"><label><input type="checkbox" name="points" defaultChecked={t.points_on} className="mr-2" />Conversion des points ouverte</label><label><input type="checkbox" name="ref" defaultChecked={t.ref_on} className="mr-2" />Parrainage ouvert</label></div>
           <div className="grid gap-3 font-semibold sm:grid-cols-2">{numbers.map(([k, l, v, min, max]) => <label key={k}>{l}<input name={k} type="number" required min={min} max={max} defaultValue={v} className={field} /></label>)}</div>
           <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Enregistrer les réglages</button>
-          <p className="text-xs text-navy/60">Repère : sur {fcfa(t.ref_min_fcfa)} d&apos;achats, Transvia gagne environ {fcfa(Math.round(t.ref_min_fcfa * 0.08))} de commission et donne {fcfa(t.ref_sponsor_fcfa + t.ref_friend_fcfa)} de bonus.</p>
+          <p className="text-xs text-navy/70">Repère : sur {fcfa(t.ref_min_fcfa)} d&apos;achats, Transvia gagne environ {fcfa(Math.round(t.ref_min_fcfa * 0.08))} de commission et donne {fcfa(t.ref_sponsor_fcfa + t.ref_friend_fcfa)} de bonus.</p>
         </form>
       )}
 
@@ -65,7 +65,7 @@ export default async function AdvantagesAdminPage({ searchParams }: { searchPara
 
       <section className="space-y-3">
         <h2 className="font-bold">Codes promo</h2>
-        {list.length === 0 && <p className="text-sm text-navy/60">Aucun code pour le moment.</p>}
+        {list.length === 0 && <p className="text-sm text-navy/70">Aucun code pour le moment.</p>}
         {list.map((c) => (
           <div key={c.id} className={`${card} space-y-2 break-words`}>
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-base font-bold"><span className="tracking-wider">{c.code}</span> · {c.name}</p><span className="rounded bg-sand px-2 py-1 text-xs font-bold">{STATUS[c.status]}</span></div>
@@ -76,7 +76,7 @@ export default async function AdvantagesAdminPage({ searchParams }: { searchPara
             <div className="flex flex-wrap items-center gap-3">
               {["brouillon", "refusee"].includes(c.status) && <Link href={`/admin/avantages?modifier=${c.id}`} className="rounded border px-3 py-2 font-bold">Modifier</Link>}
               {c.status === "brouillon" && <form action={submitCode}><input type="hidden" name="id" value={c.id} /><button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">Envoyer en validation</button></form>}
-              {c.status === "a_valider" && founder && <form action={decideCode} className="flex w-full flex-wrap gap-2"><input type="hidden" name="id" value={c.id} /><input name="note" maxLength={200} aria-label="Motif du refus" placeholder="Motif (obligatoire pour refuser)" className="min-w-0 flex-1 rounded border px-2 py-2" /><button name="answer" value="oui" className="rounded bg-green-600 px-3 py-2 font-bold text-white">Valider et lancer</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">Refuser</button></form>}
+              {c.status === "a_valider" && founder && <form action={decideCode} className="flex w-full flex-wrap gap-2"><input type="hidden" name="id" value={c.id} /><input name="note" maxLength={200} aria-label="Motif du refus" placeholder="Motif (obligatoire pour refuser)" className="min-w-0 flex-1 rounded border px-2 py-2" /><button name="answer" value="oui" className="rounded bg-green-700 px-3 py-2 font-bold text-white">Valider et lancer</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">Refuser</button></form>}
               {c.status === "active" && <form action={stopCode}><input type="hidden" name="id" value={c.id} /><button className="font-semibold underline" type="submit">Arrêter</button></form>}
             </div>
           </div>

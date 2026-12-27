@@ -64,7 +64,7 @@ export default async function RelayPage({ searchParams }: { searchParams: { ref?
           ) : p.kind === "collecte" ? (
             p.leg_status === "prise" ? <form action={handOver}><input type="hidden" name="from" value="relais" /><input type="hidden" name="leg" value={p.leg_id} /><button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Remettre au coursier", "Hand to the courier")} {p.courier}</button></form> : <p>{tr("En attente d'un coursier. Départ de l'autocar :", "Waiting for a courier. Coach departure:")} {fmtDate(p.departs_at)}.</p>
           ) : (
-            <form action={relayDeliver} className="flex flex-wrap items-center gap-2"><input type="hidden" name="ref" value={p.ref} /><span>{tr("Pour", "For")} <b>{p.who}</b></span><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad signer={p.who} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Colis remis", "Parcel handed over")}</button></form>
+            <form action={relayDeliver} className="flex flex-wrap items-center gap-2"><input type="hidden" name="ref" value={p.ref} /><span>{tr("Pour", "For")} <b>{p.who}</b></span><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad signer={p.who} /><button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Colis remis", "Parcel handed over")}</button></form>
           )}
           <ColisPhotos parcelId={p.parcel_id} photos={photos.get(p.ref) ?? []} />
         </div>
@@ -79,7 +79,7 @@ export default async function RelayPage({ searchParams }: { searchParams: { ref?
           )}
         </form>
       ))}
-      {relay?.status === "publie" && all.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun colis pour le moment.", "No parcel for now.")}</p>}
+      {relay?.status === "publie" && all.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun colis pour le moment.", "No parcel for now.")}</p>}
 
       {active && (
         <details open={!relay || relay.status === "refuse"} className="rounded-xl bg-white p-4 text-sm shadow-sm">
@@ -94,7 +94,7 @@ export default async function RelayPage({ searchParams }: { searchParams: { ref?
             <label>{tr("Téléphone", "Phone")}<input name="phone" type="tel" required maxLength={22} defaultValue={relay?.phone} className={`${input} mt-1 block w-full`} /></label>
             <button className="self-end rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
           </form>
-          <p className="mt-2 text-xs text-navy/60">{tr("Transvia valide la fiche avant de la montrer aux clients. Changer le nom ou l'adresse demande une nouvelle validation.", "Transvia approves the details before showing them to customers. Changing the name or the address needs a new approval.")}</p>
+          <p className="mt-2 text-xs text-navy/70">{tr("Transvia valide la fiche avant de la montrer aux clients. Changer le nom ou l'adresse demande une nouvelle validation.", "Transvia approves the details before showing them to customers. Changing the name or the address needs a new approval.")}</p>
         </details>
       )}
     </div>

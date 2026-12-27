@@ -57,7 +57,7 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
             {(!r.arrival_state || r.arrival_state === "manquant") && (
               <form action={checkArrival} className="flex flex-wrap items-center gap-2">{hidden}
                 <input name="shelf" maxLength={20} aria-label={tr("Rangement", "Storage place")} placeholder={tr("Rangement (A3)", "Storage (A3)")} className={`${input} w-32`} />
-                <button name="state" value="bon" className="rounded bg-green-600 px-3 py-1 font-bold text-white">{tr("Bon état", "Good condition")}</button><button name="state" value="abime" className="rounded border border-red-600 px-3 py-1 font-bold text-red-700">{tr("Abîmé", "Damaged")}</button>{!r.arrival_state && <button name="state" value="manquant" className="rounded border px-3 py-1 font-bold">{tr("Manquant", "Missing")}</button>}
+                <button name="state" value="bon" className="rounded bg-green-700 px-3 py-1 font-bold text-white">{tr("Bon état", "Good condition")}</button><button name="state" value="abime" className="rounded border border-red-600 px-3 py-1 font-bold text-red-700">{tr("Abîmé", "Damaged")}</button>{!r.arrival_state && <button name="state" value="manquant" className="rounded border px-3 py-1 font-bold">{tr("Manquant", "Missing")}</button>}
               </form>
             )}
             {r.arrival_state !== "manquant" && r.leg_status === "prise" && <form action={handOver}><input type="hidden" name="leg" value={r.leg_id!} /><button className="rounded bg-amber px-3 py-1 font-bold text-navy" type="submit">{tr("Remettre au coursier", "Hand to the courier")} {r.courier}</button></form>}
@@ -65,7 +65,7 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
               <form action={deliverParcel} className="flex flex-wrap items-center gap-2">{hidden}
                 <input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code de retrait", "Pick-up code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={`${input} w-44`} />
                 <SignaturePad signer={r.recipient_name} />
-                <button className="rounded bg-green-600 px-3 py-2 font-bold text-white" type="submit">{tr("Remettre au destinataire", "Hand to the recipient")}</button>
+                <button className="rounded bg-green-700 px-3 py-2 font-bold text-white" type="submit">{tr("Remettre au destinataire", "Hand to the recipient")}</button>
               </form>
             )}
           </>
@@ -89,7 +89,7 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.ref && <CodeFromQr parcel={searchParams.ref.toUpperCase()} />}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
-      {deps.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun départ. Cet espace est réservé aux compagnies Autocar, à leurs agents de gare et à leurs chauffeurs.", "No departure. This space is for coach companies, their station agents and their drivers.")}</p>}
+      {deps.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun départ. Cet espace est réservé aux compagnies Autocar, à leurs agents de gare et à leurs chauffeurs.", "No departure. This space is for coach companies, their station agents and their drivers.")}</p>}
       {deps.length > 0 && (
         <>
           <form className="flex gap-2"><input name="ref" defaultValue={ref} aria-label={tr("Code du colis", "Parcel code")} placeholder={tr("Code du colis (TVC-…)", "Parcel code (TVC-…)")} className="min-w-0 flex-1 rounded border px-3 py-2" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Trouver", "Find")}</button>{ref && <Link href="/colis/gare" className="self-center text-sm underline">{tr("Tout voir", "See all")}</Link>}</form>
@@ -113,7 +113,7 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
           </section>
         );
       })}
-      <p className="text-xs text-navy/60">{tr("Le colis passe « en transit » quand le départ démarre et « arrivé » quand le trajet est terminé (espace chauffeur Autocar). Ne remettez jamais un colis sans le code.", "The parcel becomes “in transit” when the departure starts and “arrived” when the trip is finished (Coach driver space). Never hand over a parcel without the code.")}</p>
+      <p className="text-xs text-navy/70">{tr("Le colis passe « en transit » quand le départ démarre et « arrivé » quand le trajet est terminé (espace chauffeur Autocar). Ne remettez jamais un colis sans le code.", "The parcel becomes “in transit” when the departure starts and “arrived” when the trip is finished (Coach driver space). Never hand over a parcel without the code.")}</p>
     </div>
   );
 }

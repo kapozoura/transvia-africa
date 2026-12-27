@@ -85,7 +85,7 @@ export function OpenList({ missions, from, drivers }: { missions: OpenMission[];
   return (
     <section className="space-y-3">
       <h2 className="font-bold">{tr("Demandes à prendre (", "Requests available (")}{missions.length})</h2>
-      {missions.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune demande pour vos camions disponibles en ce moment. Vous serez prévenu dès qu'il y en a une.", "No request for your available trucks at the moment. You will be notified as soon as there is one.")}</p>}
+      {missions.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune demande pour vos camions disponibles en ce moment. Vous serez prévenu dès qu'il y en a une.", "No request for your available trucks at the moment. You will be notified as soon as there is one.")}</p>}
       {drivers && drivers.length === 0 && missions.length > 0 && <p className="rounded bg-amber/20 p-3 text-sm font-semibold">{tr("Ajoutez d'abord un chauffeur à votre flotte.", "Add a driver to your fleet first.")}</p>}
       {missions.map((o) => (
         <div key={o.id} className={`${card} ${o.back ? "border-2 border-green-600" : ""}`}>
@@ -104,7 +104,7 @@ export function OpenList({ missions, from, drivers }: { missions: OpenMission[];
             )}
             <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{!o.offers_mode ? tr("Accepter", "Accept") : o.my_price ? tr("Modifier mon offre", "Change my offer") : tr("Envoyer mon offre", "Send my offer")}</button>
           </form>
-          {o.offers_mode && <p className="text-xs text-navy/60">{tr("Prix entre", "Price between")} {fcfa(Math.ceil(o.price_fcfa * 0.7))} {tr("et", "and")} {fcfa(Math.floor(o.price_fcfa * 1.3))}{tr(", commission de 8 % à déduire. Le client compare les offres et choisit.", ", 8% commission to deduct. The customer compares the offers and chooses.")}</p>}
+          {o.offers_mode && <p className="text-xs text-navy/70">{tr("Prix entre", "Price between")} {fcfa(Math.ceil(o.price_fcfa * 0.7))} {tr("et", "and")} {fcfa(Math.floor(o.price_fcfa * 1.3))}{tr(", commission de 8 % à déduire. Le client compare les offres et choisit.", ", 8% commission to deduct. The customer compares the offers and chooses.")}</p>}
           {o.my_price && <form action={withdrawOffer} className="flex flex-wrap items-center gap-2"><input type="hidden" name="mission" value={o.id} /><input type="hidden" name="from" value={from} /><span>{tr("Offre envoyée :", "Offer sent:")} <b>{fcfa(o.my_price)}</b></span><button className="font-semibold underline" type="submit">{tr("Retirer", "Withdraw")}</button></form>}
         </div>
       ))}
@@ -129,7 +129,7 @@ export function JobCard({ m, from, photos, trucks, drivers }: { m: Job; from: st
         <>
           <form action={startMission} className="flex flex-wrap gap-2">{who}
             <input name="measured" required type="number" min={1} aria-label={tr("Poids constaté en kg", "Weight found in kg")} placeholder={tr("Poids constaté (kg)", "Weight found (kg)")} className={field} />
-            <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Enlever et partir", "Pick up and leave")}</button>
+            <button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Enlever et partir", "Pick up and leave")}</button>
           </form>
           {m.i_carry && trucks && drivers && (
             <form action={assignMission} className="flex flex-wrap items-center gap-2">{who}
@@ -143,7 +143,7 @@ export function JobCard({ m, from, photos, trucks, drivers }: { m: Job; from: st
       {m.status === "en_cours" && (
         <form action={deliverMission} className="flex flex-wrap gap-2">{who}
           <input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code de livraison", "Delivery code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={field} />
-          <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Confirmer la livraison", "Confirm the delivery")}</button>
+          <button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Confirmer la livraison", "Confirm the delivery")}</button>
         </form>
       )}
       <ColisPhotos service="fret" parcelId={m.id} photos={photos} />

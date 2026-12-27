@@ -49,7 +49,7 @@ export default async function OperateurPage({ searchParams }: { searchParams: { 
                 <label key={k}>{tx(l)} (FCFA)<input name={k} type="number" min={100} max={200000} defaultValue={v ?? ""} className={`${field} mt-1 block w-32`} /></label>
               ))}
             </div>
-            <p className="text-xs text-navy/60">{tr("Laissez un prix vide si vous ne proposez pas ce pass.", "Leave a price empty if you do not offer that pass.")}</p>
+            <p className="text-xs text-navy/70">{tr("Laissez un prix vide si vous ne proposez pas ce pass.", "Leave a price empty if you do not offer that pass.")}</p>
             <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
           </form>
 

@@ -3,3 +3,12 @@
 @tailwind utilities;
 
 body { background: #F7F4EE; color: #12213B; }
+
+/* Au doigt : boutons et champs d'au moins 44 px, cases plus grandes, texte de 16 px pour que l'iPhone ne zoome pas sur un champ. */
+@media (pointer: coarse) {
+  button, select, summary, input:not([type="checkbox"], [type="radio"], [type="hidden"], .sr-only) { min-height: 44px; }
+  summary { padding-block: 10px; }
+  input:not([type="checkbox"], [type="radio"]), select, textarea { font-size: 16px !important; }
+  input:is([type="checkbox"], [type="radio"]):not(.sr-only) { width: 20px; height: 20px; vertical-align: middle; }
+}
+:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }

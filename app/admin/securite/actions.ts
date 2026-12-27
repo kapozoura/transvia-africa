@@ -36,3 +36,9 @@ export async function setRole(formData: FormData) {
   if (error) done(users(formData), "error", frError(error));
   done(users(formData), "ok", "Rôle mis à jour.");
 }
+
+export async function renameUser(formData: FormData) {
+  const { error } = await createClient().rpc("sec_rename", { p_profile: str(formData, "profile"), p_name: str(formData, "name"), p_reason: str(formData, "reason") });
+  if (error) done(users(formData), "error", frError(error));
+  done(users(formData), "ok", "Nom corrigé, la personne est prévenue.");
+}

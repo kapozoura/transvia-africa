@@ -37,7 +37,7 @@ export default async function QueuePublicPage({ params, searchParams }: { params
       {searchParams.ok && <p role="status" className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p role="alert" className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       {mine && (
-        <section aria-live="polite" className={`space-y-2 rounded-xl p-5 shadow-sm ${mine.status === "appele" ? "bg-green-600 text-white" : "bg-white"}`}>
+        <section aria-live="polite" className={`space-y-2 rounded-xl p-5 shadow-sm ${mine.status === "appele" ? "bg-green-700 text-white" : "bg-white"}`}>
           <p>{tr("Votre numéro", "Your number")}</p><p className="text-7xl font-extrabold tabular-nums">{mine.number}</p>
           {mine.status === "appele" ? <p className="text-2xl font-extrabold">{tr("C'est votre tour : guichet", "It is your turn: desk")} {mine.desk}</p> : <><p className="text-lg font-bold">{mine.ahead === 0 ? tr("Vous êtes le prochain", "You are next") : `${mine.ahead} ${tr("personne(s) avant vous", "person(s) ahead of you")}`}</p>
             <form action={leaveQueue}><input type="hidden" name="queue" value={params.id} /><button className="text-sm font-semibold underline" type="submit">{tr("Quitter la file", "Leave the queue")}</button></form></>}
@@ -45,7 +45,7 @@ export default async function QueuePublicPage({ params, searchParams }: { params
       )}
       <section className="rounded-xl bg-white p-4 shadow-sm">
         <p className="text-sm">{b.waiting} {tr("en attente", "waiting")}</p>
-        {b.called.length === 0 ? <p className="text-navy/60">{tr("Aucun numéro appelé pour l'instant.", "No number called yet.")}</p> : b.called.map((c) => <p key={c.number} className="flex justify-between border-t py-2"><b className="tabular-nums">{c.number}</b><span>{tr("Guichet", "Desk")} {c.desk}</span></p>)}
+        {b.called.length === 0 ? <p className="text-navy/70">{tr("Aucun numéro appelé pour l'instant.", "No number called yet.")}</p> : b.called.map((c) => <p key={c.number} className="flex justify-between border-t py-2"><b className="tabular-nums">{c.number}</b><span>{tr("Guichet", "Desk")} {c.desk}</span></p>)}
       </section>
       {!mine && !b.open && <p className="rounded-xl bg-amber/20 p-4 font-semibold">{tr("La file d'attente est fermée.", "The queue is closed.")}</p>}
       {!mine && b.open && (user ? (
@@ -54,7 +54,7 @@ export default async function QueuePublicPage({ params, searchParams }: { params
           <div className="grid grid-cols-2 gap-2">{Object.entries(QUEUE_TOPICS).map(([k, l]) => <button key={k} name="motif" value={k} className="rounded bg-amber px-3 py-3 font-bold text-navy">{tx(l)}</button>)}</div>
         </form>
       ) : <div className="space-y-2 rounded-xl bg-white p-4 shadow-sm"><Link href={`/auth?next=/file/${params.id}`} className="block rounded bg-amber px-4 py-3 font-bold text-navy">{tr("Se connecter pour prendre un numéro", "Sign in to take a number")}</Link><p className="text-sm text-navy/70">{tr("Sans compte, demandez un numéro à l'agent de la gare.", "Without an account, ask the station agent for a number.")}</p></div>)}
-      <p className="text-xs text-navy/60">{tr("Restez près de la gare : la page se met à jour toute seule et une notification vous prévient.", "Stay near the station: the page updates by itself and a notification will tell you.")}</p>
+      <p className="text-xs text-navy/70">{tr("Restez près de la gare : la page se met à jour toute seule et une notification vous prévient.", "Stay near the station: the page updates by itself and a notification will tell you.")}</p>
     </div>
   );
 }

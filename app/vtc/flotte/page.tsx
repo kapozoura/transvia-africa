@@ -109,7 +109,7 @@ export default async function FleetPage({ searchParams }: { searchParams: { mois
               <input name="seats" type="number" min={2} max={9} defaultValue={4} aria-label={tr("Places", "Seats")} className="w-16 rounded border px-2 py-2" />
               <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Ajouter un véhicule", "Add a vehicle")}</button>
             </form>
-            <p className="text-xs text-navy/60">{tr("La part du chauffeur se calcule sur chaque course après la commission Transvia de 8 %. Chacun est payé sur son Wallet à la fin de la course. Le chauffeur doit avoir le rôle Chauffeur VTC et accepter votre proposition.", "The driver's share is calculated on each ride after Transvia's 8% commission. Everyone is paid to their own Wallet at the end of the ride. The driver must have the VTC driver role and accept your offer.")}</p>
+            <p className="text-xs text-navy/70">{tr("La part du chauffeur se calcule sur chaque course après la commission Transvia de 8 %. Chacun est payé sur son Wallet à la fin de la course. Le chauffeur doit avoir le rôle Chauffeur VTC et accepter votre proposition.", "The driver's share is calculated on each ride after Transvia's 8% commission. Everyone is paid to their own Wallet at the end of the ride. The driver must have the VTC driver role and accept your offer.")}</p>
           </section>
 
           <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
@@ -130,7 +130,7 @@ export default async function FleetPage({ searchParams }: { searchParams: { mois
                 <div key={m.id} className="space-y-1 border-t pt-2">
                   <p><b>{m.plate}</b> · {tx(VTC_MAINT_LABELS[m.kind])} · {m.due_on < today ? <b className="text-red-700">{tr("en retard depuis le", "overdue since")} {fmtDay(m.due_on)}</b> : <>{tr("prévu le", "planned on")} {fmtDay(m.due_on)}</>}{m.note ? ` · ${m.note}` : ""}</p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <form action={doneMaintenance} className="flex flex-wrap items-center gap-2"><input type="hidden" name="id" value={m.id} /><input name="done" type="date" required max={today} defaultValue={today} aria-label={tr("Fait le", "Done on")} className="rounded border px-2 py-1" /><label>{tr("Coût", "Cost")} <input name="cost" type="number" required min={0} max={50000000} defaultValue={m.cost_fcfa} className="w-28 rounded border px-2 py-1" /> FCFA</label><button className="rounded bg-green-600 px-3 py-1 font-bold text-white" type="submit">{tr("Effectué", "Done")}</button></form>
+                    <form action={doneMaintenance} className="flex flex-wrap items-center gap-2"><input type="hidden" name="id" value={m.id} /><input name="done" type="date" required max={today} defaultValue={today} aria-label={tr("Fait le", "Done on")} className="rounded border px-2 py-1" /><label>{tr("Coût", "Cost")} <input name="cost" type="number" required min={0} max={50000000} defaultValue={m.cost_fcfa} className="w-28 rounded border px-2 py-1" /> FCFA</label><button className="rounded bg-green-700 px-3 py-1 font-bold text-white" type="submit">{tr("Effectué", "Done")}</button></form>
                     <form action={deleteMaintenance}><input type="hidden" name="id" value={m.id} /><button className="font-semibold underline" type="submit">{tr("Supprimer", "Delete")}</button></form>
                   </div>
                 </div>

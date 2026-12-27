@@ -21,7 +21,7 @@ function Box({ role, members }: { role: string; members: Member[] }) {
     <div className={`h-full rounded border-2 p-3 text-center ${list.length > 0 ? "border-navy" : "border-dashed border-navy/30"}`}>
       <p className="font-extrabold">{STAFF_LABELS[role]}</p>
       <p className="text-xs text-navy/70">{DUTIES[role]}</p>
-      {list.length > 0 ? <ul className="mt-2 space-y-1">{list.map((m) => <li key={m.id} className="break-words font-semibold">{m.full_name || m.email}{m.me ? " (vous)" : ""}</li>)}</ul> : <p className="mt-2 text-navy/60">Poste vide</p>}
+      {list.length > 0 ? <ul className="mt-2 space-y-1">{list.map((m) => <li key={m.id} className="break-words font-semibold">{m.full_name || m.email}{m.me ? " (vous)" : ""}</li>)}</ul> : <p className="mt-2 text-navy/70">Poste vide</p>}
     </div>
   );
 }
@@ -47,21 +47,21 @@ export default async function FondateurPage({ searchParams }: { searchParams: { 
     <div className="space-y-5">
       <AdminNav current="/admin/fondateur" ok={searchParams.ok} error={searchParams.error ?? [team, fin, now, last, people].find((r) => r.error)?.error?.message} />
       <h1 className="text-2xl font-extrabold">Espace Fondateur</h1>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{tiles.map(([l, v, n]) => <div key={l} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs text-navy/70">{l}</p><p className="mt-1 text-lg font-extrabold">{v}</p><p className="text-xs text-navy/60">{n}</p></div>)}</div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{tiles.map(([l, v, n]) => <div key={l} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs text-navy/70">{l}</p><p className="mt-1 text-lg font-extrabold">{v}</p><p className="text-xs text-navy/70">{n}</p></div>)}</div>
       {f && <p className={`rounded-xl p-4 text-sm font-semibold ${good ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{good ? "✓ Comptabilité juste : chaque franc est retrouvé." : "⚠ Écart dans la comptabilité."} <Link href="/admin/finance" className="underline">Voir la Finance</Link></p>}
       <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
         <h2 className="text-base font-bold">Organigramme</h2>
         <div className="mx-auto max-w-xs"><Box role="fondateur" members={members} /></div>
         <div aria-hidden="true" className="mx-auto h-4 w-px bg-navy/30" />
         <ul className="grid gap-3 border-t border-navy/30 pt-4 sm:grid-cols-3">{["admin", "finance", "croissance"].map((r) => <li key={r}><Box role={r} members={members} /></li>)}</ul>
-        <p className="text-xs text-navy/60">Un poste vide est tenu par le Fondateur. Les accès se changent juste en dessous.</p>
+        <p className="text-xs text-navy/70">Un poste vide est tenu par le Fondateur. Les accès se changent juste en dessous.</p>
       </section>
       <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
         <h2 className="text-base font-bold">Mon équipe ({members.length})</h2>
         {members.map((m) => (
           <div key={m.id} className="space-y-1 border-t pt-2">
             <p className="break-words"><b>{m.full_name || m.email}</b>{m.me ? " (vous)" : ""} · <span className="rounded bg-navy px-2 py-0.5 text-xs font-bold text-white">{STAFF_LABELS[m.staff_role]}</span> · {m.email}</p>
-            <p className="text-navy/60">{m.last_action ? `Dernière action : ${fmtDate(m.last_action)}` : "Aucune action enregistrée"}</p>
+            <p className="text-navy/70">{m.last_action ? `Dernière action : ${fmtDate(m.last_action)}` : "Aucune action enregistrée"}</p>
             {!m.me && (
               <form action={setAccess} className="flex flex-wrap gap-2"><input type="hidden" name="email" value={m.email} />
                 <select name="role" aria-label={`Accès de ${m.full_name || m.email}`} defaultValue={m.staff_role} className="rounded border px-2 py-1">{Object.entries(STAFF_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}<option value="">Retirer de l&apos;équipe</option></select>

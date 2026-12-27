@@ -1,13 +1,15 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 // Client Supabase pour les Server Components / Route Handlers / Server
 // Actions. Lit et écrit la session via les cookies Next.js, pour que
 // l'utilisateur reste connecté entre les navigations côté serveur.
-export function createClient() {
+// Une page et ses composants partagent un seul client, et la personne connectée n'est demandée qu'une fois par affichage.
+export const createClient = cache(() => {
   const cookieStore = cookies();
 
-  return createServerClient(
+  const client = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -34,4 +36,8 @@ export function createClient() {
       },
     }
   );
-}
+  const getUser = client.auth.getUser.bind(client.auth);
+  let who: ReturnType<typeof getUser> | null = null;
+  client.auth.getUser = (jwt?: string) => (jwt ? getUser(jwt) : (who ??= getUser()));
+  return client;
+});

@@ -36,11 +36,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let closed: Closed[] = [];
   if (configured()) {
     const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
     const { fmtDate } = getTr();
-    closed = (((await supabase.rpc("svc_closed")).data ?? []) as Closed[]).map((c) => ({ ...c, until: c.until && fmtDate(c.until) }));
+    const [{ data: { user } }, { data: shut }] = await Promise.all([supabase.auth.getUser(), supabase.rpc("svc_closed")]);
+    closed = ((shut ?? []) as Closed[]).map((c) => ({ ...c, until: c.until && fmtDate(c.until) }));
     signedIn = Boolean(user);
     if (user) {
       const [{ data }, { data: newest, count }] = await Promise.all([
@@ -57,6 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={lang} dir={dirOf(lang)}>
       <body>
         <LangProvider lang={lang} words={clientWords(lang)}>
+        <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3 focus:font-bold">{t("Aller au contenu", "Skip to content")}</a>
         <PwaSetup signedIn={signedIn} />
         <header className="bg-navy pt-[env(safe-area-inset-top)] text-white print:hidden">
           <nav aria-label={t("Menu principal", "Main menu")} className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm">
@@ -95,7 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </header>
         <ServiceStripe closed={closed} />
-        <main className="mx-auto max-w-4xl px-4 py-6">
+        <main id="contenu" className="mx-auto max-w-4xl px-4 py-6">
           {DONNEES_ESSAI && <p role="note" className="mb-5 rounded-xl bg-amber/20 p-3 text-sm font-semibold print:hidden">{t("Site en test : les compagnies, trajets, lignes et annonces marqués « (essai) » sont fictifs. Aucun paiement n'est réel.", "Test site: companies, trips, lines and listings marked “(essai)” are fictitious. No payment is real.")}</p>}
           {blocked && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{t("Votre compte est bloqué :", "Your account is blocked:")} {blocked}. {t("Ce qui est déjà engagé va à son terme, mais rien de nouveau n'est possible.", "What is already booked goes ahead, but nothing new is possible.")} <Link href="/aide" className="underline">{t("Écrire à l'équipe", "Write to the team")}</Link></p>}
           {signedIn && <div className="print:hidden"><DocumentAlerts /></div>}
@@ -106,7 +105,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Link href="/conditions" className="underline">{t("Conditions d'utilisation", "Terms of use")}</Link>
           <Link href="/confidentialite" className="underline">{t("Confidentialité", "Privacy")}</Link>
           <Link href="/mentions-legales" className="underline">{t("Mentions légales", "Legal notice")}</Link>
-          <span className="text-navy/60">{t("Version de test : aucun paiement réel", "Test version: no real payment")}</span>
+          <span className="text-navy/70">{t("Version de test : aucun paiement réel", "Test version: no real payment")}</span>
         </footer>
         <BottomNav label={t("Navigation", "Navigation")} items={signedIn
           ? [["/", "accueil", t("Accueil", "Home")], ["/recherche", "recherche", t("Rechercher", "Search")], ["/voyages", "voyages", t("Voyages", "Trips")], ["/wallet", "wallet", "Wallet"], ["/compte", "compte", t("Compte", "Account")]]

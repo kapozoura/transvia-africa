@@ -38,7 +38,7 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer font-semibold underline">{tr("Modifier mes informations", "Edit my details")}</summary>
           <form action={updateProfile} className="mt-2 grid gap-2 sm:grid-cols-3">
-            <label>{tr("Nom complet", "Full name")}<input name="full_name" required minLength={2} defaultValue={profile?.full_name ?? ""} className="mt-1 block w-full rounded border px-3 py-2" /></label>
+            {profile?.id_verified ? <p>{tr("Nom complet", "Full name")} : <b>{profile.full_name}</b><span className="block text-xs">{tr("Votre identité est vérifiée : pour changer de nom, écrivez à l'équipe depuis la page Aide.", "Your identity is checked: to change your name, write to the team from the Help page.")}</span></p> : <label>{tr("Nom complet", "Full name")}<input name="full_name" required minLength={2} defaultValue={profile?.full_name ?? ""} className="mt-1 block w-full rounded border px-3 py-2" /></label>}
             <label>{tr("Téléphone", "Phone")}<input name="phone" type="tel" defaultValue={profile?.phone ?? ""} className="mt-1 block w-full rounded border px-3 py-2" /></label>
             <label>{tr("Ville", "City")}<input name="city" defaultValue={profile?.city ?? ""} className="mt-1 block w-full rounded border px-3 py-2" /></label>
             <button className="rounded bg-navy px-4 py-2 font-bold text-white sm:col-span-3" type="submit">{tr("Enregistrer", "Save")}</button>
@@ -70,7 +70,7 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
               </select>
               <input name="doc_number" required minLength={5} placeholder={tr("Numéro de la pièce", "Document number")} className="rounded border px-3 py-2" />
               <button disabled={!front} className="rounded bg-navy px-4 py-2 font-bold text-white disabled:opacity-40" type="submit">{tr("Envoyer", "Send")}</button>
-              {!front && <span className="self-center text-xs text-navy/60">{tr("Ajoutez d'abord le recto.", "Add the front side first.")}</span>}
+              {!front && <span className="self-center text-xs text-navy/70">{tr("Ajoutez d'abord le recto.", "Add the front side first.")}</span>}
             </form>
           </>
         )}
@@ -97,7 +97,7 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
                   <form action={requestRole} className="mt-2">
                     <input type="hidden" name="role" value={c.role as string} />
                     <button disabled={(c.required_docs as string[]).some((d) => !findDoc(docs, "role", c.role as string, d))} className="rounded bg-amber px-3 py-1 text-sm font-bold text-navy disabled:opacity-40" type="submit">{tr("Envoyer ma demande", "Send my request")}</button>
-                    {(c.required_docs as string[]).some((d) => !findDoc(docs, "role", c.role as string, d)) && <span className="ms-2 text-xs text-navy/60">{tr("Ajoutez d'abord toutes les pièces.", "Add all the documents first.")}</span>}
+                    {(c.required_docs as string[]).some((d) => !findDoc(docs, "role", c.role as string, d)) && <span className="ms-2 text-xs text-navy/70">{tr("Ajoutez d'abord toutes les pièces.", "Add all the documents first.")}</span>}
                   </form>
                 )}
               </details>

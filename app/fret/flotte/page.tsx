@@ -70,7 +70,7 @@ export default async function FretFleetPage({ searchParams }: { searchParams: { 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{figures.map(([l, v]) => <div key={tx(l)} className="rounded bg-sand p-2"><p className="text-xs">{tx(l)}</p><p className="font-extrabold">{v}</p></div>)}</div>
       </section>
 
-      <section className="space-y-3"><h2 className="font-bold">{tr("Missions en cours et à venir (", "Current and upcoming jobs (")}{active.length})</h2>{active.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune mission.", "No job.")}</p>}{active.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} trucks={trucks} drivers={drivers} />)}</section>
+      <section className="space-y-3"><h2 className="font-bold">{tr("Missions en cours et à venir (", "Current and upcoming jobs (")}{active.length})</h2>{active.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune mission.", "No job.")}</p>}{active.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} trucks={trucks} drivers={drivers} />)}</section>
       <OpenList missions={open} from={HERE} drivers={drivers} />
 
       <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
@@ -87,7 +87,7 @@ export default async function FretFleetPage({ searchParams }: { searchParams: { 
           <input name="email" type="email" required aria-label={tr("E-mail du chauffeur", "Driver's e-mail")} placeholder={tr("E-mail Transvia du chauffeur", "Driver's Transvia e-mail")} className="min-w-0 flex-1 rounded border px-2 py-2" />
           <button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">{tr("Inviter", "Invite")}</button>
         </form>
-        <p className="text-xs text-navy/60">{tr("Le chauffeur doit avoir le rôle « Chauffeur Fret salarié » : seul son permis C est demandé. Vos missions sont payées sur votre Wallet ; le chauffeur ne voit pas les montants et vous le payez selon son contrat.", "The driver must have the “Employed freight driver” role: only their C licence is needed. Your jobs are paid to your Wallet; the driver does not see the amounts and you pay them according to their contract.")}</p>
+        <p className="text-xs text-navy/70">{tr("Le chauffeur doit avoir le rôle « Chauffeur Fret salarié » : seul son permis C est demandé. Vos missions sont payées sur votre Wallet ; le chauffeur ne voit pas les montants et vous le payez selon son contrat.", "The driver must have the “Employed freight driver” role: only their C licence is needed. Your jobs are paid to your Wallet; the driver does not see the amounts and you pay them according to their contract.")}</p>
       </section>
 
       <TruckList trucks={trucks} docs={docs} from={HERE} money />

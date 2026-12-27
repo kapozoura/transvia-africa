@@ -51,12 +51,12 @@ export default async function FretDriverPage({ searchParams }: { searchParams: {
         <div key={f.fleet_id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 text-sm shadow-sm">
           <p>{f.status === "proposee" ? <><b>{f.name}</b> {tr("vous propose de conduire ses camions.", "invites you to drive its trucks.")}</> : <>{tr("Vous conduisez pour", "You drive for")} <b>{f.name}</b>.</>}</p>
           {f.status === "proposee" ? (
-            <form action={answerFleet} className="flex gap-2"><input type="hidden" name="fleet" value={f.fleet_id} /><button name="answer" value="oui" className="rounded bg-green-600 px-3 py-2 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">{tr("Refuser", "Decline")}</button></form>
+            <form action={answerFleet} className="flex gap-2"><input type="hidden" name="fleet" value={f.fleet_id} /><button name="answer" value="oui" className="rounded bg-green-700 px-3 py-2 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">{tr("Refuser", "Decline")}</button></form>
           ) : <form action={endDriver}><input type="hidden" name="from" value={HERE} /><input type="hidden" name="fleet" value={f.fleet_id} /><input type="hidden" name="driver" value={user!.id} /><button className="font-semibold underline" type="submit">{tr("Quitter cette flotte", "Leave this fleet")}</button></form>}
         </div>
       ))}
       {driver && !own && fleets.length === 0 && <p className="text-sm">{tr("Donnez votre adresse e-mail Transvia à votre employeur : il vous ajoutera à sa flotte.", "Give your Transvia e-mail address to your employer: they will add you to their fleet.")}</p>}
-      {driver && <section className="space-y-3"><h2 className="font-bold">{tr("Mes missions (", "My jobs (")}{active.length})</h2>{active.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune mission en ce moment.", "No job at the moment.")}</p>}{active.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</section>}
+      {driver && <section className="space-y-3"><h2 className="font-bold">{tr("Mes missions (", "My jobs (")}{active.length})</h2>{active.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune mission en ce moment.", "No job at the moment.")}</p>}{active.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</section>}
       {own && <OpenList missions={open} from={HERE} />}
       {own && <TruckList trucks={trucks} docs={docs} from={HERE} money />}
       {own && <FretMaintenance trucks={trucks} from={HERE} />}

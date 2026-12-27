@@ -64,7 +64,7 @@ export default async function DeskPage({ searchParams }: { searchParams: { d?: s
       <>
         <section className={card}>
           <h2 className="text-base font-bold">{tr("Vendre un billet", "Sell a ticket")}</h2>
-          {open.length === 0 && <p className="text-navy/60">{tr("Aucun départ prévu.", "No departure planned.")}</p>}
+          {open.length === 0 && <p className="text-navy/70">{tr("Aucun départ prévu.", "No departure planned.")}</p>}
           {open.map((x) => x.sold < x.seats ? (
             <Link key={x.id} href={`/autocar/guichet?d=${x.id}`} className="flex flex-wrap justify-between gap-2 rounded border p-3 hover:bg-sand"><span><b>{x.origin} → {x.destination}</b> · {fmtDate(x.departs_at)}{x.delay_min > 0 ? ` (+${x.delay_min} min)` : ""} · {x.plate}</span><span><b>{x.seats - x.sold}</b> {tr("place(s)", "seat(s)")} · {fcfa(x.price_fcfa)}</span></Link>
           ) : <p key={x.id} className="flex flex-wrap justify-between gap-2 rounded border bg-sand p-3"><span>{x.origin} → {x.destination} · {fmtDate(x.departs_at)}</span><b>{tr("Complet", "Full")}</b></p>)}
@@ -76,10 +76,10 @@ export default async function DeskPage({ searchParams }: { searchParams: { d?: s
         </form>
         <section className={card}>
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-base font-bold">{tr("Caisse du jour", "Today's till")}</h2><form className="flex gap-2"><input name="jour" type="date" required defaultValue={day} aria-label={tr("Jour", "Day")} className="rounded border px-2 py-1" /><button className="rounded border px-3 py-1 font-bold" type="submit">{tr("Voir", "View")}</button></form></div>
-          {rows.length === 0 && <p className="text-navy/60">{tr("Aucune vente au guichet ce jour-là.", "No desk sale that day.")}</p>}
+          {rows.length === 0 && <p className="text-navy/70">{tr("Aucune vente au guichet ce jour-là.", "No desk sale that day.")}</p>}
           {rows.map((r) => <div key={r.who} className="flex flex-wrap justify-between gap-2 border-t pt-2"><p><b>{r.who}</b><span className="block text-navy/70">{r.tickets} {tr("vente(s)", "sale(s)")} · {r.seats} {tr("siège(s)", "seat(s)")}{r.bags > 0 ? ` · ${r.bags} ${tr("bagage(s) en plus", "extra bag(s)")}` : ""}{r.cancelled > 0 ? ` · ${r.cancelled} ${tr("annulée(s)", "cancelled")}` : ""}</span></p><p className="ms-auto text-end"><b className="text-base tabular-nums">{fcfa(r.cash_fcfa)}</b><span className="block text-navy/70">{tr("commission", "commission")} {fcfa(r.fee_fcfa)}</span></p></div>)}
           {rows.length > 1 && <p className="flex justify-between border-t-2 border-navy pt-2 font-bold"><span>{tr("Total", "Total")}</span><span className="tabular-nums">{fcfa(rows.reduce((t, r) => t + Number(r.cash_fcfa), 0))}</span></p>}
-          <p className="text-xs text-navy/60">{tr("Les espèces restent à la compagnie. La commission de 8 % est prise sur son Wallet au moment de la vente, et rendue si le billet est annulé.", "The cash stays with the company. The 8% commission is taken from its Wallet at the time of sale, and returned if the ticket is cancelled.")}</p>
+          <p className="text-xs text-navy/70">{tr("Les espèces restent à la compagnie. La commission de 8 % est prise sur son Wallet au moment de la vente, et rendue si le billet est annulé.", "The cash stays with the company. The 8% commission is taken from its Wallet at the time of sale, and returned if the ticket is cancelled.")}</p>
         </section>
       </>
     );

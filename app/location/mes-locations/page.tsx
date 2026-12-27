@@ -43,7 +43,7 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       {held > 0 && <p className="rounded-xl bg-white p-4 text-sm shadow-sm">{tr("Caution actuellement bloquée :", "Deposit currently held:")} <b>{fcfa(held)}</b></p>}
       {sum && sum.spent_fcfa > 0 && <p className="rounded-xl bg-white p-4 text-sm shadow-sm">{tr("En", "In")} {year} : {sum.trips} {tr("location(s) terminée(s),", "rental(s) completed,")} {sum.days} {tr("jour(s)", "day(s)")} · {tr("payé", "paid")} <b>{fcfa(sum.spent_fcfa)}</b>{sum.kept_fcfa > 0 ? ` · ${tr("retenu sur caution", "kept from the deposit")} ${fcfa(sum.kept_fcfa)}` : ""}</p>}
-      {list.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune location pour le moment.", "No rental yet.")}</p>}
+      {list.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune location pour le moment.", "No rental yet.")}</p>}
       {list.map((b) => {
         const v = (Array.isArray(b.rental_vehicles) ? b.rental_vehicles[0] : b.rental_vehicles) as Vehicle | null;
         const x = extra.get(b.id);
@@ -59,7 +59,7 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
               <div className="space-y-2 rounded border p-3">
                 <RentalPhotos title={tr("État des lieux au départ", "Condition at pick-up")} photos={photosOf(b.id, "depart")} alt={tr("État au départ", "Condition at pick-up")} add={["acceptee", "en_cours"].includes(b.status) ? b.id : undefined} step="depart" />
                 {b.status !== "acceptee" && <RentalPhotos title={tr("État des lieux au retour", "Condition at return")} photos={photosOf(b.id, "retour")} alt={tr("État au retour", "Condition at return")} add={["en_cours", "litige"].includes(b.status) ? b.id : undefined} step="retour" />}
-                {b.status !== "terminee" && <p className="text-xs text-navy/60">{tr("Photographiez les quatre côtés, l'intérieur et le compteur. Les photos servent de preuve en cas de problème : elles ne s'effacent pas.", "Photograph the four sides, the inside and the odometer. Photos are used as proof if there is a problem: they cannot be deleted.")}</p>}
+                {b.status !== "terminee" && <p className="text-xs text-navy/70">{tr("Photographiez les quatre côtés, l'intérieur et le compteur. Les photos servent de preuve en cas de problème : elles ne s'effacent pas.", "Photograph the four sides, the inside and the odometer. Photos are used as proof if there is a problem: they cannot be deleted.")}</p>}
               </div>
             )}
             {b.dispute_note && <p className="text-sm">{tr("Problème signalé :", "Problem reported:")} {b.dispute_note}</p>}
@@ -69,12 +69,12 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
             {["demandee", "acceptee"].includes(b.status) && (
               <form action={cancelRental}><input type="hidden" name="booking" value={b.id} />
                 <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">{tr("Annuler", "Cancel")}</button>
-                <span className="ms-2 text-xs text-navy/60">{b.status === "demandee" ? tr("Remboursement intégral", "Full refund") : tr("Gratuit jusqu'à 24 h avant le premier jour, puis 50 % de la location", "Free up to 24 h before the first day, then 50% of the rental")}</span></form>
+                <span className="ms-2 text-xs text-navy/70">{b.status === "demandee" ? tr("Remboursement intégral", "Full refund") : tr("Gratuit jusqu'à 24 h avant le premier jour, puis 50 % de la location", "Free up to 24 h before the first day, then 50% of the rental")}</span></form>
             )}
             {b.status === "en_cours" && (
               <div className="space-y-2">
                 {b.return_declared_at ? <p className="text-sm font-semibold">{tr("Retour déclaré : le loueur a 48 h pour confirmer.", "Return declared: the owner has 48 h to confirm.")}</p> : (
-                  <form action={declareReturn}><input type="hidden" name="booking" value={b.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("J'ai rendu le véhicule", "I have returned the vehicle")}</button></form>
+                  <form action={declareReturn}><input type="hidden" name="booking" value={b.id} /><button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("J'ai rendu le véhicule", "I have returned the vehicle")}</button></form>
                 )}
                 <form action={openDispute} className="flex flex-wrap gap-2"><input type="hidden" name="booking" value={b.id} />
                   <input name="note" required minLength={5} placeholder={tr("Panne, désaccord…", "Breakdown, disagreement…")} aria-label={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 rounded border px-2 py-1" />

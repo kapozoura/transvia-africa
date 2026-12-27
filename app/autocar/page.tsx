@@ -34,15 +34,15 @@ export default async function AutocarPage({ searchParams }: { searchParams: { fr
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       <form className="flex flex-wrap gap-2 rounded-xl bg-white p-4 shadow-sm">
-        <select name="from" defaultValue={searchParams.from ?? ""} className="rounded border px-2 py-2">
+        <select name="from" aria-label={tr("Départ", "From")} defaultValue={searchParams.from ?? ""} className="rounded border px-2 py-2">
           <option value="">{tr("Départ (toutes)", "From (any city)")}</option><CityOptions places={places} />
         </select>
-        <select name="to" defaultValue={searchParams.to ?? ""} className="rounded border px-2 py-2">
+        <select name="to" aria-label={tr("Arrivée", "To")} defaultValue={searchParams.to ?? ""} className="rounded border px-2 py-2">
           <option value="">{tr("Arrivée (toutes)", "To (any city)")}</option><CityOptions places={places} />
         </select>
         <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Rechercher", "Search")}</button>
       </form>
-      {deps.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun départ disponible pour le moment.", "No departure available for now.")}</p>}
+      {deps.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun départ disponible pour le moment.", "No departure available for now.")}</p>}
       <div className="space-y-3">
         {deps.map((d) => (
           <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
@@ -50,7 +50,7 @@ export default async function AutocarPage({ searchParams }: { searchParams: { fr
               <p className="font-bold">{d.origin} → {d.destination}{crosses(d.origin, d.destination) && <span className="ms-2 rounded bg-navy px-2 py-1 text-xs text-white">{tr("International", "International")}</span>} <span className="text-sm font-normal">· {d.company_name}</span></p>
               <p className="text-sm text-navy/70">{fmtDate(d.departs_at)} → {fmtDate(d.arrives_at)} · {d.vehicle_model}</p>
               {d.delay_min > 0 && <p className="text-sm font-bold text-red-700">{tr("Retard annoncé : +", "Delay announced: +")}{d.delay_min} min</p>}
-              <p className="text-xs text-navy/60">{d.seats_left} {tr("place(s) restante(s)", "seat(s) left")}</p>
+              <p className="text-xs text-navy/70">{d.seats_left} {tr("place(s) restante(s)", "seat(s) left")}</p>
             </div>
             <div className="text-end">
               <p className="text-lg font-extrabold">{fcfa(d.price_fcfa)}</p>
@@ -59,7 +59,7 @@ export default async function AutocarPage({ searchParams }: { searchParams: { fr
           </div>
         ))}
       </div>
-      <p className="text-xs text-navy/60">{tr("Siège fenêtre +500 FCFA, bagage supplémentaire 2 000 FCFA, 4 sièges maximum. Annulation : 100 % à plus de 24 h du départ, 50 % entre 6 h et 24 h, 0 % en dessous.", "Window seat +500 FCFA, extra bag 2,000 FCFA, 4 seats maximum. Cancellation: 100% back more than 24 h before departure, 50% between 6 h and 24 h, nothing after that.")}</p>
+      <p className="text-xs text-navy/70">{tr("Siège fenêtre +500 FCFA, bagage supplémentaire 2 000 FCFA, 4 sièges maximum. Annulation : 100 % à plus de 24 h du départ, 50 % entre 6 h et 24 h, 0 % en dessous.", "Window seat +500 FCFA, extra bag 2,000 FCFA, 4 seats maximum. Cancellation: 100% back more than 24 h before departure, 50% between 6 h and 24 h, nothing after that.")}</p>
     </div>
   );
 }

@@ -55,7 +55,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
         <div key={a.id} className={`${card} flex flex-wrap items-center justify-between gap-2`}>
           {a.status === "invite" ? (
             <><p><b>{a.name}</b> {tr("vous invite, jusqu'à", "invites you, up to")} {fcfa(a.cap_fcfa)} {tr("par mois. L'entreprise verra les trajets et les envois qu'elle paie pour vous.", "per month. The company will see the trips and shipments it pays for you.")}</p>
-              <form action={answerCompany} className="flex gap-2"><input type="hidden" name="company" value={a.id} /><button name="answer" value="oui" className="rounded bg-green-600 px-3 py-2 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="answer" value="non" className={light}>{tr("Refuser", "Decline")}</button></form></>
+              <form action={answerCompany} className="flex gap-2"><input type="hidden" name="company" value={a.id} /><button name="answer" value="oui" className="rounded bg-green-700 px-3 py-2 font-bold text-white">{tr("Accepter", "Accept")}</button><button name="answer" value="non" className={light}>{tr("Refuser", "Decline")}</button></form></>
           ) : (
             <><p><b>{a.name}</b> · {tx(CORP_ROLES[a.my_role])} {tr("· ce mois-ci :", "· this month:")} {fcfa(a.spent_fcfa)} {tr("sur", "out of")} {fcfa(a.cap_fcfa)}<br />{tr("Au moment de réserver, choisissez cette entreprise dans « Payé par ». Services :", "When booking, choose this company under “Paid by”. Services:")} {a.services.map((s) => tx(SERVICE_LABELS[s])).join(", ") || "aucun"}.</p>
               <form action={removeMember}><input type="hidden" name="company" value={a.id} /><input type="hidden" name="profile" value={user!.id} /><button className="font-semibold underline" type="submit">{tr("Quitter", "Leave")}</button></form></>
@@ -68,9 +68,9 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
           <h2 className="text-base font-bold">{tr("Accords à donner (", "Approvals to give (")}{todo.length})</h2>
           {todo.map((r) => (
             <div key={r.id} className="space-y-2 border-t pt-2">
-              <p><b>{r.who}</b> · {r.label} · <b>{fcfa(r.amount_fcfa)}</b>{r.reason ? <><br />{tr("Motif :", "Reason:")} {r.reason}</> : ""}<br /><span className="text-navy/60">{r.company}{tr(", demandé le", ", requested on")} {fmtDate(r.created_at)}</span></p>
+              <p><b>{r.who}</b> · {r.label} · <b>{fcfa(r.amount_fcfa)}</b>{r.reason ? <><br />{tr("Motif :", "Reason:")} {r.reason}</> : ""}<br /><span className="text-navy/70">{r.company}{tr(", demandé le", ", requested on")} {fmtDate(r.created_at)}</span></p>
               <form action={decide} className="flex flex-wrap gap-2"><input type="hidden" name="request" value={r.id} /><input name="note" maxLength={200} aria-label={tr("Message ou motif du refus", "Message or reason for declining")} placeholder={tr("Message (obligatoire pour refuser)", "Message (required to decline)")} className="min-w-0 flex-1 rounded border px-2 py-2" />
-                <button name="answer" value="oui" className="rounded bg-green-600 px-3 py-2 font-bold text-white">{tr("Accorder", "Approve")}</button><button name="answer" value="non" className={light}>{tr("Refuser", "Decline")}</button></form>
+                <button name="answer" value="oui" className="rounded bg-green-700 px-3 py-2 font-bold text-white">{tr("Accorder", "Approve")}</button><button name="answer" value="non" className={light}>{tr("Refuser", "Decline")}</button></form>
             </div>
           ))}
         </section>
@@ -99,7 +99,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
             <>
               <p>{tr("Les achats de l'entreprise vont sur une facture mensuelle, à payer sous 15 jours.", "The company's purchases go on a monthly invoice, payable within 15 days.")} {tr("Reste disponible :", "Still available:")} <b>{fcfa(credit.left)}</b> {tr("sur", "out of")} {fcfa(credit.limit)}. {tr("À facturer :", "To be invoiced:")} <b>{fcfa(credit.open)}</b>.</p>
               {late && <p role="alert" className="rounded bg-red-50 p-3 font-semibold text-red-700">{tr("Une facture est en retard : les achats sont payés par le Wallet jusqu'à son paiement.", "An invoice is overdue: purchases are paid from the Wallet until it is paid.")}</p>}
-              <p className="text-xs text-navy/60">{tr("Quand le plafond est atteint, l'achat est payé par le Wallet du propriétaire. Le Fret reste toujours payé par le Wallet.", "When the limit is reached, the purchase is paid from the owner's Wallet. Freight is always paid from the Wallet.")}</p>
+              <p className="text-xs text-navy/70">{tr("Quand le plafond est atteint, l'achat est payé par le Wallet du propriétaire. Le Fret reste toujours payé par le Wallet.", "When the limit is reached, the purchase is paid from the owner's Wallet. Freight is always paid from the Wallet.")}</p>
             </>
           ) : <p>{credit?.status === "demande" ? `${tr("Demande à l'étude :", "Request under review:")} ${fcfa(credit.asked)}.` : credit ? `${credit.status === "refuse" ? tr("Demande refusée.", "Request declined.") : tr("Facturation suspendue.", "Invoicing suspended.")}${credit.note ? ` ${credit.note}` : ""}` : tr("Au lieu de recharger le Wallet avant chaque achat, recevez une seule facture par mois. Transvia fixe un plafond après étude.", "Instead of topping up the Wallet before each purchase, get a single invoice per month. Transvia sets a limit after review.")}</p>}
           {credit?.invoices.map((i) => <p key={i.id} className="flex flex-wrap justify-between gap-2 border-t pt-2"><Link href={`/entreprise/facture/${i.id}`} className="font-bold underline">{i.number}</Link><span className={i.late ? "font-bold text-red-700" : ""}>{fcfa(i.amount)} · {i.paid_at ? tr("payée", "paid") : i.late ? tr("en retard", "overdue") : `${tr("à payer au plus tard le", "to be paid by")} ${fmtDay(i.due_on)}`}</span></p>)}
@@ -119,7 +119,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
             <input name="reason" required minLength={3} maxLength={200} aria-label={tr("Marchandise et trajet", "Goods and route")} placeholder={tr("Marchandise et trajet", "Goods and route")} className="min-w-0 flex-1 rounded border px-2 py-2" />
             <button className={dark} type="submit">{tr("Demander", "Request")}</button>
           </form>
-          <p className="mt-2 text-xs text-navy/60">{tr("Une fois l'accord donné, vous avez 48 h pour publier l'expédition ou choisir une offre depuis la page Fret.", "Once approved, you have 48 h to publish the shipment or choose an offer from the Freight page.")}</p>
+          <p className="mt-2 text-xs text-navy/70">{tr("Une fois l'accord donné, vous avez 48 h pour publier l'expédition ou choisir une offre depuis la page Fret.", "Once approved, you have 48 h to publish the shipment or choose an offer from the Freight page.")}</p>
         </details>
       )}
 
@@ -128,7 +128,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
           <h2 className="text-base font-bold">{tr("Demandes d'accord", "Approval requests")}</h2>
           {others.map((r) => (
             <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-2">
-              <p>{r.mine ? "" : `${r.who} · `}{r.label} · <b>{fcfa(r.amount_fcfa)}</b> · {tx(REQUEST_STATUS[r.status])}{r.note ? ` : ${r.note}` : ""}<br /><span className="text-navy/60">{r.company}, {fmtDate(r.created_at)}</span></p>
+              <p>{r.mine ? "" : `${r.who} · `}{r.label} · <b>{fcfa(r.amount_fcfa)}</b> · {tx(REQUEST_STATUS[r.status])}{r.note ? ` : ${r.note}` : ""}<br /><span className="text-navy/70">{r.company}, {fmtDate(r.created_at)}</span></p>
               {r.mine && ["attente", "accordee"].includes(r.status) && (
                 <div className="flex flex-wrap gap-2">
                   {r.usable && <form action={confirmApproval} className="flex flex-wrap items-center gap-2"><input type="hidden" name="request" value={r.id} /><PinField /><button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">{tr("Confirmer et réserver", "Confirm and book")}</button></form>}
@@ -161,7 +161,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
             </div>
             <fieldset><legend className="font-semibold">{tr("Services pris en charge", "Services covered")}</legend><div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">{Object.entries(SERVICE_LABELS).map(([k, l]) => <label key={k}><input type="checkbox" name="service" value={k} defaultChecked={mine.services.includes(k)} className="me-1" />{tx(l)}</label>)}</div></fieldset>
             <button className={dark} type="submit">{tr("Enregistrer les règles", "Save the rules")}</button>
-            <p className="text-xs text-navy/60">{tr("Ces règles ne vous limitent pas vous-même. Pour la location, la caution bloquée compte dans les dépenses jusqu'à son retour.", "These rules do not limit you. For rentals, the deposit held counts as spending until it is returned.")}</p>
+            <p className="text-xs text-navy/70">{tr("Ces règles ne vous limitent pas vous-même. Pour la location, la caution bloquée compte dans les dépenses jusqu'à son retour.", "These rules do not limit you. For rentals, the deposit held counts as spending until it is returned.")}</p>
           </form>
           <section className={`${card} space-y-2`}>
             <h2 className="text-base font-bold">{tr("Collaborateurs (", "Staff (")}{people.length})</h2>

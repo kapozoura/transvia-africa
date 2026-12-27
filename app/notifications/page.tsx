@@ -29,7 +29,7 @@ export default async function NotificationsPage() {
               <button type="submit" className={`block w-full rounded-xl p-4 text-start shadow-sm ${n.read_at ? "bg-white" : "bg-amber/20"}`}>
                 <span className="block font-bold">{noteTitle(n.title)}{!n.read_at && <span className="ms-2 rounded bg-amber px-2 py-0.5 text-xs">{tr("Nouveau", "New")}</span>}</span>
                 {n.body && <span className="block break-words text-sm">{note(n.body, n.title)}</span>}
-                <span className="block text-xs text-navy/60">{fmtDate(n.created_at)}</span>
+                <span className="block text-xs text-navy/70">{fmtDate(n.created_at)}</span>
               </button>
             </form>
           </li>

@@ -29,9 +29,10 @@ export async function updateProfile(formData: FormData) {
   const full_name = String(formData.get("full_name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   const city = String(formData.get("city") ?? "").trim();
-  if (full_name.length < 2) done("/compte", "error", "Nom complet obligatoire.");
+  const named = formData.has("full_name"); // absent quand l'identité est vérifiée : le nom ne change plus
+  if (named && full_name.length < 2) done("/compte", "error", "Nom complet obligatoire.");
   if (phone && !/^\+?[0-9 .-]{8,20}$/.test(phone)) done("/compte", "error", "Numéro de téléphone invalide.");
-  const { error } = await supabase.from("profiles").update({ full_name, phone: phone || null, city: city || null }).eq("id", user.id);
+  const { error } = await supabase.from("profiles").update({ ...(named ? { full_name } : {}), phone: phone || null, city: city || null }).eq("id", user.id);
   revalidatePath("/compte");
   if (error) done("/compte", "error", frError(error));
   done("/compte", "ok", "Vos informations sont à jour.");

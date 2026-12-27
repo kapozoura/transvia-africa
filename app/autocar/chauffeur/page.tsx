@@ -49,10 +49,10 @@ export default async function ChauffeurPage({ searchParams }: { searchParams: { 
             {["Permis de conduire", "Certificat médical"].map((d) => <DocumentUpload key={d} subject="role" subjectRef="chauffeur_autocar" label={d} doc={findDoc(docs, "role", "chauffeur_autocar", d)} />)}
             <p className="mt-2">{tr("Quand les deux documents sont ajoutés, envoyez votre demande de rôle « Chauffeur d'autocar » depuis", "Once both documents are added, send your request for the “Coach driver” role from")} <Link href="/compte" className="font-semibold underline">{tr("Mon compte", "My account")}</Link>. {tr("Pendant la vérification d'un document renouvelé, vous continuez à travailler.", "While a renewed document is being checked, you keep working.")}</p>
           </details>
-          <p className="text-xs text-navy/60">{tr("Votre note vient des voyageurs, sans leur nom. À l'heure : 15 minutes de retard au plus.", "Your rating comes from passengers, without their names. On time: 15 minutes late at most.")}</p>
+          <p className="text-xs text-navy/70">{tr("Votre note vient des voyageurs, sans leur nom. À l'heure : 15 minutes de retard au plus.", "Your rating comes from passengers, without their names. On time: 15 minutes late at most.")}</p>
         </section>
       )}
-      {deps.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun départ à venir. Votre compagnie doit vous rattacher (avec l'e-mail de ce compte), puis vous affecter à un départ.", "No upcoming departure. Your company must add you (with this account's e-mail), then assign you to a departure.")}</p>}
+      {deps.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun départ à venir. Votre compagnie doit vous rattacher (avec l'e-mail de ce compte), puis vous affecter à un départ.", "No upcoming departure. Your company must add you (with this account's e-mail), then assign you to a departure.")}</p>}
       {deps.map((d, i) => {
         const rows = lists[i];
         return (
@@ -65,7 +65,7 @@ export default async function ChauffeurPage({ searchParams }: { searchParams: { 
                 <ul className="divide-y text-sm">
                   {rows.map((r) => (
                     <li key={r.seat_no} className="flex justify-between gap-2 py-1">
-                      <span>{tr("Siège", "Seat")} {r.seat_no} — {r.passenger_name}{r.passenger_phone ? ` — ${r.passenger_phone}` : ""} <span className="text-xs text-navy/50">{r.booking_ref}{r.baggage_extra > 0 ? `, ${r.baggage_extra} ${tr("bagage(s) en plus", "extra bag(s)")}` : ""}</span></span>
+                      <span>{tr("Siège", "Seat")} {r.seat_no} — {r.passenger_name}{r.passenger_phone ? ` — ${r.passenger_phone}` : ""} <span className="text-xs text-navy/70">{r.booking_ref}{r.baggage_extra > 0 ? `, ${r.baggage_extra} ${tr("bagage(s) en plus", "extra bag(s)")}` : ""}</span></span>
                       <em className={`shrink-0 text-xs ${r.boarded_at ? "font-bold text-green-700" : ""}`}>{r.boarded_at ? tr("Embarqué", "Boarded") : tr("Attendu", "Expected")}</em>
                     </li>
                   ))}
@@ -77,7 +77,7 @@ export default async function ChauffeurPage({ searchParams }: { searchParams: { 
                 <form action={boardTicket} className="flex flex-wrap gap-2">
                   <input type="hidden" name="departure" value={d.id} />
                   <input name="ref" required aria-label={tr("Référence du billet", "Ticket reference")} placeholder={tr("Référence TVB-…", "Reference TVB-…")} className="min-w-0 flex-1 rounded border px-2 py-2" />
-                  <button className="rounded bg-green-600 px-3 py-2 font-bold text-white" type="submit">{tr("Embarquer tout le billet", "Board the whole ticket")}</button>
+                  <button className="rounded bg-green-700 px-3 py-2 font-bold text-white" type="submit">{tr("Embarquer tout le billet", "Board the whole ticket")}</button>
                 </form>
                 <form action={reportDelay} className="flex flex-wrap items-center gap-2 text-sm">
                   <input type="hidden" name="departure" value={d.id} />
@@ -90,7 +90,7 @@ export default async function ChauffeurPage({ searchParams }: { searchParams: { 
             )}
             {d.status === "en_route" && (
               <form action={completeDeparture}><input type="hidden" name="departure" value={d.id} />
-                <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Arrivée à destination", "Arrived at destination")}</button></form>
+                <button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Arrivée à destination", "Arrived at destination")}</button></form>
             )}
           </section>
         );

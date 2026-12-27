@@ -65,7 +65,7 @@ export default async function CovoituragePage({ searchParams: s }: { searchParam
           </Link>
         ))}
       </div>
-      <p className="text-xs text-navy/60">{tr("Paiement par Wallet, gardé jusqu'à la fin du trajet. Annulation : remboursement total à plus de 24 h du départ, 50 % entre 6 h et 24 h, 0 % en dessous.", "Paid by Wallet, held until the trip ends. Cancellation: full refund more than 24 h before departure, 50% between 6 h and 24 h, nothing after that.")}</p>
+      <p className="text-xs text-navy/70">{tr("Paiement par Wallet, gardé jusqu'à la fin du trajet. Annulation : remboursement total à plus de 24 h du départ, 50 % entre 6 h et 24 h, 0 % en dessous.", "Paid by Wallet, held until the trip ends. Cancellation: full refund more than 24 h before departure, 50% between 6 h and 24 h, nothing after that.")}</p>
     </div>
   );
 }

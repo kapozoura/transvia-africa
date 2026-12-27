@@ -30,9 +30,9 @@ export default async function InvoicePage({ params, searchParams }: { params: { 
         </div>
         <p>{tr("Émise le", "Issued on")} {fmtDate(i.issued_at)}. {i.paid_at ? <b className="text-green-700">{tr("Payée le", "Paid on")} {fmtDate(i.paid_at)}</b> : <b>{tr("À payer au plus tard le", "To be paid by")} {fmtDay(i.due_on)}</b>}</p>
         <table className="w-full"><thead className="text-xs text-navy/70"><tr><th scope="col" className="py-1 text-start">{tr("Achat", "Purchase")}</th><th scope="col" className="text-end">{tr("Montant", "Amount")}</th></tr></thead>
-          <tbody>{i.lines.map((l, n) => <tr key={n} className="border-t"><td className="py-2">{note(l.label)}<span className="block text-xs text-navy/60">{fmtDate(l.at)}</span></td><td className="text-end tabular-nums">{fcfa(l.amount)}</td></tr>)}</tbody>
+          <tbody>{i.lines.map((l, n) => <tr key={n} className="border-t"><td className="py-2">{note(l.label)}<span className="block text-xs text-navy/70">{fmtDate(l.at)}</span></td><td className="text-end tabular-nums">{fcfa(l.amount)}</td></tr>)}</tbody>
           <tfoot><tr className="border-t-2 border-navy text-base font-extrabold"><th scope="row" className="py-2 text-start">{tr("Total", "Total")}</th><td className="text-end tabular-nums">{fcfa(total)}</td></tr></tfoot></table>
-        <p className="text-xs text-navy/60">{tr("Version de test : aucun paiement réel. Ce document n'est pas une facture fiscale.", "Test version: no real payment. This document is not a tax invoice.")}</p>
+        <p className="text-xs text-navy/70">{tr("Version de test : aucun paiement réel. Ce document n'est pas une facture fiscale.", "Test version: no real payment. This document is not a tax invoice.")}</p>
       </section>
       {!i.paid_at && i.mine && <form action={payInvoice} className="space-y-3 rounded-xl border-2 border-amber bg-white p-4 text-sm shadow-sm print:hidden"><input type="hidden" name="invoice" value={i.id} /><p className="font-bold">{tr("À payer avec votre Wallet :", "To pay with your Wallet:")} {fcfa(i.left)}</p><PinField /><button className="rounded bg-amber px-5 py-2 font-bold text-navy" type="submit">{tr("Payer la facture", "Pay the invoice")}</button></form>}
     </div>

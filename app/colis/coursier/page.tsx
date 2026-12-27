@@ -63,7 +63,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
       {active && me && (
         <form action={courierOnline} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
           <span className={me.online ? "font-bold text-green-700" : "font-bold"}>{me.online ? tr("● En ligne", "● Online") : tr("Hors ligne", "Offline")} — {me.zone}, {me.city} · {me.plate}</span>
-          <button name="online" value={me.online ? "non" : "oui"} className={me.online ? "rounded border px-3 py-1 font-bold" : "rounded bg-green-600 px-4 py-2 font-bold text-white"}>{me.online ? tr("Passer hors ligne", "Go offline") : tr("Passer en ligne", "Go online")}</button>
+          <button name="online" value={me.online ? "non" : "oui"} className={me.online ? "rounded border px-3 py-1 font-bold" : "rounded bg-green-700 px-4 py-2 font-bold text-white"}>{me.online ? tr("Passer hors ligne", "Go offline") : tr("Passer en ligne", "Go online")}</button>
         </form>
       )}
 
@@ -91,7 +91,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
                     {m.kind === "collecte" && m.mode === "domicile" && (
                       <form action={pickParcel} className="flex flex-wrap gap-2"><input type="hidden" name="leg" value={m.id} />
                         <input name="weight" required inputMode="decimal" aria-label={tr("Poids pesé en kg", "Weight in kg")} placeholder={tr("Poids pesé (kg)", "Weight (kg)")} className={`${input} w-36`} /><input name="code" required inputMode="numeric" maxLength={4} aria-label={tr("Code de collecte", "Collection code")} placeholder={tr("Code de collecte", "Collection code")} className={`${input} w-36`} />
-                        <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("J'ai le colis", "I have the parcel")}</button>
+                        <button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("J'ai le colis", "I have the parcel")}</button>
                       </form>
                     )}
                     {m.kind === "collecte" && m.mode === "relais" && <p>{tr("Présentez-vous au point relais : il confirme la remise du colis", "Go to the pick-up point: they confirm handing over the parcel")} {m.ref}.</p>}
@@ -102,7 +102,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
                   : m.mode === "relais" ? <p className="font-semibold">{salaried ? tr("Colis en main. Au point relais, la personne confirme la réception.", "Parcel in hand. At the pick-up point, the person confirms receiving it.") : tr("Colis en main. Au point relais, la personne confirme la réception et vous êtes payé.", "Parcel in hand. At the pick-up point, the person confirms receiving it and you are paid.")}</p>
                   : (
                   <>
-                    <form action={deliverHome} className="flex flex-wrap gap-2">{salaried && <input type="hidden" name="salaried" value="1" />}<input type="hidden" name="ref" value={m.ref} /><input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad signer={m.contact_name} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Colis livré", "Parcel delivered")}</button></form>
+                    <form action={deliverHome} className="flex flex-wrap gap-2">{salaried && <input type="hidden" name="salaried" value="1" />}<input type="hidden" name="ref" value={m.ref} /><input type="hidden" name="leg" value={m.id} /><input name="otp" required inputMode="numeric" maxLength={6} aria-label={tr("Code du destinataire", "Recipient's code")} placeholder={tr("Code du destinataire", "Recipient's code")} className={input} /><SignaturePad signer={m.contact_name} /><button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Colis livré", "Parcel delivered")}</button></form>
                     {m.last_failure && <p className="font-semibold text-red-700">{tr("Passage", "Attempt")} {m.attempts} : {m.last_failure}</p>}
                     {m.status === "retour" ? <p className="font-semibold">{salaried ? tr("Rapportez ce colis à la gare : l'agent confirme.", "Bring this parcel back to the station: the agent confirms.") : tr("Rapportez ce colis à la gare : l'agent confirme et vous êtes payé.", "Bring this parcel back to the station: the agent confirms and you are paid.")}</p> : (
                       <form action={failDelivery} className="flex flex-wrap gap-2">{salaried && <input type="hidden" name="salaried" value="1" />}<input type="hidden" name="leg" value={m.id} /><select name="reason" aria-label={tr("Motif", "Reason")} className={input}>{Object.entries(LEG_FAILURES).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select><button className="rounded border border-red-600 px-3 py-2 font-bold text-red-700" type="submit">{tr("Livraison impossible", "Delivery not possible")}</button></form>
@@ -120,7 +120,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
       {active && me && (
         <section className="space-y-2">
           <h2 className="font-bold">{tr("Missions à prendre à", "Jobs available in")} {me.city} ({(open ?? []).length})</h2>
-          {(open ?? []).length === 0 && <p className="text-sm text-navy/60">{tr("Aucune mission pour le moment. La liste se met à jour toute seule.", "No job for now. The list updates by itself.")}</p>}
+          {(open ?? []).length === 0 && <p className="text-sm text-navy/70">{tr("Aucune mission pour le moment. La liste se met à jour toute seule.", "No job for now. The list updates by itself.")}</p>}
           {((open ?? []) as Mission[]).map((m) => (
             <form key={m.id} action={takeMission} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 text-sm shadow-sm">
               <input type="hidden" name="leg" value={m.id} />
@@ -149,7 +149,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
               <button className="self-end rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Enregistrer", "Save")}</button>
             </form>
           </details>
-          {(me || !job) && <p className="text-xs text-navy/60">{tr("Vous recevez le prix payé par le client moins 12 % pour Transvia, et moins 200 FCFA quand un point relais intervient. Une livraison impossible après deux passages est payée au retour en gare.", "You receive the price paid by the customer minus 12% for Transvia, and minus 200 FCFA when a pick-up point is involved. A delivery that fails after two attempts is paid when the parcel is back at the station.")}</p>}
+          {(me || !job) && <p className="text-xs text-navy/70">{tr("Vous recevez le prix payé par le client moins 12 % pour Transvia, et moins 200 FCFA quand un point relais intervient. Une livraison impossible après deux passages est payée au retour en gare.", "You receive the price paid by the customer minus 12% for Transvia, and minus 200 FCFA when a pick-up point is involved. A delivery that fails after two attempts is paid when the parcel is back at the station.")}</p>}
         </section>
       )}
     </div>

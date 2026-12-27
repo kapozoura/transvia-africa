@@ -76,9 +76,9 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="profile" value={i.profile_id} />
             <p className="font-semibold">{name(i.profiles)} — {i.doc_type} {i.doc_number}</p>
             <DocumentLinks docs={ofPerson(i.profile_id, "identite", "")} />
-            <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
+            <input name="reason" aria-label="Motif du refus" placeholder="Motif (obligatoire en cas de refus)" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
             <div className="mt-2 flex gap-2">
-              <button name="decision" value="verifie" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Valider</button>
+              <button name="decision" value="verifie" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Valider</button>
               <button name="decision" value="refuse" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser</button>
             </div>
           </form>
@@ -93,9 +93,9 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="role" value={r.role} />
             <p className="font-semibold">{name(r.profiles)} — {ROLE_LABELS[r.role] ?? r.role}</p>
             <DocumentLinks docs={ofPerson(r.profile_id, "role", r.role)} />
-            <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
+            <input name="reason" aria-label="Motif du refus" placeholder="Motif (obligatoire en cas de refus)" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
             <div className="mt-2 flex gap-2">
-              <button name="decision" value="actif" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Activer</button>
+              <button name="decision" value="actif" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Activer</button>
               <button name="decision" value="refuse" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser</button>
             </div>
           </form>
@@ -108,9 +108,9 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="document" value={d.id} />
             <p className="font-semibold">{name(d.profiles)} — {d.subject === "role" ? ROLE_LABELS[d.subject_ref] ?? d.subject_ref : "véhicule"}</p>
             <p className="text-sm"><a href={`/documents/${d.id}`} target="_blank" rel="noreferrer" className="font-semibold underline">{d.label}</a>{d.expires_on ? `, valable jusqu'au ${fmtDay(d.expires_on)}` : ""}</p>
-            <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
+            <input name="reason" aria-label="Motif du refus" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
             <div className="flex gap-2">
-              <button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Accepter</button>
+              <button name="decision" value="accept" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Accepter</button>
               <button name="decision" value="reject" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser et bloquer</button>
             </div>
           </form>
@@ -133,7 +133,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="vehicle" value={v.id} />
             <p className="font-semibold">{v.plate} — {v.model} ({v.seats} places) — {(Array.isArray(v.bus_companies) ? v.bus_companies[0]?.name : (v.bus_companies as { name?: string } | null)?.name) ?? "—"}</p>
             <DocumentLinks docs={ofCar(v.id)} />
-            <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
+            <button name="approve" value="yes" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
         ))}
       </section>
@@ -144,7 +144,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="vehicle" value={v.id} />
             <p className="font-semibold">{v.plate} — {v.model} ({v.category})</p>
             <DocumentLinks docs={ofCar(v.id)} />
-            <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
+            <button name="approve" value="yes" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
         ))}
       </section>
@@ -155,7 +155,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="vehicle" value={v.id} />
             <p className="font-semibold">{v.plate} — {v.model}, {v.color}, {v.year} ({v.seats} places)</p>
             <DocumentLinks docs={ofCar(v.id)} />
-            <button className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white" type="submit">Approuver</button>
+            <button className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white" type="submit">Approuver</button>
           </form>
         ))}
       </section>
@@ -166,7 +166,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="profile" value={w.profile_id} />
             <p className="font-semibold">{((Array.isArray(w.profiles) ? w.profiles[0] : w.profiles) as { full_name: string } | null)?.full_name}</p>
             <DocumentLinks docs={ofPerson(w.profile_id, "identite", "")} />
-            <span className="flex gap-2"><button name="decision" value="ok" className="rounded bg-green-600 px-3 py-1 font-bold text-white">Accorder</button><button name="decision" value="no" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Refuser</button></span>
+            <span className="flex gap-2"><button name="decision" value="ok" className="rounded bg-green-700 px-3 py-1 font-bold text-white">Accorder</button><button name="decision" value="no" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Refuser</button></span>
           </form>
         ))}
       </section>
@@ -178,7 +178,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <p><b>{r.name}</b> · {r.address}, {r.zone}, {r.city} · {r.hours} · <a href={`tel:${r.phone}`} className="underline">{r.phone}</a></p>
             <div className="flex flex-wrap gap-2">
               <input name="reason" maxLength={300} aria-label="Motif du refus" placeholder="Motif (obligatoire pour un refus)" className="min-w-0 flex-1 rounded border px-2 py-1" />
-              <button name="decision" value="ok" className="rounded bg-green-600 px-3 py-1 font-bold text-white">Valider</button><button name="decision" value="no" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Refuser</button>
+              <button name="decision" value="ok" className="rounded bg-green-700 px-3 py-1 font-bold text-white">Valider</button><button name="decision" value="no" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Refuser</button>
             </div>
           </form>
         ))}
@@ -200,9 +200,9 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
                 <label><input type="checkbox" name="charge" className="mr-1" />Reprendre sur le Wallet du responsable, au plus ce qu&apos;il a reçu pour ce colis. Le reste est à la charge de Transvia.</label>
               </div>
               <div className="flex flex-wrap gap-2">
-                <input name="amount" type="number" min={1} placeholder="Indemnité (FCFA)" className="w-40 rounded border px-2 py-1" />
-                <input name="note" required placeholder="Motif de la décision" className="flex-1 rounded border px-2 py-1" />
-                <button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Indemniser</button>
+                <input name="amount" aria-label="Indemnité en FCFA" type="number" min={1} placeholder="Indemnité (FCFA)" className="w-40 rounded border px-2 py-1" />
+                <input name="note" aria-label="Motif de la décision" required placeholder="Motif de la décision" className="flex-1 rounded border px-2 py-1" />
+                <button name="decision" value="accept" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Indemniser</button>
                 <button name="decision" value="reject" className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700">Rejeter</button>
               </div>
             </form>
@@ -216,7 +216,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="truck" value={t.id} />
             <p className="font-semibold">{t.plate} — {t.model} ({t.truck_type}, {nombre(t.payload_kg)} kg)</p>
             <DocumentLinks docs={ofCar(t.id)} />
-            <button name="approve" value="yes" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Approuver</button>
+            <button name="approve" value="yes" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
         ))}
       </section>
@@ -230,9 +230,9 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <p className="font-semibold">{v.plate} — {v.model} ({RENTAL_KIND_LABELS[v.kind]}) — {name(v.profiles)}{v.professional ? ", professionnel" : ""}</p>
             <p className="text-sm">{v.area}, {v.city} · {fcfa(v.price_day_fcfa)} par jour · caution {fcfa(v.deposit_fcfa)}</p>
             <DocumentLinks docs={ofCar(v.id)} />
-            <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
+            <input name="reason" aria-label="Motif du refus" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
             <div className="flex gap-2">
-              <button name="decision" value="accept" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Publier</button>
+              <button name="decision" value="accept" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Publier</button>
               <button name="decision" value="reject" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser</button>
             </div>
           </form>
@@ -247,9 +247,9 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <p className="font-semibold">{TP_MODE_LABELS[l.mode]} {l.code} — {((Array.isArray(l.tp_operators) ? l.tp_operators[0] : l.tp_operators) as { name?: string } | null)?.name}</p>
             <p className="text-sm">{String(l.first_time).slice(0, 5)} à {String(l.last_time).slice(0, 5)}, toutes les {l.frequency_min} min · {fcfa(l.fare_fcfa)}</p>
             <p className="text-sm text-navy/70">{((l.tp_stops ?? []) as { seq: number; name: string; zone: string; offset_min: number }[]).slice().sort((a, b) => a.seq - b.seq).map((s) => `${s.name}, ${s.zone} (${s.offset_min} min)`).join(" → ")}</p>
-            <input name="reason" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
+            <input name="reason" aria-label="Motif du refus" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />
             <div className="flex flex-wrap gap-2">
-              <button name="decision" value="community" className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white">Publier comme communautaire</button>
+              <button name="decision" value="community" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Publier comme communautaire</button>
               <button name="decision" value="official" className="rounded border border-green-600 px-3 py-1 text-sm font-bold text-green-700">Publier comme officielle</button>
               <button name="decision" value="reject" className="rounded bg-red-600 px-3 py-1 text-sm font-bold text-white">Refuser</button>
             </div>
@@ -272,8 +272,8 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
                 <label>Location rendue au locataire (max {fcfa(b.rental_fcfa)})<input name="refund" type="number" required min={0} max={b.rental_fcfa} className="mt-1 block w-40 rounded border px-2 py-1" /></label>
                 <label>Caution versée au loueur (max {fcfa(b.deposit_fcfa)})<input name="kept" type="number" required min={0} max={b.deposit_fcfa} className="mt-1 block w-40 rounded border px-2 py-1" /></label>
               </div>
-              <input name="note" required placeholder="Motif de la décision (visible par les deux parties)" className="w-full rounded border px-2 py-1 text-sm" />
-              <button className="rounded bg-green-600 px-3 py-1 text-sm font-bold text-white" type="submit">Trancher et répartir les fonds</button>
+              <input name="note" aria-label="Motif de la décision" required placeholder="Motif de la décision (visible par les deux parties)" className="w-full rounded border px-2 py-1 text-sm" />
+              <button className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white" type="submit">Trancher et répartir les fonds</button>
             </form>
           );
         })}

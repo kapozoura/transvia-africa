@@ -61,7 +61,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: { o
           const share = (shares ?? []).find((s) => s.object_id === t.id);
           return (
             <div key={t.id} className="space-y-2 border-t pt-3">
-              <p className="text-sm font-semibold">{t.label} <span className="font-normal text-navy/60">· {fmtDate(t.at)}</span></p>
+              <p className="text-sm font-semibold">{t.label} <span className="font-normal text-navy/70">· {fmtDate(t.at)}</span></p>
               {share ? (
                 <>
                   <ShareLink path={`/trajet/${share.token}`} label={t.label} />

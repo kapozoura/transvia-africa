@@ -71,7 +71,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
       </form>
 
       {error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(frError(error))}</p>}
-      {!error && offers.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun véhicule disponible à", "No vehicle available in")} {city} {tr("du", "from")} {fmtDay(start)} {tr("au", "to")} {fmtDay(end)}{tr(". Essayez d'autres dates ou un autre mode.", ". Try other dates or the other driving option.")}</p>}
+      {!error && offers.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun véhicule disponible à", "No vehicle available in")} {city} {tr("du", "from")} {fmtDay(start)} {tr("au", "to")} {fmtDay(end)}{tr(". Essayez d'autres dates ou un autre mode.", ". Try other dates or the other driving option.")}</p>}
       {offers.map((o) => (
         <section key={o.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -101,7 +101,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
           ) : null}
         </section>
       ))}
-      <p className="text-xs text-navy/60">{tr("Annulation gratuite jusqu'à 24 h avant le premier jour, puis 50 % de la location. Transvia ne fournit pas encore d'assurance de location : vérifiez avec le loueur que l'assurance du véhicule vous couvre.", "Free cancellation up to 24 h before the first day, then 50% of the rental. Transvia does not provide rental insurance yet: check with the owner that the vehicle's insurance covers you.")}</p>
+      <p className="text-xs text-navy/70">{tr("Annulation gratuite jusqu'à 24 h avant le premier jour, puis 50 % de la location. Transvia ne fournit pas encore d'assurance de location : vérifiez avec le loueur que l'assurance du véhicule vous couvre.", "Free cancellation up to 24 h before the first day, then 50% of the rental. Transvia does not provide rental insurance yet: check with the owner that the vehicle's insurance covers you.")}</p>
     </div>
   );
 }

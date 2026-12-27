@@ -57,7 +57,7 @@ export default async function AidePage({ searchParams }: { searchParams: { ok?: 
         <label className="block text-sm font-semibold">{tr("Référence concernée, si vous en avez une", "Reference concerned, if you have one")}<input name="service_ref" maxLength={40} placeholder="TVC-…, TVF-…, TVL-…" className="mt-1 block w-full rounded border px-3 py-2 font-normal" /></label>
         <label className="block text-sm font-semibold">{tr("Votre message", "Your message")}<textarea name="message" required minLength={10} maxLength={2000} rows={5} className="mt-1 block w-full rounded border px-3 py-2 font-normal" /></label>
         <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{tr("Envoyer", "Send")}</button>
-        <p className="text-xs text-navy/60">{user ? tr("La réponse s'affichera sur cette page.", "The reply will appear on this page.") : <>{tr("Vous avez un compte ?", "Do you have an account?")} <Link href="/auth/login?next=/aide" className="underline">{tr("Connectez-vous", "Sign in")}</Link> {tr("pour suivre la réponse ici.", "to follow the reply here.")}</>} {tr("N'envoyez jamais votre mot de passe.", "Never send your password.")}</p>
+        <p className="text-xs text-navy/70">{user ? tr("La réponse s'affichera sur cette page.", "The reply will appear on this page.") : <>{tr("Vous avez un compte ?", "Do you have an account?")} <Link href="/auth/login?next=/aide" className="underline">{tr("Connectez-vous", "Sign in")}</Link> {tr("pour suivre la réponse ici.", "to follow the reply here.")}</>} {tr("N'envoyez jamais votre mot de passe.", "Never send your password.")}</p>
       </form>
     </div>
   );

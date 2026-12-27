@@ -15,7 +15,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: { ref?
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-extrabold">{tr("Suivre un colis ou un fret", "Track a parcel or a shipment")}</h1>
       <form className="flex gap-2">
-        <input name="ref" defaultValue={ref} placeholder={tr("Code de suivi (TVC-… colis, TVF-… fret)", "Tracking code (TVC-… parcel, TVF-… freight)")} className="flex-1 rounded border px-3 py-2" />
+        <input name="ref" aria-label={tr("Code de suivi", "Tracking code")} defaultValue={ref} placeholder={tr("Code de suivi (TVC-… colis, TVF-… fret)", "Tracking code (TVC-… parcel, TVF-… freight)")} className="flex-1 rounded border px-3 py-2" />
         <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Suivre", "Track")}</button>
       </form>
       {ref && rows.length === 0 && <p className="rounded bg-amber/20 p-3 text-sm font-semibold">{tr("Code introuvable.", "Code not found.")}</p>}
@@ -27,7 +27,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: { ref?
           <ol className="space-y-1 border-s-2 border-amber ps-3 text-sm">
             {rows.map((r, i) => <li key={i}><b>{fmtDate(r.event_at)}</b> — {note(r.event_note)}</li>)}
           </ol>
-          <p className="text-xs text-navy/60">{tr("La remise se fait contre le code fourni à l'expéditeur.", "Handed over against the code given to the sender.")}</p>
+          <p className="text-xs text-navy/70">{tr("La remise se fait contre le code fourni à l'expéditeur.", "Handed over against the code given to the sender.")}</p>
         </section>
       )}
     </div>

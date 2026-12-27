@@ -44,7 +44,7 @@ export default async function AdminFretPage({ searchParams }: { searchParams: { 
               {!running && !k.held && <label className="block"><input type="checkbox" name="charge" defaultChecked className="mr-2" />Reprendre ce montant sur le Wallet du transporteur, dans la limite de ce qu&apos;il a reçu. Le reste est à la charge de Transvia.</label>}
               <input name="note" required maxLength={500} aria-label="Motif de la décision" placeholder="Motif de la décision (visible par les deux parties)" className="w-full rounded border px-3 py-2" />
               <div className="flex flex-wrap gap-2">
-                <button name="decision" value="accept" className="rounded bg-green-600 px-4 py-2 font-bold text-white">Accepter le litige</button>
+                <button name="decision" value="accept" className="rounded bg-green-700 px-4 py-2 font-bold text-white">Accepter le litige</button>
                 <button name="decision" value="reject" className="rounded bg-red-600 px-4 py-2 font-bold text-white">Ne pas retenir</button>
               </div>
             </form>

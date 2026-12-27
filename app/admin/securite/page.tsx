@@ -61,7 +61,7 @@ export default async function AdminSecuritePage({ searchParams }: { searchParams
           )}
           <input name="note" required maxLength={500} aria-label="Motif de la décision" placeholder="Motif de la décision (visible par les personnes concernées)" className="w-full rounded border px-3 py-2" />
           <div className="flex flex-wrap gap-2">
-            <button name="decision" value="confirm" className="rounded bg-green-600 px-4 py-2 font-bold text-white">Confirmer</button>
+            <button name="decision" value="confirm" className="rounded bg-green-700 px-4 py-2 font-bold text-white">Confirmer</button>
             <button name="decision" value="reject" className="rounded bg-red-600 px-4 py-2 font-bold text-white">Ne pas retenir</button>
           </div>
         </form>
@@ -73,7 +73,7 @@ export default async function AdminSecuritePage({ searchParams }: { searchParams
           <p>Passager : <Who p={one(o.passenger)} /> · Chauffeur : <Who p={one(o.driver)} /></p>
         </section>
       ))}
-      <p className="text-xs text-navy/60">Deux signalements confirmés contre un conducteur en 6 mois suspendent son rôle automatiquement. Vous pouvez le réactiver depuis Utilisateurs.</p>
+      <p className="text-xs text-navy/70">Deux signalements confirmés contre un conducteur en 6 mois suspendent son rôle automatiquement. Vous pouvez le réactiver depuis Utilisateurs.</p>
     </div>
   );
 }

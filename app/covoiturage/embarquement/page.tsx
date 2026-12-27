@@ -19,7 +19,7 @@ export default function BoardPage({ searchParams }: { searchParams: { b?: string
         <form action={boardPassenger} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
           <input type="hidden" name="from" value="scan" /><input type="hidden" name="booking" value={searchParams.b} /><input type="hidden" name="code" value={searchParams.c} />
           <p>{tr("Le passager est installé dans votre véhicule ?", "Is the passenger in your vehicle?")}</p>
-          <button className="w-full rounded bg-green-600 px-4 py-3 text-lg font-bold text-white" type="submit">{tr("Confirmer la montée", "Confirm boarding")}</button>
+          <button className="w-full rounded bg-green-700 px-4 py-3 text-lg font-bold text-white" type="submit">{tr("Confirmer la montée", "Confirm boarding")}</button>
         </form>
       )}
       <TicketScanner kind="covoiturage" />

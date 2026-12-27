@@ -62,12 +62,12 @@ export default async function GrowthPage({ searchParams }: { searchParams: { du?
         <label className="block">Message<textarea name="body" maxLength={300} rows={3} defaultValue={edit?.body} className={field} /></label>
         <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Enregistrer le brouillon</button>
         {edit && <Link href="/admin/croissance" className="ml-3 underline">Abandonner</Link>}
-        <p className="text-xs font-normal text-navy/60">Une personne reçoit au plus un message de campagne tous les 3 jours, jamais si elle a refusé les offres dans Mon compte. L&apos;équipe Transvia n&apos;en reçoit pas.</p>
+        <p className="text-xs font-normal text-navy/70">Une personne reçoit au plus un message de campagne tous les 3 jours, jamais si elle a refusé les offres dans Mon compte. L&apos;équipe Transvia n&apos;en reçoit pas.</p>
       </form>
 
       <section className="space-y-3">
         <h2 className="font-bold">Campagnes</h2>
-        {list.length === 0 && <p className="text-sm text-navy/60">Aucune campagne pour le moment.</p>}
+        {list.length === 0 && <p className="text-sm text-navy/70">Aucune campagne pour le moment.</p>}
         {list.map((c) => {
           const live = c.status === "active" || c.status === "terminee";
           return (
@@ -86,14 +86,14 @@ export default async function GrowthPage({ searchParams }: { searchParams: { du?
               <div className="flex flex-wrap items-center gap-3">
                 {["brouillon", "refusee"].includes(c.status) && <Link href={`/admin/croissance?modifier=${c.id}`} className="rounded border px-3 py-2 font-bold">Modifier</Link>}
                 {c.status === "brouillon" && <form action={submitCampaign}><input type="hidden" name="id" value={c.id} /><button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">Envoyer en validation</button></form>}
-                {c.status === "a_valider" && role.data === "fondateur" && <form action={decideCampaign} className="flex w-full flex-wrap gap-2"><input type="hidden" name="id" value={c.id} /><input name="note" maxLength={200} aria-label="Motif du refus" placeholder="Motif (obligatoire pour refuser)" className="min-w-0 flex-1 rounded border px-2 py-2" /><button name="answer" value="oui" className="rounded bg-green-600 px-3 py-2 font-bold text-white">Valider et lancer</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">Refuser</button></form>}
+                {c.status === "a_valider" && role.data === "fondateur" && <form action={decideCampaign} className="flex w-full flex-wrap gap-2"><input type="hidden" name="id" value={c.id} /><input name="note" maxLength={200} aria-label="Motif du refus" placeholder="Motif (obligatoire pour refuser)" className="min-w-0 flex-1 rounded border px-2 py-2" /><button name="answer" value="oui" className="rounded bg-green-700 px-3 py-2 font-bold text-white">Valider et lancer</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">Refuser</button></form>}
                 {live && <form action={costCampaign} className="flex items-center gap-2"><input type="hidden" name="id" value={c.id} /><label>Coût <input name="cost" type="number" required min={0} max={1000000000} defaultValue={c.cost_fcfa} className="w-32 rounded border px-2 py-1" /></label><button className="rounded border px-3 py-1 font-bold" type="submit">Changer</button></form>}
                 {c.status === "active" && <form action={stopCampaign}><input type="hidden" name="id" value={c.id} /><button className="font-semibold underline" type="submit">Terminer</button></form>}
               </div>
             </div>
           );
         })}
-        <p className="text-xs text-navy/60">Les achats sont comptés après le message ou l&apos;inscription : ils ne prouvent pas que la campagne en est la seule cause. Un même téléphone peut ouvrir le lien plusieurs fois.</p>
+        <p className="text-xs text-navy/70">Les achats sont comptés après le message ou l&apos;inscription : ils ne prouvent pas que la campagne en est la seule cause. Un même téléphone peut ouvrir le lien plusieurs fois.</p>
       </section>
     </div>
   );

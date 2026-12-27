@@ -25,7 +25,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: { o
             <div className="flex items-center gap-3"><ServiceBadge name={s.key} color={s.color} size={36} /><h2 className="text-base font-bold">{s.fr}</h2><span className={`ms-auto font-bold ${c ? "text-red-700" : "text-green-700"}`}>{c ? "Suspendu" : "Ouvert"}</span></div>
             {c ? (
               <form action={openService} className="flex flex-wrap items-center justify-between gap-2"><input type="hidden" name="service" value={s.key} />
-                <p>{c.reason}{c.until ? ` · réouverture prévue : ${fmtDate(c.until)}` : " · jusqu'à votre décision"}</p><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">Rouvrir {s.fr}</button></form>
+                <p>{c.reason}{c.until ? ` · réouverture prévue : ${fmtDate(c.until)}` : " · jusqu'à votre décision"}</p><button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">Rouvrir {s.fr}</button></form>
             ) : (
               <details><summary className="cursor-pointer font-semibold underline">Suspendre</summary>
                 <form action={closeService} className="mt-2 grid gap-2 sm:grid-cols-2"><input type="hidden" name="service" value={s.key} />

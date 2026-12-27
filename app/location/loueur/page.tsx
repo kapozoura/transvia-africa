@@ -74,13 +74,13 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
               <div className="space-y-2 rounded border p-3">
                 <RentalPhotos title={tr("État des lieux au départ", "Vehicle condition at the start")} photos={photosOf(b.id, "depart")} alt={tr("État au départ", "Condition at the start")} add={["acceptee", "en_cours"].includes(b.status) ? b.id : undefined} step="depart" />
                 {b.status !== "acceptee" && <RentalPhotos title={tr("État des lieux au retour", "Vehicle condition on return")} photos={photosOf(b.id, "retour")} alt={tr("État au retour", "Condition on return")} add={["en_cours", "litige"].includes(b.status) ? b.id : undefined} step="retour" />}
-                {b.status !== "terminee" && <p className="text-xs text-navy/60">{tr("Photographiez les quatre côtés, l'intérieur et le compteur. Les photos servent de preuve en cas de problème : elles ne s'effacent pas.", "Photograph all four sides, the inside and the mileage. The photos are proof if there is a problem: they cannot be deleted.")}</p>}
+                {b.status !== "terminee" && <p className="text-xs text-navy/70">{tr("Photographiez les quatre côtés, l'intérieur et le compteur. Les photos servent de preuve en cas de problème : elles ne s'effacent pas.", "Photograph all four sides, the inside and the mileage. The photos are proof if there is a problem: they cannot be deleted.")}</p>}
               </div>
             )}
             {b.dispute_note && <p className="text-sm">{tr("Problème signalé :", "Problem reported:")} {b.dispute_note}</p>}
             {b.status === "demandee" && (
               <div className="flex gap-2">
-                <form action={acceptRental}><input type="hidden" name="booking" value={b.id} /><button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Accepter", "Accept")}</button></form>
+                <form action={acceptRental}><input type="hidden" name="booking" value={b.id} /><button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Accepter", "Accept")}</button></form>
                 <form action={cancelRental}><input type="hidden" name="booking" value={b.id} /><input type="hidden" name="from" value="loueur" /><button className="rounded border border-red-600 px-4 py-2 font-bold text-red-700" type="submit">{tr("Refuser", "Decline")}</button></form>
               </div>
             )}
@@ -91,7 +91,7 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
                   <input name="code" required inputMode="numeric" maxLength={6} placeholder={tr("Code du locataire", "Renter's code")} aria-label={tr("Code du locataire", "Renter's code")} className={field} />
                   <input name="km" required type="number" min={0} placeholder={tr("Kilométrage au départ", "Mileage at the start")} aria-label={tr("Kilométrage au départ", "Mileage at the start")} className={field} />
                   <input name="note" placeholder={tr("État, carburant…", "Condition, fuel…")} aria-label={tr("État au départ", "Condition at the start")} className={field} />
-                  <button className="rounded bg-green-600 px-4 py-2 font-bold text-white sm:col-span-3" type="submit">{tr("Remettre le véhicule", "Hand over the vehicle")}</button>
+                  <button className="rounded bg-green-700 px-4 py-2 font-bold text-white sm:col-span-3" type="submit">{tr("Remettre le véhicule", "Hand over the vehicle")}</button>
                 </form>
                 <form action={cancelRental}><input type="hidden" name="booking" value={b.id} /><input type="hidden" name="from" value="loueur" /><button className="rounded border border-red-600 px-3 py-1 text-xs font-bold text-red-700" type="submit">{tr("Annuler (le locataire est remboursé intégralement)", "Cancel (the renter gets a full refund)")}</button></form>
               </>
@@ -103,7 +103,7 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
                   <input type="hidden" name="booking" value={b.id} />
                   <input name="km" required type="number" min={b.start_km ?? 0} placeholder={`${tr("Kilométrage au retour (départ", "Mileage on return (start")} ${b.start_km ?? "—"})`} aria-label={tr("Kilométrage au retour", "Mileage on return")} className={`${field} min-w-0 flex-1`} />
                   <input name="note" placeholder={tr("État au retour", "Condition on return")} aria-label={tr("État au retour", "Condition on return")} className={`${field} min-w-0 flex-1`} />
-                  <button className="rounded bg-green-600 px-4 py-2 font-bold text-white" type="submit">{tr("Véhicule rendu, tout va bien", "Vehicle returned, all good")}</button>
+                  <button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Véhicule rendu, tout va bien", "Vehicle returned, all good")}</button>
                 </form>
                 <form action={openDispute} className="flex flex-wrap gap-2">
                   <input type="hidden" name="booking" value={b.id} /><input type="hidden" name="from" value="loueur" />

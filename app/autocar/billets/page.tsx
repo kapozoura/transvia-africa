@@ -20,7 +20,7 @@ export default async function BilletsPage({ searchParams }: { searchParams: { ok
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       {error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tr("Vos billets n'ont pas pu être chargés : réessayez dans un instant.", "Your tickets could not be loaded: try again in a moment.")}</p>}
-      {!error && list.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun billet.", "No ticket yet.")}</p>}
+      {!error && list.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun billet.", "No ticket yet.")}</p>}
       {list.map((b) => (
         <section key={b.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -19,7 +19,7 @@ export default async function ControlePage({ searchParams }: { searchParams: { l
   return (
     <div className="mx-auto max-w-md space-y-4">
       <h1 className="text-2xl font-extrabold">{tr("Contrôle des titres", "Ticket inspection")}</h1>
-      {searchParams.ok && <p className="rounded-xl bg-green-600 p-5 text-lg font-bold text-white">{tx(searchParams.ok)}</p>}
+      {searchParams.ok && <p className="rounded-xl bg-green-700 p-5 text-lg font-bold text-white">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded-xl bg-red-700 p-5 text-lg font-bold text-white">{tr("Refusé :", "Declined:")} {searchParams.error}</p>}
       {lines.length === 0 ? (
         <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">{tr("Cette page est réservée aux opérateurs et à leurs contrôleurs. Un opérateur vous ajoute avec l'e-mail de votre compte.", "This page is for operators and their inspectors. An operator adds you with your account's e-mail.")} <Link href="/transports" className="underline">{tr("Retour aux horaires", "Back to timetables")}</Link></p>
@@ -33,7 +33,7 @@ export default async function ControlePage({ searchParams }: { searchParams: { l
           <label className="block text-sm font-semibold">{tr("Code du voyageur", "Passenger's code")}
             <input key={code ?? ""} name="code" defaultValue={code} required inputMode="numeric" autoComplete="off" autoFocus maxLength={10} placeholder={tr("8 chiffres", "8 digits")} className="mt-1 w-full rounded border px-3 py-3 text-2xl tracking-widest" />
           </label>
-          <button className="w-full rounded bg-green-600 px-4 py-3 font-bold text-white" type="submit">{tr("Vérifier et valider", "Check and validate")}</button>
+          <button className="w-full rounded bg-green-700 px-4 py-3 font-bold text-white" type="submit">{tr("Vérifier et valider", "Check and validate")}</button>
         </form>
         <TicketScanner kind="titre" />
         </>

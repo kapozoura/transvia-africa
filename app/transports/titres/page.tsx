@@ -44,7 +44,7 @@ export default async function TitresPage({ searchParams }: { searchParams: { lin
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
 
       {code.size > 0 && <KeepOffline title={tr("Mes titres de transport", "My transport tickets")} />}
-      {(mine ?? []).length === 0 && <p className="text-sm text-navy/60">{tr("Vous n'avez pas encore de titre.", "You have no ticket yet.")}</p>}
+      {(mine ?? []).length === 0 && <p className="text-sm text-navy/70">{tr("Vous n'avez pas encore de titre.", "You have no ticket yet.")}</p>}
       {(mine ?? []).map((p) => {
         const c = code.get(p.id);
         const line = lines.find((x) => x.id === p.line_id);
@@ -62,7 +62,7 @@ export default async function TitresPage({ searchParams }: { searchParams: { lin
       })}
 
       <h2 className="font-bold">{tr("Acheter un titre", "Buy a ticket")}</h2>
-      {onSale.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune ligne en vente pour le moment.", "No line on sale for now.")}</p>}
+      {onSale.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune ligne en vente pour le moment.", "No line on sale for now.")}</p>}
       {(chosen ? [chosen] : onSale).map((x) => (
         <form key={x.id} action={buyPass} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
           <input type="hidden" name="kind" value="ticket" /><input type="hidden" name="target" value={x.id} /><input type="hidden" name="expected" value={x.fare_fcfa} />

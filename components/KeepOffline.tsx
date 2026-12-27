@@ -28,5 +28,5 @@ export default function KeepOffline({ title }: { title: string }) {
     return () => { stop = true; };
   }, [title, locale]);
   if (offline) return <p role="status" className="rounded bg-amber/20 p-3 text-sm font-semibold print:hidden">{tr("Vous êtes hors ligne. Un changement récent peut manquer.", "You are offline. A recent change may be missing.")}{saved ? ` ${tr("Copie enregistrée le", "Copy saved on")} ${saved}.` : ""}</p>;
-  return saved ? <p className="text-xs text-navy/60 print:hidden">{tr("✓ Disponible sans réseau sur cet appareil. La copie est effacée à la déconnexion.", "✓ Available offline on this device. The copy is deleted when you sign out.")}</p> : null;
+  return saved ? <p className="text-xs text-navy/70 print:hidden">{tr("✓ Disponible sans réseau sur cet appareil. La copie est effacée à la déconnexion.", "✓ Available offline on this device. The copy is deleted when you sign out.")}</p> : null;
 }

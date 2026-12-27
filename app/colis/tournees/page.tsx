@@ -50,7 +50,7 @@ export default async function RoundsPage({ searchParams }: { searchParams: { jou
         return (
           <section key={city} className={box}>
             <h2 className="text-base font-bold">{tr("À mettre en tournée à", "To put in a round in")} {city} ({rows.length})</h2>
-            {rows.length === 0 && <p className="text-navy/60">{tr("Rien à affecter pour le moment.", "Nothing to assign for now.")}</p>}
+            {rows.length === 0 && <p className="text-navy/70">{tr("Rien à affecter pour le moment.", "Nothing to assign for now.")}</p>}
             {rows.length > 0 && (
               <>
                 <form id={`t-${city}`} action={assignRound} className="flex flex-wrap items-end gap-2">
@@ -59,7 +59,7 @@ export default async function RoundsPage({ searchParams }: { searchParams: { jou
                   <button disabled={able.length === 0} className="rounded bg-amber px-4 py-2 font-bold text-navy disabled:opacity-40" type="submit">{tr("Ajouter à la tournée", "Add to the round")}</button>
                   {able.length === 0 && <span className="text-xs text-red-700">{tr("Aucun coursier prêt dans cette ville.", "No courier ready in this city.")}</span>}
                 </form>
-                <p className="text-xs text-navy/60">{tr("Cochez les colis, choisissez le coursier. Le créneau choisi par le client décide du jour.", "Tick the parcels, choose the courier. The time slot chosen by the customer decides the day.")}</p>
+                <p className="text-xs text-navy/70">{tr("Cochez les colis, choisissez le coursier. Le créneau choisi par le client décide du jour.", "Tick the parcels, choose the courier. The time slot chosen by the customer decides the day.")}</p>
                 <ul className="divide-y">
                   {rows.map((o) => (
                     <li key={o.id} className="space-y-1 py-2">
@@ -101,7 +101,7 @@ export default async function RoundsPage({ searchParams }: { searchParams: { jou
               </div>
             );
           })}
-          {stops.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune tournée ce jour-là.", "No round that day.")}</p>}
+          {stops.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune tournée ce jour-là.", "No round that day.")}</p>}
         </section>
       )}
 
@@ -135,7 +135,7 @@ export default async function RoundsPage({ searchParams }: { searchParams: { jou
               <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Ajouter un coursier", "Add a courier")}</button>
             </form>
           )}
-          <p className="text-xs text-navy/60">{tr("Le prix des collectes et livraisons faites par vos coursiers arrive sur le Wallet de la compagnie, moins 12 % pour Transvia. Vos coursiers ne voient pas ces montants : vous les payez vous-même.", "The price of collections and deliveries made by your couriers goes to the company's Wallet, minus 12% for Transvia. Your couriers do not see these amounts: you pay them yourself.")}</p>
+          <p className="text-xs text-navy/70">{tr("Le prix des collectes et livraisons faites par vos coursiers arrive sur le Wallet de la compagnie, moins 12 % pour Transvia. Vos coursiers ne voient pas ces montants : vous les payez vous-même.", "The price of collections and deliveries made by your couriers goes to the company's Wallet, minus 12% for Transvia. Your couriers do not see these amounts: you pay them yourself.")}</p>
         </section>
       )}
     </div>

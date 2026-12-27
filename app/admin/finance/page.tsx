@@ -66,15 +66,15 @@ export default async function FinancePage({ searchParams }: { searchParams: { du
       <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
         <h2 className="text-base font-bold">Facturation des entreprises en fin de mois</h2>
         <p className="text-navy/70">Transvia avance les achats de l&apos;entreprise, puis lui envoie une facture le 1er du mois, à payer sous 15 jours. Une facture en retard bloque les avances.</p>
-        {((credits.data ?? []) as Credit[]).length === 0 && <p className="text-navy/60">Aucune demande.</p>}
+        {((credits.data ?? []) as Credit[]).length === 0 && <p className="text-navy/70">Aucune demande.</p>}
         {((credits.data ?? []) as Credit[]).map((c) => (
           <div key={c.company_id} className="space-y-2 border-t pt-3">
             <p><b>{c.name}</b>{c.rccm ? ` · RCCM ${c.rccm}` : ""} · {CREDIT_STATUS[c.status]}<br />{c.owner} · {c.email}<br />Demandé : <b>{fcfa(c.asked_fcfa)}</b> le {fmtDate(c.asked_at)}. Motif : {c.reason}<br />Plafond : {fcfa(c.limit_fcfa)} · dû aujourd&apos;hui : <b>{fcfa(c.used_fcfa)}</b>{Number(c.late_fcfa) > 0 && <b className="text-red-700"> · en retard : {fcfa(c.late_fcfa)}</b>} · achats sur 90 jours : {fcfa(c.spent_90)}{c.note ? <><br />Note : {c.note}</> : ""}</p>
-            {c.mine ? <p className="text-navy/60">C&apos;est votre entreprise : une autre personne de la Finance doit décider.</p> : (
+            {c.mine ? <p className="text-navy/70">C&apos;est votre entreprise : une autre personne de la Finance doit décider.</p> : (
               <form action={setCredit} className="flex flex-wrap gap-2"><input type="hidden" name="company" value={c.company_id} />
                 <input name="limit" type="number" min={1} max={50000000} defaultValue={Number(c.limit_fcfa) || Number(c.asked_fcfa)} aria-label={`Plafond pour ${c.name}`} className="w-40 rounded border px-2 py-2" />
                 <input name="note" maxLength={300} aria-label="Message à l'entreprise" placeholder="Message (obligatoire pour refuser)" className="min-w-0 flex-1 rounded border px-2 py-2" />
-                <button name="answer" value="oui" className="rounded bg-green-600 px-3 py-2 font-bold text-white">{c.status === "actif" ? "Changer" : "Accorder"}</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">{c.status === "actif" ? "Suspendre" : "Refuser"}</button></form>
+                <button name="answer" value="oui" className="rounded bg-green-700 px-3 py-2 font-bold text-white">{c.status === "actif" ? "Changer" : "Accorder"}</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">{c.status === "actif" ? "Suspendre" : "Refuser"}</button></form>
             )}
           </div>
         ))}
@@ -90,11 +90,11 @@ export default async function FinancePage({ searchParams }: { searchParams: { du
           <ul>{((flows.data ?? []) as { kind: string; entries: number; amount_fcfa: number }[]).map((f) => <li key={f.kind}>{ENTRY_LABELS[f.kind] ?? f.kind} : <b className="tabular-nums">{fcfa(f.amount_fcfa)}</b> ({num(f.entries)})</li>)}</ul>
           <a href={`/admin/finance/export?${new URLSearchParams(filter)}`} className="rounded bg-navy px-3 py-1 font-bold text-white">Télécharger</a>
         </div>
-        {entries.length === 0 && <p className="mt-2 text-navy/60">Aucun mouvement.</p>}
+        {entries.length === 0 && <p className="mt-2 text-navy/70">Aucun mouvement.</p>}
         <ul className="mt-2">{entries.map((e) => (
           <li key={e.id} className="flex flex-wrap justify-between gap-2 border-t py-2">
-            <span className="min-w-0 break-words"><b>{e.who || e.email}</b> · {e.label}<span className="block text-navy/60">n° {e.id} · {fmtDate(e.created_at)}{e.author ? ` · par ${e.author}` : ""}</span></span>
-            <span className="text-right tabular-nums"><b>{e.amount_fcfa > 0 ? "+" : ""}{fcfa(e.amount_fcfa)}</b><span className="block text-navy/60">solde {fcfa(e.balance_after)}</span></span>
+            <span className="min-w-0 break-words"><b>{e.who || e.email}</b> · {e.label}<span className="block text-navy/70">n° {e.id} · {fmtDate(e.created_at)}{e.author ? ` · par ${e.author}` : ""}</span></span>
+            <span className="text-right tabular-nums"><b>{e.amount_fcfa > 0 ? "+" : ""}{fcfa(e.amount_fcfa)}</b><span className="block text-navy/70">solde {fcfa(e.balance_after)}</span></span>
           </li>))}</ul>
         <div className="mt-2 flex gap-3">{after > 0 && <Link href={`/admin/finance?${new URLSearchParams(filter)}`} className="font-semibold underline">Début</Link>}{all.length > 50 && <Link href={`/admin/finance?${new URLSearchParams({ ...filter, apres: String(entries[49].id) })}`} className="font-semibold underline">Page suivante</Link>}</div>
       </section>

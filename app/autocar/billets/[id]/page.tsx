@@ -67,7 +67,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
         <section className="space-y-1 rounded-xl bg-white p-4 text-sm shadow-sm">
           <h2 className="font-bold">{tr("Vos bagages en soute", "Your bags in the hold")}</h2>
           {bags.map((g) => <p key={g.code} className="flex flex-wrap justify-between gap-2 border-t py-1"><b>{g.code}</b><span>{g.returned ? tr("Rendu", "Handed back") : g.loaded ? tr("En soute", "In the hold") : tr("Enregistré, pas encore en soute", "Checked in, not in the hold yet")}</span></p>)}
-          <p className="text-xs text-navy/60">{tr("Gardez ce billet : la référence", "Keep this ticket: the reference")} {b.ref} {tr("est demandée pour vous rendre vos bagages.", "is required to hand your bags back to you.")}</p>
+          <p className="text-xs text-navy/70">{tr("Gardez ce billet : la référence", "Keep this ticket: the reference")} {b.ref} {tr("est demandée pour vous rendre vos bagages.", "is required to hand your bags back to you.")}</p>
         </section>
       )}
       {usable && place?.intl && <BorderNote />}
@@ -105,7 +105,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
           <div className="flex justify-between py-1 font-bold"><dt>{tr("Payé avec le Wallet", "Paid with the Wallet")}</dt><dd>{fcfa(b.total_fcfa)}</dd></div>
           {b.refunded_fcfa > 0 && <div className="flex justify-between py-1 font-bold"><dt>{tr("Remboursé", "Refunded")}</dt><dd>{fcfa(b.refunded_fcfa)}</dd></div>}
         </dl>
-        <p className="mt-2 text-xs text-navy/60">{tr("Version de test : aucun paiement réel. Ce reçu n'est pas une facture fiscale.", "Test version: no real payment. This receipt is not a tax invoice.")}</p>
+        <p className="mt-2 text-xs text-navy/70">{tr("Version de test : aucun paiement réel. Ce reçu n'est pas une facture fiscale.", "Test version: no real payment. This receipt is not a tax invoice.")}</p>
       </section>
     </div>
   );

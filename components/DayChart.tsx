@@ -42,9 +42,9 @@ export default function DayChart({ title, unit, points }: { title: string; unit:
           );
         })}
       </svg>
-      <details className="mt-1"><summary className="cursor-pointer text-navy/60 underline">{tr("Voir le tableau", "See the table")}</summary>
-        <table className="mt-2 w-full"><tbody>{points.filter((d) => d.value !== 0).map((d, i) => <tr key={i} className="border-t"><td className="py-1">{d.label}</td><td className="py-1 text-end tabular-nums">{nf.format(d.value)} {unit}</td><td className="py-1 ps-3 text-navy/60">{d.note}</td></tr>)}</tbody></table>
-        {points.every((d) => d.value === 0) && <p className="mt-2 text-navy/60">{tr("Rien sur cette période.", "Nothing over this period.")}</p>}
+      <details className="mt-1"><summary className="cursor-pointer text-navy/70 underline">{tr("Voir le tableau", "See the table")}</summary>
+        <table className="mt-2 w-full"><tbody>{points.filter((d) => d.value !== 0).map((d, i) => <tr key={i} className="border-t"><td className="py-1">{d.label}</td><td className="py-1 text-end tabular-nums">{nf.format(d.value)} {unit}</td><td className="py-1 ps-3 text-navy/70">{d.note}</td></tr>)}</tbody></table>
+        {points.every((d) => d.value === 0) && <p className="mt-2 text-navy/70">{tr("Rien sur cette période.", "Nothing over this period.")}</p>}
       </details>
     </figure>
   );

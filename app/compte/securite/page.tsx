@@ -44,7 +44,7 @@ export default async function AccountSecurityPage({ searchParams }: { searchPara
           </div>
         ))}
         {open.length > 1 && <form action={closeDevice}><button className="font-semibold underline" type="submit">{tr("Déconnecter tous les autres appareils", "Sign out all other devices")}</button></form>}
-        <p className="text-xs text-navy/60">{tr("La ville est approchée. Vous ne reconnaissez pas un appareil ? Déconnectez-le, puis changez votre mot de passe.", "The city is approximate. Don't recognise a device? Sign it out, then change your password.")} <Link href="/auth/nouveau-mot-de-passe" className="underline">{tr("Changer mon mot de passe", "Change my password")}</Link></p>
+        <p className="text-xs text-navy/70">{tr("La ville est approchée. Vous ne reconnaissez pas un appareil ? Déconnectez-le, puis changez votre mot de passe.", "The city is approximate. Don't recognise a device? Sign it out, then change your password.")} <Link href="/auth/nouveau-mot-de-passe" className="underline">{tr("Changer mon mot de passe", "Change my password")}</Link></p>
       </section>
       {past.length > 0 && (
         <details className="rounded-xl bg-white p-4 text-sm shadow-sm"><summary className="cursor-pointer font-bold">{tr("Connexions passées, 90 jours", "Past sign-ins, 90 days")} ({past.length})</summary>

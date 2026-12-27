@@ -25,12 +25,12 @@ export default async function EcrirePage({ searchParams }: { searchParams: { ok?
         <input name="title" required minLength={3} maxLength={80} aria-label="Titre" placeholder="Titre" className="w-full rounded border px-3 py-2" />
         <textarea name="body" required minLength={3} maxLength={300} rows={4} aria-label="Message" placeholder="Message (300 caractères au plus)" className="w-full rounded border px-3 py-2" />
         <button className="rounded bg-amber px-5 py-2 font-bold text-navy" type="submit">Envoyer</button>
-        <p className="text-xs text-navy/60">Le message arrive dans les notifications du site, pas par e-mail ni SMS. Un message envoyé ne peut pas être repris.</p>
+        <p className="text-xs text-navy/70">Le message arrive dans les notifications du site, pas par e-mail ni SMS. Un message envoyé ne peut pas être repris.</p>
       </form>
       <section className="rounded-xl bg-white p-4 text-sm shadow-sm">
         <h2 className="text-base font-bold">Messages envoyés</h2>
-        {list.length === 0 && <p className="mt-2 text-navy/60">Aucun message pour le moment.</p>}
-        {list.map((m) => <div key={m.id} className="mt-2 break-words border-t pt-2"><p><b>{m.title}</b> · {m.target}</p><p>{m.body}</p><p className="text-navy/60">{m.author}, {fmtDate(m.created_at)} · {m.sent} destinataire(s), {m.read_count} lecture(s)</p></div>)}
+        {list.length === 0 && <p className="mt-2 text-navy/70">Aucun message pour le moment.</p>}
+        {list.map((m) => <div key={m.id} className="mt-2 break-words border-t pt-2"><p><b>{m.title}</b> · {m.target}</p><p>{m.body}</p><p className="text-navy/70">{m.author}, {fmtDate(m.created_at)} · {m.sent} destinataire(s), {m.read_count} lecture(s)</p></div>)}
       </section>
     </div>
   );

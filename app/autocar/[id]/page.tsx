@@ -46,7 +46,7 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
               <h2 className="font-bold">{tr("1. Choisissez vos sièges (4 maximum)", "1. Choose your seats (4 maximum)")}</h2>
               <SeatMap seats={dep.seats} taken={(taken ?? []) as number[]} />
               <button className="w-full rounded bg-amber px-5 py-3 font-bold text-navy" type="submit">{tr("Garder ces sièges", "Hold these seats")}</button>
-              <p className="text-xs text-navy/60">{tr("Vos sièges sont gardés 10 minutes, le temps de payer. Rien n'est débité avant.", "Your seats are held for 10 minutes while you pay. Nothing is charged before that.")}</p>
+              <p className="text-xs text-navy/70">{tr("Vos sièges sont gardés 10 minutes, le temps de payer. Rien n'est débité avant.", "Your seats are held for 10 minutes while you pay. Nothing is charged before that.")}</p>
             </form></>
           ) : (
             <>

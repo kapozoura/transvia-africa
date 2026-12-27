@@ -11,10 +11,10 @@ export default async function JournalPage() {
     <div className="space-y-4">
       <AdminNav current="/admin/journal" />
       <h1 className="text-2xl font-extrabold">Journal de l&apos;équipe</h1>
-      <p className="text-sm text-navy/60">Les 100 dernières actions. Personne ne peut les modifier depuis le site.</p>
+      <p className="text-sm text-navy/70">Les 100 dernières actions. Personne ne peut les modifier depuis le site.</p>
       {error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">Le journal n&apos;a pas pu être chargé : {error.message}</p>}
       <ul className="divide-y rounded-xl bg-white text-sm shadow-sm">
-        {(data ?? []).map((l) => <li key={l.id} className="break-words p-3"><b>{l.action}</b>{name(l.target) ? ` · ${name(l.target)}` : ""}<span className="block text-navy/60">{name(l.actor) || "Équipe"}, {fmtDate(l.created_at)}{l.detail ? ` · ${l.detail}` : ""}</span></li>)}
+        {(data ?? []).map((l) => <li key={l.id} className="break-words p-3"><b>{l.action}</b>{name(l.target) ? ` · ${name(l.target)}` : ""}<span className="block text-navy/70">{name(l.actor) || "Équipe"}, {fmtDate(l.created_at)}{l.detail ? ` · ${l.detail}` : ""}</span></li>)}
         {!error && (data ?? []).length === 0 && <li className="p-3">Aucune action pour le moment.</li>}
       </ul>
     </div>

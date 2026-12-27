@@ -41,7 +41,7 @@ export default async function SignalementsPage({ searchParams }: { searchParams:
       {list.map((i) => (
         <section key={i.id} className="space-y-1 rounded-xl bg-white p-4 text-sm shadow-sm">
           <div className="flex flex-wrap justify-between gap-2"><p className="font-bold">{i.trip_label}</p><p className="font-semibold">{tx(INCIDENT_STATUS[i.status])}</p></div>
-          <p className="text-navy/60">{tx(INCIDENT_KINDS[i.kind])} · {i.ref} · {fmtDate(i.created_at)}</p>
+          <p className="text-navy/70">{tx(INCIDENT_KINDS[i.kind])} · {i.ref} · {fmtDate(i.created_at)}</p>
           <p className="whitespace-pre-wrap break-words">{i.description}</p>
           {i.decision_note && <p className="rounded bg-sand p-2"><b>{tr("Réponse de Transvia :", "Transvia's reply:")}</b> {i.decision_note}{i.refund_fcfa > 0 ? ` ${tr("Remboursé :", "Refunded:")} ${fcfa(i.refund_fcfa)}.` : ""}</p>}
         </section>

@@ -78,7 +78,7 @@ export default async function TransportsPage({ searchParams }: { searchParams: S
           </ol>
         </section>
       ))}
-      {plans.length > 0 && <p className="text-xs text-navy/60">{tr("Durée estimée, attente moyenne comprise. Il faut un ticket par ligne.", "Estimated time, average waiting included. You need one ticket per line.")}</p>}
+      {plans.length > 0 && <p className="text-xs text-navy/70">{tr("Durée estimée, attente moyenne comprise. Il faut un ticket par ligne.", "Estimated time, average waiting included. You need one ticket per line.")}</p>}
 
       <section className="space-y-3">
         <h2 className="font-bold">{tr("Prochains passages", "Next departures")}</h2>
@@ -107,7 +107,7 @@ export default async function TransportsPage({ searchParams }: { searchParams: S
             </div>
           </div>
         ))}
-        <p className="text-xs text-navy/60">{tr("Horaires théoriques communiqués par les opérateurs, sans position en temps réel des véhicules.", "Planned times given by the operators, without live vehicle positions.")}</p>
+        <p className="text-xs text-navy/70">{tr("Horaires théoriques communiqués par les opérateurs, sans position en temps réel des véhicules.", "Planned times given by the operators, without live vehicle positions.")}</p>
       </section>
     </div>
   );

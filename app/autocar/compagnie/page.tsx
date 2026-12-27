@@ -89,7 +89,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
         <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[[tr("Départs à venir", "Upcoming departures"), String(stats.upcoming)], [tr("Sièges vendus à venir", "Seats sold, upcoming"), String(stats.sold_upcoming)], [tr("Argent gardé en attente", "Money held for now"), fcfa(stats.held_fcfa)], [tr("Reçu en 30 jours, net", "Received in 30 days, net"), fcfa(stats.net_fcfa)],
             [tr("Départs terminés, 30 jours", "Departures completed, 30 days"), String(stats.done)], [tr("Remplissage, 30 jours", "Seats filled, 30 days"), stats.seats_done > 0 ? `${Math.round((100 * stats.sold_done) / stats.seats_done)} %` : "—"], [tr("Commission Transvia", "Transvia commission"), fcfa(stats.commission_fcfa)], [tr("Remboursé aux voyageurs", "Refunded to passengers"), fcfa(stats.refunded_fcfa)],
-          ].map(([l, v]) => <div key={tx(l)} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs text-navy/60">{tx(l)}</p><p className="text-lg font-extrabold">{v}</p></div>)}
+          ].map(([l, v]) => <div key={tx(l)} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs text-navy/70">{tx(l)}</p><p className="text-lg font-extrabold">{v}</p></div>)}
         </section>
       )}
 
@@ -101,14 +101,14 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
               const gap = a !== null && b !== null ? Math.sign(Number(a) - Number(b)) * way : 0;
               return <tr key={l} className="border-t"><th scope="row" className="py-2 text-start font-normal">{l}</th><td className={`text-end font-bold ${gap > 0 ? "text-green-700" : gap < 0 ? "text-red-700" : ""}`}>{a === null ? "—" : `${a}${u}`}{gap !== 0 && <span className="block text-xs font-normal">{gap > 0 ? tr("mieux", "better") : tr("moins bien", "worse")}</span>}</td><td className="text-end align-top pt-2">{b === null ? "—" : `${b}${u}`}</td></tr>;
             })}</tbody></table>
-          {net.others < 3 && <p className="text-xs text-navy/60">{tr("La moyenne s'affiche quand au moins trois autres compagnies ont roulé sur la période, pour que personne ne devine les chiffres d'une seule.", "The average appears once at least three other companies have run trips over the period, so that nobody can guess the figures of a single one.")}</p>}
+          {net.others < 3 && <p className="text-xs text-navy/70">{tr("La moyenne s'affiche quand au moins trois autres compagnies ont roulé sur la période, pour que personne ne devine les chiffres d'une seule.", "The average appears once at least three other companies have run trips over the period, so that nobody can guess the figures of a single one.")}</p>}
         </section>
       )}
 
       {space && (
         <section className="space-y-3">
           <h2 className="font-bold">{tr("Départs à venir (", "Upcoming departures (")}{open.length})</h2>
-          {open.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun départ prévu.", "No departure planned.")}</p>}
+          {open.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun départ prévu.", "No departure planned.")}</p>}
           {open.map((d) => (
             <div key={d.id} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
               <div className="flex flex-wrap justify-between gap-2">
@@ -163,7 +163,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
                   <label>{tr("Autocar", "Coach")}<select name="vehicle" className="mt-1 block w-full rounded border px-2 py-2">{approved.map((v) => <option key={v.id} value={v.id}>{v.plate} ({v.seats} {tr("places)", "seats)")}</option>)}</select></label>
                 </div>
                 <div className="flex flex-wrap items-center gap-2"><DriverSelect /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Publier", "Publish")}</button></div>
-                <p className="text-xs text-navy/60">{tr("Horaires en heure d'Abidjan.", "Times are Abidjan time.")}{places.length > 1 ? ` ${tr("Entre deux pays : prévoyez le temps de la frontière, vos autorisations de transport international et l'assurance valable dans les deux pays. Les colis ne sont pas acceptés sur ces départs.", "Between two countries: allow time for the border, your international transport permits and insurance valid in both countries. Parcels are not accepted on these departures.")}` : ""}</p>
+                <p className="text-xs text-navy/70">{tr("Horaires en heure d'Abidjan.", "Times are Abidjan time.")}{places.length > 1 ? ` ${tr("Entre deux pays : prévoyez le temps de la frontière, vos autorisations de transport international et l'assurance valable dans les deux pays. Les colis ne sont pas acceptés sur ces départs.", "Between two countries: allow time for the border, your international transport permits and insurance valid in both countries. Parcels are not accepted on these departures.")}` : ""}</p>
               </>
             )}
           </form>
@@ -176,7 +176,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
                 {owner && <VehicleDocuments vehicleId={v.id} docs={docRows} />}
               </div>
             ))}
-            {!owner && <p className="text-xs text-navy/60">{tr("Les papiers des autocars sont déposés par le propriétaire.", "The coach documents are uploaded by the owner.")}</p>}
+            {!owner && <p className="text-xs text-navy/70">{tr("Les papiers des autocars sont déposés par le propriétaire.", "The coach documents are uploaded by the owner.")}</p>}
             <form action={addVehicle} className="flex flex-wrap gap-2 border-t pt-3">
               <input name="plate" required aria-label={tr("Plaque", "Number plate")} placeholder={tr("Plaque", "Number plate")} className="min-w-0 flex-1 rounded border px-2 py-2" />
               <input name="model" required aria-label={tr("Modèle", "Model")} placeholder={tr("Modèle", "Model")} className="min-w-0 flex-1 rounded border px-2 py-2" />
@@ -188,7 +188,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
           <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
             <h2 className="text-base font-bold">{tr("Chauffeurs (", "Drivers (")}{drivers.length})</h2>
             {drivers.map((p) => <form key={p.id} action={removeDriver} className="flex justify-between gap-2 border-t pt-2"><input type="hidden" name="person" value={p.id} /><span><b>{p.full_name || tr("Sans nom", "No name")}</b>{p.phone ? ` · ${p.phone}` : ""}<DriverLine c={cards.get(p.id)} /></span><button className="self-start font-semibold underline" type="submit">{tr("Retirer", "Remove")}</button></form>)}
-            <p className="text-xs text-navy/60">{tr("Un chauffeur doit faire valider son permis et son certificat médical par Transvia avant un nouveau départ. Vous voyez l'état du dossier, pas les documents.", "A driver must have their licence and medical certificate approved by Transvia before a new departure. You see the state of the file, not the documents.")}</p>
+            <p className="text-xs text-navy/70">{tr("Un chauffeur doit faire valider son permis et son certificat médical par Transvia avant un nouveau départ. Vous voyez l'état du dossier, pas les documents.", "A driver must have their licence and medical certificate approved by Transvia before a new departure. You see the state of the file, not the documents.")}</p>
             <form action={addDriver} className="flex flex-wrap gap-2 border-t pt-3"><input name="email" type="email" required aria-label={tr("E-mail du chauffeur", "Driver's e-mail")} placeholder={tr("E-mail de son compte Transvia", "E-mail of their Transvia account")} className="min-w-0 flex-1 rounded border px-2 py-2" /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Ajouter", "Add")}</button></form>
           </section>
         </>

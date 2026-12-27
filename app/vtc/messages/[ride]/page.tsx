@@ -31,7 +31,7 @@ export default async function RideThreadPage({ params, searchParams }: { params:
         {messages.length === 0 && <p>{tr("Aucun message.", "No message.")}</p>}
         {messages.map((m) => {
           const mine = Boolean(talk) && m.from_driver === talk.as_driver;
-          return <div key={m.id} className={`max-w-[85%] rounded-xl p-3 ${mine ? "ms-auto bg-amber/20" : "bg-sand"}`}><p className="whitespace-pre-wrap break-words">{m.body}</p><p className="mt-1 text-xs text-navy/60">{talk ? "" : m.from_driver ? tr("Conducteur · ", "Driver · ") : tr("Passager · ", "Passenger · ")}{fmtDate(m.created_at)}{mine && m.read_at ? tr(" · lu", " · read") : ""}</p></div>;
+          return <div key={m.id} className={`max-w-[85%] rounded-xl p-3 ${mine ? "ms-auto bg-amber/20" : "bg-sand"}`}><p className="whitespace-pre-wrap break-words">{m.body}</p><p className="mt-1 text-xs text-navy/70">{talk ? "" : m.from_driver ? tr("Conducteur · ", "Driver · ") : tr("Passager · ", "Passenger · ")}{fmtDate(m.created_at)}{mine && m.read_at ? tr(" · lu", " · read") : ""}</p></div>;
         })}
       </section>
       {talk?.open && (
@@ -45,7 +45,7 @@ export default async function RideThreadPage({ params, searchParams }: { params:
         </>
       )}
       {talk && !talk.open && <p className="text-sm font-semibold">{tr("Cette conversation est fermée.", "This conversation is closed.")}</p>}
-      <p className="text-xs text-navy/60">{tr("Les numéros de téléphone sont bloqués. Ne donnez jamais le code de prise en charge par message. La conversation se ferme 24 h après la course ; l'équipe ne la lit que si un problème est signalé.", "Phone numbers are blocked. Never give the pick-up code by message. The conversation closes 24 h after the ride; the team only reads it if a problem is reported.")}</p>
+      <p className="text-xs text-navy/70">{tr("Les numéros de téléphone sont bloqués. Ne donnez jamais le code de prise en charge par message. La conversation se ferme 24 h après la course ; l'équipe ne la lit que si un problème est signalé.", "Phone numbers are blocked. Never give the pick-up code by message. The conversation closes 24 h after the ride; the team only reads it if a problem is reported.")}</p>
     </div>
   );
 }

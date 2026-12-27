@@ -42,7 +42,7 @@ export default async function AdvantagesPage({ searchParams }: { searchParams: {
         ) : <p>{tr("Vous pouvez convertir vos points à partir de 500.", "You can convert your points from 500.")}</p>}
         <div className="overflow-x-auto"><table className="w-full"><thead className="text-start text-xs text-navy/70"><tr><th scope="col" className="py-1">{tr("Niveau", "Level")}</th><th scope="col">{tr("Points sur 12 mois", "Points over 12 months")}</th><th scope="col">{tr("500 points valent", "500 points are worth")}</th></tr></thead>
           <tbody>{LEVELS.map(([k, l, min, rate]) => <tr key={k} className={`border-t ${k === m.level ? "bg-sand font-bold" : ""}`}><th scope="row" className="py-1 text-start">{tx(l)}</th><td>{min ? `${num(min)} ${tr("et plus", "and more")}` : tr("Dès l'inscription", "As soon as you sign up")}</td><td>{fcfa(rate * 5)}</td></tr>)}</tbody></table></div>
-        <p className="text-xs text-navy/60">{tr("1 point pour 100 FCFA dépensés, quand le trajet, l'envoi ou la location est terminé. Ce qui est remboursé, offert ou payé par une entreprise ne donne pas de points.", "1 point per 100 FCFA spent, once the trip, shipment or rental is completed. Anything refunded, given or paid by a company earns no points.")}</p>
+        <p className="text-xs text-navy/70">{tr("1 point pour 100 FCFA dépensés, quand le trajet, l'envoi ou la location est terminé. Ce qui est remboursé, offert ou payé par une entreprise ne donne pas de points.", "1 point per 100 FCFA spent, once the trip, shipment or rental is completed. Anything refunded, given or paid by a company earns no points.")}</p>
       </section>
 
       <section className={card}>
@@ -51,9 +51,9 @@ export default async function AdvantagesPage({ searchParams }: { searchParams: {
           <>
             <p>{tr("Votre proche s'inscrit avec votre lien. Quand il a dépensé", "They sign up with your link. Once they have spent")} {fcfa(m.ref_min)}{tr(", vous recevez", ", you receive")} <b>{fcfa(m.ref_sponsor)}</b> {tr("et lui", "and they receive")} <b>{fcfa(m.ref_friend)}</b>.</p>
             <p>{tr("Votre code :", "Your code:")} <b className="select-all text-lg tracking-wider">{m.code}</b><br />{tr("Votre lien :", "Your link:")} <span className="select-all break-all font-semibold">{link}</span></p>
-            <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noreferrer" className="inline-block rounded bg-green-600 px-4 py-2 font-bold text-white">{tr("Envoyer par WhatsApp", "Send by WhatsApp")}</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noreferrer" className="inline-block rounded bg-green-700 px-4 py-2 font-bold text-white">{tr("Envoyer par WhatsApp", "Send by WhatsApp")}</a>
             <p>{num(m.friends)} {tr("proche(s) inscrit(s),", "person(s) signed up,")} {num(m.friends_paid)} {tr("bonus reçu(s).", "bonus(es) received.")}</p>
-            <p className="text-xs text-navy/60">{m.ref_month_max} {tr("bonus par mois au plus. Le proche doit avoir son propre numéro de téléphone dans son compte.", "bonuses per month at most. The person must have their own phone number in their account.")}</p>
+            <p className="text-xs text-navy/70">{m.ref_month_max} {tr("bonus par mois au plus. Le proche doit avoir son propre numéro de téléphone dans son compte.", "bonuses per month at most. The person must have their own phone number in their account.")}</p>
           </>
         ) : <p>{tr("L'équipe Transvia ne participe pas au parrainage.", "The Transvia team does not take part in referrals.")}</p>}
         {m.sponsor && <p className="border-t pt-3">{tr("Votre parrain :", "Your referrer:")} <b>{m.sponsor}</b>. {m.sponsor_paid ? tr("Bonus reçu.", "Bonus received.") : <>{tr("Bonus après", "Bonus after")} {fcfa(m.ref_min)} {tr("d'achats terminés.", "of completed purchases.")}{!m.has_phone && <> {tr("Ajoutez votre téléphone dans", "Add your phone number in")} <Link href="/compte" className="font-semibold underline">{tr("Mon compte", "My account")}</Link> {tr("pour le recevoir.", "to receive it.")}</>}</>}</p>}
@@ -62,13 +62,13 @@ export default async function AdvantagesPage({ searchParams }: { searchParams: {
 
       <section className={card}>
         <h2 className="text-base font-bold">{tr("Codes promo du moment", "Current promo codes")}</h2>
-        {m.codes.length === 0 && <p className="text-navy/60">{tr("Aucun code pour le moment. Si vous en avez reçu un, écrivez-le au moment de réserver.", "No code for now. If you received one, enter it when booking.")}</p>}
+        {m.codes.length === 0 && <p className="text-navy/70">{tr("Aucun code pour le moment. Si vous en avez reçu un, écrivez-le au moment de réserver.", "No code for now. If you received one, enter it when booking.")}</p>}
         {m.codes.map((c) => <p key={c.code} className="border-t pt-2"><b className="select-all text-base tracking-wider">{c.code}</b> · {c.name}<br />{offerText(c, tr)}</p>)}
       </section>
 
       {m.moves.length > 0 && (
         <section className={card}><h2 className="text-base font-bold">{tr("Ce que Transvia vous a offert", "What Transvia has given you")}</h2>
-          {m.moves.map((x, i) => <p key={i} className="flex justify-between gap-3 border-t pt-2"><span>{x.label}<span className="block text-navy/60">{fmtDate(x.at)}</span></span><b className="whitespace-nowrap tabular-nums">{x.amount > 0 ? "+" : ""}{fcfa(x.amount)}</b></p>)}</section>
+          {m.moves.map((x, i) => <p key={i} className="flex justify-between gap-3 border-t pt-2"><span>{x.label}<span className="block text-navy/70">{fmtDate(x.at)}</span></span><b className="whitespace-nowrap tabular-nums">{x.amount > 0 ? "+" : ""}{fcfa(x.amount)}</b></p>)}</section>
       )}
     </div>
   );

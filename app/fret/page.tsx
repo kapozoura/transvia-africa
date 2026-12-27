@@ -85,13 +85,13 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
             <label className="block"><input type="radio" name="mode" value="offres" className="me-2" />{tr("Comparer des offres : les transporteurs proposent leur prix (jusqu'à 30 % en plus ou en moins). Vous payez en choisissant.", "Compare offers: carriers propose their price (up to 30% more or less). You pay when you choose.")}</label>
           </fieldset>
           <button className="rounded bg-amber px-5 py-2 font-bold text-navy" type="submit">{tr("Publier la demande", "Publish the request")}</button>
-          <p className="text-xs text-navy/60">{tr("L'argent est gardé par Transvia et versé au transporteur à la livraison, contre le code de votre destinataire. Annulation gratuite tant que personne n'a accepté, puis 10 % de frais. Si le transporteur manque la date, vous êtes remboursé.", "The money is held by Transvia and paid to the carrier on delivery, against your recipient's code. Free cancellation until someone accepts, then a 10% fee. If the carrier misses the date, you are refunded.")}</p>
+          <p className="text-xs text-navy/70">{tr("L'argent est gardé par Transvia et versé au transporteur à la livraison, contre le code de votre destinataire. Annulation gratuite tant que personne n'a accepté, puis 10 % de frais. Si le transporteur manque la date, vous êtes remboursé.", "The money is held by Transvia and paid to the carrier on delivery, against your recipient's code. Free cancellation until someone accepts, then a 10% fee. If the carrier misses the date, you are refunded.")}</p>
         </form>
       )}
 
       <section className="space-y-3">
         <h2 className="font-bold">{tr("Mes expéditions", "My shipments")}</h2>
-        {list.length === 0 && <p className="text-sm text-navy/60">{tr("Aucune expédition.", "No shipment.")}</p>}
+        {list.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune expédition.", "No shipment.")}</p>}
         {list.map((m) => (
           <div key={m.id} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -120,7 +120,7 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
             {m.refund_now !== null && (
               <form action={cancelMission} className="flex flex-wrap items-center gap-2"><input type="hidden" name="mission" value={m.id} />
                 <button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">{tr("Annuler", "Cancel")}</button>
-                <span className="text-xs text-navy/60">{!m.paid ? tr("Gratuit", "Free") : m.refund_now === m.price_fcfa ? tr("Remboursement total", "Full refund") : `${tr("Remboursement de", "Refund of")} ${fcfa(m.refund_now)} ${tr("(10 % de frais)", "(10% fee)")}`}</span></form>
+                <span className="text-xs text-navy/70">{!m.paid ? tr("Gratuit", "Free") : m.refund_now === m.price_fcfa ? tr("Remboursement total", "Full refund") : `${tr("Remboursement de", "Refund of")} ${fcfa(m.refund_now)} ${tr("(10 % de frais)", "(10% fee)")}`}</span></form>
             )}
           </div>
         ))}

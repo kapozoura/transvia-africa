@@ -36,7 +36,7 @@ export default async function ModifierPage({ params, searchParams }: { params: {
             <span><b>{fmtDate(d.departs_at)}</b> · {d.company_name} · {d.seats_left} {tr("place(s)", "seat(s)")}</span><b>{fcfa(d.price_fcfa)} {tr("par siège", "per seat")}</b>
           </Link>
         ))}
-        {others.length === 0 && <p className="text-sm text-navy/60">{tr("Aucun autre départ", "No other departure")} {b.origin} → {b.destination} {tr("avec assez de places.", "with enough seats.")}</p>}
+        {others.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun autre départ", "No other departure")} {b.origin} → {b.destination} {tr("avec assez de places.", "with enough seats.")}</p>}
       </section>
     );
   } else {
@@ -67,7 +67,7 @@ export default async function ModifierPage({ params, searchParams }: { params: {
             <h2 className="font-bold">{tr("2. Choisir", "2. Choose")} {mine.length} {tr("siège(s) pour le", "seat(s) for")} {fmtDate(d.departs_at)}</h2>
             <input type="hidden" name="dep" value={d.id} />
             <SeatMap seats={d.seats} taken={((taken ?? []) as number[]).filter((n) => !(same && mine.includes(n)))} chosen={seats.length > 0 ? seats : same ? mine : []} />
-            <p className="text-xs text-navy/60">{tr("Les voyageurs gardent leur ordre : le premier prend le plus petit numéro.", "Travellers keep their order: the first one takes the lowest number.")}</p>
+            <p className="text-xs text-navy/70">{tr("Les voyageurs gardent leur ordre : le premier prend le plus petit numéro.", "Travellers keep their order: the first one takes the lowest number.")}</p>
             <button className="rounded bg-navy px-5 py-2 font-bold text-white" type="submit">{tr("Voir le prix", "See the price")}</button>
           </form>
         )}

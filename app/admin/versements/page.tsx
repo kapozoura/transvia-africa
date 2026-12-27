@@ -28,7 +28,7 @@ export default async function VersementsPage({ searchParams }: { searchParams: {
           <input name="reason" required maxLength={200} aria-label="Motif" placeholder="Motif (visible par la personne)" className="w-full rounded border px-3 py-2" />
           <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Confirmer</button>
         </form>
-        <p className="text-xs text-navy/60">L&apos;argent arrive tout de suite sur le Wallet. Chaque écriture porte votre nom et ne peut pas être effacée. Personne ne peut se verser d&apos;argent à soi-même.</p>
+        <p className="text-xs text-navy/70">L&apos;argent arrive tout de suite sur le Wallet. Chaque écriture porte votre nom et ne peut pas être effacée. Personne ne peut se verser d&apos;argent à soi-même.</p>
       </section>
       <section className="rounded-xl bg-white p-4 shadow-sm"><h2 className="mb-2 font-bold">Dernières écritures</h2><MoveList moves={(moves.data ?? []) as Move[]} /></section>
     </div>

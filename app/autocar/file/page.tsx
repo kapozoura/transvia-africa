@@ -47,7 +47,7 @@ export default async function QueuePage({ searchParams }: { searchParams: { f?: 
               <p className="text-5xl font-extrabold tabular-nums">{here?.number ?? "—"}</p>
               <div className="flex flex-wrap justify-center gap-2">
                 <form action={nextNumber}><Keep /><button className="rounded bg-amber px-5 py-3 text-base font-bold text-navy" type="submit">{tr("Appeler le suivant", "Call the next one")}</button></form>
-                {here && <form action={closeNumber} className="flex gap-2"><Keep /><button name="served" value="oui" className="rounded bg-green-600 px-4 py-3 font-bold text-white">{tr("Servi", "Served")}</button><button name="served" value="non" className="rounded border bg-white px-4 py-3 font-bold">{tr("Absent", "Not there")}</button></form>}
+                {here && <form action={closeNumber} className="flex gap-2"><Keep /><button name="served" value="oui" className="rounded bg-green-700 px-4 py-3 font-bold text-white">{tr("Servi", "Served")}</button><button name="served" value="non" className="rounded border bg-white px-4 py-3 font-bold">{tr("Absent", "Not there")}</button></form>}
               </div>
             </div>
           )}
@@ -65,7 +65,7 @@ export default async function QueuePage({ searchParams }: { searchParams: { f?: 
             <span><b>{city}</b> · {x?.open ? tr("file ouverte", "queue open") : tr("file fermée", "queue closed")}</span>
             <span className="flex gap-2">{x?.open && x.id !== q?.id && <Link href={`/autocar/file?f=${x.id}`} className="rounded border px-3 py-1 font-bold">{tr("Voir", "View")}</Link>}<button name="open" value={x?.open ? "non" : "oui"} className="rounded border px-3 py-1 font-bold">{x?.open ? tr("Fermer", "Close") : tr("Ouvrir", "Open")}</button></span>
           </form>); })}
-        <p className="text-xs text-navy/60">{tr("Les numéros repartent à 1 chaque jour.", "Numbers start again at 1 every day.")}</p>
+        <p className="text-xs text-navy/70">{tr("Les numéros repartent à 1 chaque jour.", "Numbers start again at 1 every day.")}</p>
       </section>
     </div>
   );
