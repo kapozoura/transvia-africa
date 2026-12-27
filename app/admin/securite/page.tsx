@@ -51,7 +51,7 @@ export default async function AdminSecuritePage({ searchParams }: { searchParams
           <p>{i.by_passenger ? "Passager" : "Conducteur"} qui signale : <Who p={one(i.reporter)} /></p>
           <p>{i.by_passenger ? "Conducteur" : "Passager"} visé : <Who p={one(i.target)} /></p>
           <p className="whitespace-pre-wrap break-words rounded bg-sand p-2">{i.description}</p>
-          {i.service === "vtc" && <p><a href={`/vtc/messages/${i.object_id}`} className="font-semibold underline">Lire leurs messages</a> (page introuvable s&apos;ils ne se sont pas écrit)</p>}
+          {i.service === "vtc" && <p><a href={`/vtc/messages/${i.object_id}`} className="font-semibold underline">Lire leurs messages</a></p>}
           {chat.has(i.object_id) && <p><a href={chat.get(i.object_id)} className="font-semibold underline">Lire leurs messages</a></p>}
           {max[n] > 0 && (
             <>

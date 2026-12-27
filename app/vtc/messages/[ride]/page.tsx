@@ -18,7 +18,7 @@ export default async function RideThreadPage({ params, searchParams }: { params:
   const [{ data: rows }, { data: talks }] = await Promise.all([supabase.rpc("vtc_thread", { p_ride: params.ride }), supabase.rpc("vtc_talks", { p_rides: [params.ride] })]);
   const talk = ((talks ?? []) as Talk[])[0];
   const messages = ((rows ?? []) as Message[]).reverse();
-  if (!talk && messages.length === 0) notFound(); // ni client, ni chauffeur, ni équipe après un signalement
+  if (!talk && messages.length === 0 && !(await supabase.rpc("is_moderator")).data) notFound(); // ni client, ni chauffeur, ni équipe
   const quick = talk?.as_driver ? [tr("Je suis en route.", "I am on my way."), tr("Je suis arrivé.", "I have arrived."), tr("Je vous attends devant.", "I am waiting outside.")] : [tr("Je suis prêt.", "I am ready."), tr("J'arrive dans 5 minutes.", "I will be there in 5 minutes."), tr("Où êtes-vous ?", "Where are you?")];
   return (
     <div className="mx-auto max-w-xl space-y-4">
