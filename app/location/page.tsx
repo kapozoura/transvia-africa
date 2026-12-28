@@ -4,7 +4,7 @@ import PayBy from "@/components/PayBy";
 import RentalPhotos, { type RentalPhoto } from "@/components/RentalPhotos";
 import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { RENTAL_KIND_LABELS, dayPlus } from "@/lib/roles";
+import { DONNEES_ESSAI, RENTAL_KIND_LABELS, dayPlus } from "@/lib/roles";
 import { requestRental } from "./actions";
 import WishButton from "@/components/WishButton";
 import CityOptions from "@/components/CityOptions";
@@ -28,10 +28,11 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
   const end = searchParams.end || dayPlus(2);
   const kind = searchParams.kind || "";
   const driver = searchParams.driver === "1";
-  const [{ data, error }, { data: me }] = await Promise.all([
+  const [{ data, error }, { data: me }, guide] = await Promise.all([
     supabase.rpc("rental_search", { p_city: city, p_start: start, p_end: end, p_kind: kind || null, p_with_driver: driver }),
-    supabase.from("profiles").select("id_verified, staff_role").eq("id", user!.id).maybeSingle(),
+    supabase.from("profiles").select("id_verified, staff_role").eq("id", user!.id).maybeSingle(), DONNEES_ESSAI ? supabase.rpc("guide_mine") : { data: null },
   ]);
+  const verified = Boolean(me?.id_verified) || (DONNEES_ESSAI && (guide.data as { identity?: string } | null)?.identity === "essai");
   const offers = (data ?? []) as Offer[];
   const { data: photoRows } = await supabase.rpc("rental_photo_list", { p_refs: [...offers.map((o) => o.id)] });
   const photosOf = (ref: string, place?: string) => ((photoRows ?? []) as RentalPhoto[]).filter((p) => p.ref === ref && (!place || p.place === place));
@@ -46,8 +47,8 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
       </div>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{tx(searchParams.ok)}</p>}
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
-      {!me?.id_verified && (
-        <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">{tr("Pour louer, votre identité doit être vérifiée une fois : envoyez votre pièce depuis", "To rent, your identity must be checked once: send your ID from")} <Link href="/compte" className="underline">{tr("Mon compte", "My account")}</Link>.</p>
+      {!verified && (
+        <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">{tr("Pour louer, votre identité doit être vérifiée une fois : envoyez votre pièce depuis", "To rent, your identity must be checked once: send your ID from")} <Link href="/compte" className="underline">{tr("Mon compte", "My account")}</Link>.{DONNEES_ESSAI && <> {tr("Pour essayer sans vrai papier :", "To try without real papers:")} <Link href="/essai" className="underline">{tr("Guide du testeur", "Tester's guide")}</Link>.</>}</p>
       )}
 
       <form className="grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-3">
@@ -86,7 +87,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
           <RentalPhotos photos={photosOf(o.id)} alt={o.model} removable={["admin", "fondateur"].includes(me?.staff_role ?? "") ? "admin" : undefined} />
           {o.description && <p className="text-sm">{o.description}</p>}
           <p className="text-sm text-navy/70">{fcfa(o.price_day_fcfa)} {tr("par jour", "per day")}{driver ? ` ${tr("+ chauffeur", "+ driver")} ${fcfa(o.driver_fee_day_fcfa)} ${tr("par jour · sans caution", "per day · no deposit")}` : o.deposit_fcfa > 0 ? ` ${tr("· caution", "· deposit")} ${fcfa(o.deposit_fcfa)}${tr(", rendue après un retour sans problème", ", returned after a return without problems")}` : tr(" · sans caution", " · no deposit")}</p>
-          {o.mine ? <p className="text-sm font-bold text-amber-700">{tr("Votre annonce", "Your listing")}</p> : me?.id_verified ? (
+          {o.mine ? <p className="text-sm font-bold text-amber-700">{tr("Votre annonce", "Your listing")}</p> : verified ? (
             <form action={requestRental} className="space-y-2">
               <input type="hidden" name="vehicle" value={o.id} /><input type="hidden" name="start" value={start} /><input type="hidden" name="end" value={end} />
               <input type="hidden" name="city" value={city} /><input type="hidden" name="kind" value={kind} />

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Retours et pannes — Transvia Africa" };
 type Board = {
   errors: { id: number; kind: string; page: string; message: string; device: string | null; hits: number; people: number; first_at: string; last_at: string; last_by: string | null; who: string | null }[];
-  testers: { id: string; who: string; phone: string | null; since: string; seen: string | null; device: string | null; topped: boolean; bought: number; partner: boolean; bugs: number }[];
+  testers: { id: string; who: string; phone: string | null; since: string; seen: string | null; device: string | null; topped: boolean; bought: number; partner: boolean; bugs: number; steps: number }[];
 };
 type Sim = { on: boolean; mode: string; at: string | null; done: number; error: string | null; accounts: number };
 const KIND: Record<string, string> = { page: "Page qui ne s'affiche pas", script: "Erreur dans la page", action: "Formulaire refusé pour un problème technique", lecture: "Information impossible à lire" };
@@ -47,10 +47,10 @@ export default async function FeedbackPage({ searchParams }: { searchParams: { o
                 <div className="flex flex-wrap items-center gap-4">{e.last_by && e.who && <Link href={`/admin/dossier/${e.last_by}`} className="font-semibold underline">{e.who}</Link>}<form action={fixError}><input type="hidden" name="id" value={e.id} /><button className="rounded border border-navy px-3 py-2 font-bold" type="submit">Marquer réglée</button></form></div></li>))}</ul>}
           </section>
           <section className={card}><h2 className="text-base font-bold">Vraies personnes inscrites ({b.testers.length})</h2><p className="text-navy/70">Pour voir qui est bloqué et qui a pu aller jusqu&apos;au bout.</p>
-            {b.testers.length === 0 ? <p>Personne pour le moment. Envoyez le lien d&apos;inscription à vos testeurs.</p> : <ul>{b.testers.map((t) => (
+            {b.testers.length === 0 ? <p>Personne pour le moment. Envoyez à vos testeurs l&apos;adresse transvia-africa.vercel.app/essai.</p> : <ul>{b.testers.map((t) => (
               <li key={t.id} className="space-y-2 border-t py-3"><p className="flex flex-wrap justify-between gap-2"><Link href={`/admin/dossier/${t.id}`} className="font-bold underline">{t.who || "Sans nom"}</Link><span>{t.device ?? "appareil inconnu"}</span></p>
                 <p className="text-navy/70">Inscrit le {fmtDate(t.since)}{t.seen ? ` · dernière connexion le ${fmtDate(t.seen)}` : ""}</p>
-                <p className="flex flex-wrap gap-x-4 gap-y-1 font-semibold"><span className={t.topped ? "text-green-700" : ""}>{t.topped ? "✓ a rechargé" : "n'a pas rechargé"}</span><span className={Number(t.bought) > 0 ? "text-green-700" : ""}>{Number(t.bought) > 0 ? `✓ ${t.bought} achat(s)` : "aucun achat"}</span>{t.partner && <span>✓ partenaire en cours</span>}{Number(t.bugs) > 0 && <span className="text-red-700">{t.bugs} problème(s)</span>}{t.phone && <a href={waLink(t.phone.replace(/[ .-]/g, ""), `Bonjour ${t.who.split(" ")[0]}, merci de tester Transvia. Avez-vous rencontré un problème ?`)} target="_blank" rel="noreferrer" className="underline">WhatsApp</a>}</p></li>))}</ul>}
+                <p className="flex flex-wrap gap-x-4 gap-y-1 font-semibold"><span>{t.steps} étape(s) sur 10 du guide</span><span className={t.topped ? "text-green-700" : ""}>{t.topped ? "✓ a rechargé" : "n'a pas rechargé"}</span><span className={Number(t.bought) > 0 ? "text-green-700" : ""}>{Number(t.bought) > 0 ? `✓ ${t.bought} achat(s)` : "aucun achat"}</span>{t.partner && <span>✓ partenaire en cours</span>}{Number(t.bugs) > 0 && <span className="text-red-700">{t.bugs} problème(s)</span>}{t.phone && <a href={waLink(t.phone.replace(/[ .-]/g, ""), `Bonjour ${t.who.split(" ")[0]}, merci de tester Transvia. Avez-vous rencontré un problème ?`)} target="_blank" rel="noreferrer" className="underline">WhatsApp</a>}</p></li>))}</ul>}
           </section>
         </>
       )}

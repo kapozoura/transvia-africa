@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { deviceInfo } from "@/lib/device";
 import { frError, safeNext } from "@/lib/errors";
 import { getT } from "@/lib/i18n";
-import { TERMS_VERSION } from "@/lib/roles";
+import { DONNEES_ESSAI, TERMS_VERSION } from "@/lib/roles";
 import { createEmailClient } from "@/lib/supabase/email";
 import { createClient } from "@/lib/supabase/server";
 
@@ -42,7 +42,7 @@ export async function signUp(formData: FormData) {
   if (!data.session) redirect(`/auth/login?${next ? `next=${encodeURIComponent(next)}&` : ""}ok=` + encodeURIComponent(t("Compte créé : confirmez votre e-mail puis connectez-vous.", "Account created: confirm your e-mail, then sign in.")));
   // Confirmation d'e-mail désactivée : la session est immédiate, on l'ouvre sur le site.
   await createClient().auth.setSession(data.session);
-  redirect(next || "/compte");
+  redirect(next || (DONNEES_ESSAI ? "/essai" : "/compte"));
 }
 
 export async function signIn(formData: FormData) {
