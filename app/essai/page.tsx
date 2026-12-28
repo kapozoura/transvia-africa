@@ -5,7 +5,7 @@ import Icon from "@/components/Icon";
 import { getTr } from "@/lib/langue";
 import { DONNEES_ESSAI } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
-import { testIdentity } from "./actions";
+import { testIdentity, toggleSpace } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Guide du testeur — Transvia Africa" };
@@ -16,7 +16,8 @@ export default async function GuidePage({ searchParams: s }: { searchParams: { o
   const { tr, tx } = getTr();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const { data, error } = user ? await supabase.rpc("guide_mine") : { data: null, error: null };
+  const [{ data, error }, { data: mine }] = user ? await Promise.all([supabase.rpc("guide_mine"), supabase.rpc("space_mine")]) : [{ data: null, error: null }, { data: null }];
+  const spaces = mine as { open: string[]; taken: string[] } | null;
   const g = data as Guide | null;
   const steps: [string, string, string, string, string][] = [
     ["recharge", "wallet", "/wallet", tr("Recharger votre Wallet", "Top up your Wallet"), tr("Choisissez Wave, Orange Money ou MTN et 50 000 FCFA. L'argent est fictif : rien n'est pris sur votre téléphone.", "Choose Wave, Orange Money or MTN and 50,000 FCFA. The money is fictitious: nothing is taken from your phone.")],
@@ -29,6 +30,13 @@ export default async function GuidePage({ searchParams: s }: { searchParams: { o
     ["transports", "transports", "/transports", tr("Acheter un ticket de transport public", "Buy a public transport ticket"), tr("Cherchez une ligne, puis achetez un ticket ou un pass.", "Find a line, then buy a ticket or a pass.")],
     ["retrait", "wallet", "/wallet/retrait", tr("Retirer de l'argent", "Withdraw money"), tr("Il faut l'identité d'essai ci-dessus. Rien n'arrive sur votre téléphone.", "You need the test identity above. Nothing reaches your phone.")],
     ["avis", "alertes", "/aide/signaler?page=/essai", tr("Donner votre avis", "Give your opinion"), tr("Dites ce qui vous a gêné ou plu, même en une phrase.", "Tell us what bothered you or what you liked, even in one sentence.")],
+  ];
+  const jobs: [string, string, string, string, string][] = [
+    ["chauffeur_vtc", "vtc", "/vtc/chauffeur", tr("Chauffeur VTC", "City ride driver"), tr("Passez en ligne à Cocody : un client vous appelle en une ou deux minutes. Acceptez, dites que vous êtes arrivé, saisissez son code, puis terminez.", "Go online in Cocody: a customer calls you within one or two minutes. Accept, say you have arrived, enter the code, then finish.")],
+    ["coursier", "colis", "/colis/coursier", tr("Coursier à moto", "Motorbike courier"), tr("Prenez un colis à collecter à Abidjan, saisissez le code et le poids annoncé : la gare le reçoit ensuite toute seule.", "Take a parcel to collect in Abidjan, enter the code and the declared weight: the station then receives it by itself.")],
+    ["chauffeur_fret", "fret", "/fret/chauffeur", tr("Chauffeur de camion", "Truck driver"), tr("Acceptez une mission pour un camion plateau, chargez, puis livrez avec le code du destinataire.", "Accept a job for a flatbed truck, load, then deliver with the recipient's code.")],
+    ["loueur", "location", "/location/loueur", tr("Loueur de voiture", "Car owner"), tr("Une voiture d'essai est déjà en ligne. Acceptez la demande, remettez la voiture avec le code, puis confirmez le retour cinq minutes après.", "A test car is already listed. Accept the request, hand over the car with the code, then confirm the return five minutes later.")],
+    ["conducteur_covoiturage", "covoiturage", "/covoiturage/conducteur", tr("Conducteur de covoiturage", "Carpool driver"), tr("Publiez un trajet : deux passagers réservent dans les minutes qui suivent. Leur code arrive deux heures avant le départ.", "Publish a trip: two passengers book within the next few minutes. Their code arrives two hours before departure.")],
   ];
   const state = (k: string) => g?.steps[k] ?? "a_faire", done = steps.filter(([k]) => state(k) !== "a_faire").length;
   return (
@@ -53,6 +61,20 @@ export default async function GuidePage({ searchParams: s }: { searchParams: { o
           <li key={k}><Link href={href} className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-amber"><Icon name={icon} /><span className="min-w-0 flex-1"><span className="block font-bold">{label}</span><span className="block text-sm text-navy/70">{text}</span>
             {state(k) !== "a_faire" && <span className="mt-1 block text-sm font-semibold text-green-700">{state(k) === "fait" ? `✓ ${tr("Fait", "Done")}` : `… ${tr("Commencé : la suite se fait toute seule", "Started: the rest happens by itself")}`}</span>}</span></Link></li>))}
       </ol>
+      {g && g.open && spaces && (
+        <section id="partenaire" className="scroll-mt-4 space-y-3">
+          <h2 className="text-xl font-extrabold">{tr("Essayer côté partenaire", "Try the partner side")}</h2>
+          <p className="text-sm">{tr("Ouvrez un métier en un clic, avec un véhicule fictif et sans aucun papier. Vous ne servez que des clients fictifs ; leur code arrive dans vos notifications.", "Open a job in one click, with a fictitious vehicle and no paperwork. You only serve fictitious customers; their code arrives in your notifications.")}</p>
+          {jobs.map(([role, icon, href, label, text]) => {
+            const on = spaces.open.includes(role);
+            return (
+              <div key={role} className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm"><Icon name={icon} /><div className="min-w-0 flex-1 space-y-2"><p className="font-bold">{label}</p><p className="text-sm text-navy/70">{text}</p>
+                {spaces.taken.includes(role) ? <p className="text-sm font-semibold">{tr("Vous avez déjà ce métier, ou une demande en cours", "You already have this job, or a request in progress")}. <Link href={href} className="underline">{tr("Ouvrir mon espace", "Open my space")}</Link></p> : (
+                  <form action={toggleSpace} className="flex flex-wrap items-center gap-4"><input type="hidden" name="role" value={role} />
+                    {on ? <><Link href={href} className="rounded bg-amber px-4 py-2 font-bold text-navy">{tr("Ouvrir mon espace", "Open my space")}</Link><button name="on" value="non" className="py-2 text-sm font-semibold underline" type="submit">{tr("Fermer cet essai", "Close this test")}</button></> : <button name="on" value="oui" className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Essayer ce métier", "Try this job")}</button>}
+                  </form>)}</div></div>);
+          })}
+        </section>)}
     </div>
   );
 }
