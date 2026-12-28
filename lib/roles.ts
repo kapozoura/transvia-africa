@@ -27,7 +27,7 @@ export const fcfa = (n: number | null | undefined) =>
 export const nombre = (n: number | null | undefined) => new Intl.NumberFormat("fr-FR").format(n ?? 0);
 
 // Vrai tant que les comptes et les annonces « (essai) » sont en ligne : bandeau sur tout le site. À passer à false après leur effacement.
-export const DONNEES_ESSAI = true;
+export const DONNEES_ESSAI = false;
 
 export const configured = () =>
   Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
