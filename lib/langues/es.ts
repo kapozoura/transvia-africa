@@ -1339,6 +1339,8 @@ const W: Record<string, string> = {
   "Try this space first, without paperwork": "Probar primero este espacio, sin documentos",
   "A coach is on the road: finish this departure first": "Hay un autocar en ruta: termine primero esta salida",
   "The fictitious travellers are not answering: try again in a few minutes": "Los viajeros ficticios no responden: inténtelo de nuevo en unos minutos",
+  "Transvia has been updated.": "Transvia se ha actualizado.",
+  "Refresh the page": "Actualizar la página",
   "At home:": "A domicilio:",
   "Pick-up point:": "Punto de recogida:",
   " (no pick-up point open in this city)": " (ningún punto de recogida abierto en esta ciudad)",

@@ -3,11 +3,19 @@
 import { useEffect } from "react";
 import { useTr } from "@/components/Langue";
 import ReportLink from "@/components/ReportLink";
+import { outdated } from "@/lib/neuf";
 import { reportError } from "@/lib/panne";
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const { tr } = useTr();
-  useEffect(() => { reportError("page", error.digest ? `Erreur du serveur n° ${error.digest}` : error.message); }, [error]);
+  // Page d'avant une publication : recharger suffit. Une seule fois, pour ne jamais tourner en rond.
+  useEffect(() => {
+    reportError("page", error.digest ? `Erreur du serveur n° ${error.digest}` : error.message);
+    void outdated().then((old) => {
+      const key = "tv-recharge";
+      try { if (old && Number(sessionStorage.getItem(key) ?? 0) < Date.now() - 60000) { sessionStorage.setItem(key, String(Date.now())); window.location.reload(); } } catch { /* stockage refusé : le bouton « Réessayer » reste */ }
+    });
+  }, [error]);
   return (
     <div className="space-y-3 rounded-2xl bg-white p-6 shadow-sm">
       <h1 className="text-2xl font-extrabold">{tr("Un problème est survenu", "Something went wrong")}</h1>

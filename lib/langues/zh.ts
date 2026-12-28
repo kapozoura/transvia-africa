@@ -1339,6 +1339,8 @@ const W: Record<string, string> = {
   "Try this space first, without paperwork": "先体验此空间，无需证件",
   "A coach is on the road: finish this departure first": "有客车正在途中：请先完成该班次",
   "The fictitious travellers are not answering: try again in a few minutes": "虚拟乘客没有响应：请几分钟后重试",
+  "Transvia has been updated.": "Transvia 已更新。",
+  "Refresh the page": "刷新页面",
   "At home:": "上门：",
   "Pick-up point:": "代收点：",
   " (no pick-up point open in this city)": " （该城市没有开放的代收点）",

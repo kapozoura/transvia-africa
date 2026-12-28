@@ -1,13 +1,13 @@
 import { getTr } from "@/lib/langue";
 import PinField from "@/components/PinField";
-import { createClient } from "@/lib/supabase/server";
+import { rpcOnce } from "@/lib/supabase/once";
 
 type Choice = { id: string; name: string; left_fcfa: number | null; threshold_fcfa: number | null };
 
 // Code promo pour tous, et « Payé par » quand une entreprise peut payer ce service pour la personne connectée.
 export default async function PayBy({ service, reason = true }: { service: string; reason?: boolean }) {
   const { tr, fcfa } = getTr();
-  const list = ((await createClient().rpc("corp_choices", { p_service: service })).data ?? []) as Choice[];
+  const list = (await rpcOnce<Choice[]>("corp_choices", { p_service: service })) ?? [];
   const limits = list.filter((c) => c.threshold_fcfa !== null);
   return (
     <div className="w-full space-y-2 rounded bg-sand p-3 text-sm font-normal">

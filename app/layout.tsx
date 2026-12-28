@@ -12,6 +12,7 @@ import DocumentAlerts from "@/components/DocumentAlerts";
 import LangProvider from "@/components/Langue";
 import LangMenu from "@/components/LangMenu";
 import HeaderMenu from "@/components/HeaderMenu";
+import NewVersion from "@/components/NewVersion";
 import NotificationBell from "@/components/NotificationBell";
 import PwaSetup from "@/components/PwaSetup";
 import ServiceStripe, { type Closed } from "@/components/ServiceStripe";
@@ -19,6 +20,7 @@ import { clientWords, getLang, getT } from "@/lib/i18n";
 import { getTr } from "@/lib/langue";
 import { dirOf } from "@/lib/langs";
 import { SERVICES } from "@/lib/services";
+import { VERSION } from "@/lib/version";
 
 export const metadata: Metadata = {
   title: "Transvia Africa",
@@ -61,6 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3 focus:font-bold">{t("Aller au contenu", "Skip to content")}</a>
         <PwaSetup signedIn={signedIn} />
         <Suspense fallback={null}><ErrorWatch /></Suspense>
+        <NewVersion version={VERSION} />
         <header className="bg-navy pt-[env(safe-area-inset-top)] text-white print:hidden">
           <nav aria-label={t("Menu principal", "Main menu")} className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3 text-sm sm:gap-x-4">
             <Link href="/" className="font-extrabold tracking-wide">

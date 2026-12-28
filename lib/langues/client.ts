@@ -245,6 +245,8 @@ export const CLIENT_WORDS: string[] = [
   "● Your passengers see your position. Keep Transvia on screen.",
   "Your truck, live",
   "Map: truck position",
+  "Transvia has been updated.",
+  "Refresh the page",
   "Something went wrong",
   "The page could not be displayed. If you were paying, check your Wallet before trying again.",
   "The team has been told.",

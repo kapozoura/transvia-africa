@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { getTr } from "@/lib/langue";
 import type { PinState } from "@/lib/pin";
-import { createClient } from "@/lib/supabase/server";
+import { rpcOnce } from "@/lib/supabase/once";
 
 // Champ affiché seulement aux personnes qui ont choisi un code PIN.
 export default async function PinField() {
-  const s = (((await createClient().rpc("sec_pin_state")).data ?? []) as PinState[])[0];
+  const s = ((await rpcOnce<PinState[]>("sec_pin_state")) ?? [])[0];
   if (!s?.active) return null;
   const { tr } = getTr();
   if (s.locked_until) return <p role="alert" className="text-sm font-semibold text-red-700">{tr("Code PIN bloqué après cinq essais faux : attendez 15 minutes.", "PIN locked after five wrong tries: wait 15 minutes.")}</p>;
