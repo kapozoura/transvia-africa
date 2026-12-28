@@ -960,6 +960,8 @@ const W: Record<string, string> = {
   "Wait 30 seconds before another test": "请等待 30 秒后再次测试",
   "Test alert": "测试提醒",
   "Transvia alerts do reach this device.": "此设备可以正常接收 Transvia 提醒。",
+  "Your browser is asking for your permission: tap Allow. Nothing showing? Tap the icon to the left of the site address.": "浏览器正在请求您的许可：请点击“允许”。没有显示？请点击网址左侧的图标。",
+  "Permission was not given: tap Turn on alerts again, then Allow.": "尚未授予许可：请再次点击开启提醒按钮，然后点击“允许”。",
   "At home:": "上门：",
   "Pick-up point:": "代收点：",
   " (no pick-up point open in this city)": " （该城市没有开放的代收点）",

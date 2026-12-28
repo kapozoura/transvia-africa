@@ -67,6 +67,8 @@ export const CLIENT_WORDS: string[] = [
   "First turn on alerts on this device",
   "Wait 30 seconds before another test",
   "turned on",
+  "Your browser is asking for your permission: tap Allow. Nothing showing? Tap the icon to the left of the site address.",
+  "Permission was not given: tap Turn on alerts again, then Allow.",
   "At home:",
   "Pick-up point:",
   " (no pick-up point open in this city)",

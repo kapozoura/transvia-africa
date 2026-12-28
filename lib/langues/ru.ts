@@ -960,6 +960,8 @@ const W: Record<string, string> = {
   "Wait 30 seconds before another test": "Подождите 30 секунд перед новым тестом",
   "Test alert": "Тестовое оповещение",
   "Transvia alerts do reach this device.": "Оповещения Transvia приходят на это устройство.",
+  "Your browser is asking for your permission: tap Allow. Nothing showing? Tap the icon to the left of the site address.": "Браузер запрашивает ваше разрешение: нажмите «Разрешить». Ничего не видно? Нажмите значок слева от адреса сайта.",
+  "Permission was not given: tap Turn on alerts again, then Allow.": "Разрешение не дано: снова нажмите кнопку включения оповещений, затем «Разрешить».",
   "At home:": "На дом:",
   "Pick-up point:": "Пункт выдачи:",
   " (no pick-up point open in this city)": " (в этом городе нет открытых пунктов)",

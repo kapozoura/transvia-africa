@@ -33,7 +33,12 @@ export default function NotificationPermission({ quiet = true, compact = false }
     setState(await look().catch(() => "none" as const)); setBusy(false);
   };
   const activate = run(async () => {
-    if ((await Notification.requestPermission()) !== "granted") return null;
+    // Le navigateur attend l'accord de la personne, parfois derrière une simple icône : on lui dit où regarder.
+    setSay({ ok: true, text: tr("Votre navigateur vous demande votre accord : touchez « Autoriser ». Rien ne s'affiche ? Touchez l'icône à gauche de l'adresse du site.", "Your browser is asking for your permission: tap Allow. Nothing showing? Tap the icon to the left of the site address.") });
+    const answer = await Notification.requestPermission();
+    setSay(null);
+    if (answer === "default") return { ok: false, text: tr("L'accord n'a pas été donné : touchez encore « Activer les alertes », puis « Autoriser ».", "Permission was not given: tap Turn on alerts again, then Allow.") };
+    if (answer !== "granted") return null;
     const failed = await turnOn(lang);
     return failed ? { ok: false, text: tx(failed) } : { ok: true, text: tr("C'est fait. Appuyez sur « Envoyer un essai » pour vérifier.", "Done. Tap Send a test to check.") };
   });
