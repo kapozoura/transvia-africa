@@ -10,6 +10,7 @@ import { DONNEES_ESSAI, ROLE_LABELS } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { askRole, sendIdentity, startJob, stopJob } from "../actions";
 
+const TRY = ["compagnie", "chauffeur_vtc", "coursier", "loueur", "chauffeur_fret", "conducteur_covoiturage"];   // métiers qui ont un espace d'essai
 export const dynamic = "force-dynamic";
 export function generateMetadata({ params }: { params: { role: string } }): Metadata { const l = ROLE_LABELS[params.role]; return { title: `${l ?? "Devenir partenaire"} — Transvia Africa` }; }
 const MARK: Record<string, [string, string]> = { fait: ["✓", "bg-green-700 text-white"], attente: ["…", "bg-amber text-navy"], refuse: ["!", "bg-red-600 text-white"], a_faire: ["", "bg-navy text-white"], plus_tard: ["", "bg-navy/10 text-navy"] };
@@ -46,6 +47,7 @@ export default async function JobPage({ params, searchParams }: { params: { role
         {searchParams.error && <p role="alert" className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
         {user ? <form action={startJob}>{hidden}<button className={`${amber} w-full py-3`} type="submit">{tr("Je commence", "Get started")}</button></form>
           : <div className="space-y-2"><Link href={`/auth/signup?next=/partenaire/${job.role}`} className={`${amber} block py-3 text-center`}>{tr("Créer mon compte et commencer", "Create my account and start")}</Link><p className="text-center text-sm">{tr("Déjà inscrit ?", "Already registered?")} <Link href={`/auth/login?next=/partenaire/${job.role}`} className="font-bold underline">{tr("Se connecter", "Sign in")}</Link></p></div>}
+        {DONNEES_ESSAI && TRY.includes(job.role) && <Link href={`/essai?metier=${job.role}`} className="block rounded border border-navy py-3 text-center font-bold">{tr("Essayer d'abord cet espace, sans papier", "Try this space first, without paperwork")}</Link>}
         {DONNEES_ESSAI && <p className="text-xs text-navy/70">{tr("Le site est encore en test : aucun paiement n'est réel pour le moment.", "The site is still being tested: no payment is real for now.")}</p>}
       </div>
     );

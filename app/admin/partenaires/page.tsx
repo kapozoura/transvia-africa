@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import AdminNav from "@/components/AdminNav";
 import { JOBS, jobOf, nextStep, stepLabel, type StepRow } from "@/lib/partenaires";
 import { waLink } from "@/lib/phone";
-import { ROLE_LABELS, fmtDate } from "@/lib/roles";
+import { DONNEES_ESSAI, ROLE_LABELS, fmtDate } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +37,7 @@ export default async function PartnersPage() {
       <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
         <h2 className="text-base font-bold">Inviter un partenaire</h2>
         <p className="text-navy/70">Le lien ouvre la page du métier, avec les pièces à préparer. WhatsApp vous laisse choisir la personne avant l&apos;envoi.</p>
+        {DONNEES_ESSAI && <div className="space-y-2 rounded bg-amber/20 p-3"><p className="font-bold">Montrer son futur espace à une compagnie d&apos;autocar</p><p>Elle crée un compte et ouvre un espace déjà rempli : départs, voyageurs, colis et avis fictifs. Aucun papier.</p><p className="flex flex-wrap items-center gap-3"><a href={`https://wa.me/?text=${encodeURIComponent(`Bonjour, voici votre futur espace compagnie sur Transvia, avec des départs et des voyageurs fictifs. Créez un compte, puis touchez « Essayer ce métier » : ${site}/essai?metier=compagnie`)}`} target="_blank" rel="noreferrer" className="rounded bg-green-700 px-3 py-2 font-bold text-white">WhatsApp</a><span className="select-all break-all">{site}/essai?metier=compagnie</span></p></div>}
         {JOBS.map((j) => <p key={j.role} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t py-2"><b>{ROLE_LABELS[j.role]}</b><span className="flex flex-wrap items-center gap-3"><a href={`https://wa.me/?text=${encodeURIComponent(invite(j.role))}`} target="_blank" rel="noreferrer" className="rounded bg-green-700 px-3 py-2 font-bold text-white">WhatsApp</a><span className="select-all break-all">{site}/partenaire/{j.role}</span></span></p>)}
       </section>
     </div>
