@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { useTr } from "@/components/Langue";
+import { reportError } from "@/lib/panne";
 import { subscribed } from "@/lib/push";
 import { createClient } from "@/lib/supabase/client";
 
@@ -37,7 +38,7 @@ export default function NotificationBell({ initial, latest, label }: { initial: 
       if (!(await supabase.auth.getSession()).data.session) return;
       const { data, count: unread, error } = await supabase.from("notifications").select("id, title, body, link", { count: "exact" }).is("read_at", null).order("id", { ascending: false }).limit(1);
       if (stopped) return;
-      if (error) { console.error("Notifications :", error.message); return; }
+      if (error) { reportError("lecture", error.message); return; }
       setCount(unread ?? 0);
       const newest = data?.[0] as Notif | undefined;
       if (!newest || newest.id <= last.current) return;

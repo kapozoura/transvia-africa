@@ -36,6 +36,8 @@ export default async function AidePage({ searchParams }: { searchParams: { ok?: 
       {searchParams.error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(searchParams.error)}</p>}
       <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tr("En cas de danger, appelez d'abord les secours ou la police. Cette messagerie n'est pas surveillée en permanence.", "In case of danger, call the emergency services or the police first. This inbox is not watched at all times.")}</p>
 
+      <Link href="/aide/signaler" className="block rounded-xl bg-amber/20 p-4 font-semibold underline">{tr("Quelque chose ne marche pas ? Signaler un problème", "Something not working? Report a problem")}</Link>
+
       {tickets.map((t) => <SupportThread key={t.id} ticket={t} />)}
 
       <section className="rounded-xl bg-white p-4 shadow-sm">
@@ -46,7 +48,7 @@ export default async function AidePage({ searchParams }: { searchParams: { ok?: 
       <form action={createTicket} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
         <h2 className="font-bold">{tr("Écrire à l'équipe Transvia", "Write to the Transvia team")}</h2>
         <label className="block text-sm font-semibold">{tr("Sujet", "Subject")}
-          <select name="category" className="mt-1 block w-full rounded border px-3 py-2 font-normal">{Object.entries(SUPPORT_CATEGORIES).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
+          <select name="category" className="mt-1 block w-full rounded border px-3 py-2 font-normal">{Object.entries(SUPPORT_CATEGORIES).filter(([k]) => k !== "probleme").map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
         </label>
         {!user && (
           <div className="grid gap-3 sm:grid-cols-2">

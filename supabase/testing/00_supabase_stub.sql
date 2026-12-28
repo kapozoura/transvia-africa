@@ -4,6 +4,7 @@
 create schema if not exists auth;
 
 create table if not exists auth.users (
+  last_sign_in_at timestamptz,
   id uuid primary key default gen_random_uuid(),
   email text unique,
   raw_user_meta_data jsonb not null default '{}'::jsonb,

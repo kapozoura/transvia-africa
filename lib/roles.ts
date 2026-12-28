@@ -135,9 +135,10 @@ export const fmtNext = (iso: string) => {
 
 // Version des conditions acceptée à l'inscription : à changer à chaque modification des textes.
 export const TERMS_VERSION = "projet-2026-12-26";
+export const BUG_LEVELS: Record<string, string> = { bloque: "Je suis bloqué", genant: "Ça marche mal, mais j'ai pu continuer", idee: "Une idée pour améliorer" };
 export const SUPPORT_CATEGORIES: Record<string, string> = {
   compte: "Mon compte ou ma connexion", paiement: "Paiement et Wallet", reservation: "Une réservation, un colis, une course",
-  securite: "Sécurité ou comportement", documents: "Mes documents", autre: "Autre question",
+  securite: "Sécurité ou comportement", documents: "Mes documents", probleme: "Problème sur le site", autre: "Autre question",
 };
 export const SUPPORT_STATUS: Record<string, string> = { ouverte: "En attente de notre réponse", repondue: "Réponse reçue", fermee: "Terminée" };
 

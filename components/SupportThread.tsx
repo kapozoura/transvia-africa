@@ -1,10 +1,10 @@
 import { getTr } from "@/lib/langue";
 import { closeTicket, replyTicket } from "@/app/aide/actions";
-import { SUPPORT_CATEGORIES, SUPPORT_STATUS } from "@/lib/roles";
+import { BUG_LEVELS, SUPPORT_CATEGORIES, SUPPORT_STATUS } from "@/lib/roles";
 
-export type Ticket = { id: string; ref: string; profile_id: string | null; contact_name: string; contact: string | null; category: string; service_ref: string | null;
+export type Ticket = { id: string; ref: string; profile_id: string | null; contact_name: string; contact: string | null; category: string; service_ref: string | null; level: string | null; page: string | null; device: string | null; shot_path: string | null;
   status: string; support_messages: { id: number; from_team: boolean; body: string; at: string }[] };
-export const TICKET_COLUMNS = "id, ref, profile_id, contact_name, contact, category, service_ref, status, support_messages(id, from_team, body, at)";
+export const TICKET_COLUMNS = "id, ref, profile_id, contact_name, contact, category, service_ref, level, page, device, shot_path, status, support_messages(id, from_team, body, at)";
 
 export default function SupportThread({ ticket: t, admin = false }: { ticket: Ticket; admin?: boolean }) {
   const { tr, tx, fmtDate } = getTr();
@@ -16,6 +16,7 @@ export default function SupportThread({ ticket: t, admin = false }: { ticket: Ti
         <p className="text-sm font-semibold">{admin && t.status === "ouverte" ? tr("À traiter", "To process") : tx(SUPPORT_STATUS[t.status])}</p>
       </div>
       {admin && <p className="text-sm">{tr("De", "From")} <b>{t.contact_name}</b>{t.profile_id ? "" : <>{tr(", sans compte. À contacter :", ", no account. To contact:")} <b>{t.contact}</b></>}</p>}
+      {(t.level || t.shot_path) && <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm">{t.level && <b className={t.level === "bloque" ? "text-red-700" : ""}>{tx(BUG_LEVELS[t.level])}</b>}{t.page && <span>{tr("Page :", "Page:")} <bdi>{t.page}</bdi></span>}{t.device && <span><bdi>{t.device}</bdi></span>}{t.shot_path && <a href={`/aide/capture/${t.id}`} target="_blank" rel="noreferrer" className="font-semibold underline">{tr("Voir la capture d'écran", "View the screenshot")}</a>}</p>}
       <ol className="space-y-2">
         {messages.map((m) => (
           <li key={m.id} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl p-3 text-sm ${m.from_team === admin ? "ms-auto bg-amber/20" : "bg-sand"}`}>

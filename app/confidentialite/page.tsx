@@ -16,6 +16,7 @@ export default function ConfidentialitePage() {
           <li><b>Vos opérations</b> : trajets, courses, colis, locations, titres, notes, réclamations et mouvements du Wallet.</li>
           <li><b>Les personnes que vous indiquez</b>, comme le nom et le téléphone du destinataire d&apos;un colis.</li>
           <li><b>Vos recherches suivies</b> avec « Prévenez-moi » : villes et dates, effacées quand vous les retirez, sinon 90 jours après leur création une fois terminées. L&apos;équipe en voit seulement le nombre par trajet, sans les noms.</li>
+          <li><b>Les problèmes du site</b> : quand une page tombe en panne, le site note la page, le message technique, le type d&apos;appareil et le compte concerné. Si vous signalez un problème, votre message et votre capture d&apos;écran sont lus par l&apos;équipe.</li>
           <li><b>Vos recharges et retraits</b> : opérateur choisi, numéro Mobile Money, montant et résultat. La Finance de Transvia les voit pour contrôler les paiements. Transvia ne demande et ne garde jamais votre code secret Mobile Money.</li>
           <li><b>Vos démarches de partenaire</b> : le métier commencé et sa date. L&apos;équipe chargée des validations voit ce qui manque, votre nom, votre téléphone et votre e-mail, pour vous aider. Vous pouvez retirer une démarche tant qu&apos;elle n&apos;est pas validée.</li>
           <li><b>Vos messages et signalements</b> à l&apos;équipe Transvia.</li>

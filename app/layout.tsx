@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import ErrorWatch from "@/components/ErrorWatch";
+import ReportLink from "@/components/ReportLink";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 import { configured, DONNEES_ESSAI } from "@/lib/roles";
@@ -57,6 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <LangProvider lang={lang} words={clientWords(lang)}>
         <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3 focus:font-bold">{t("Aller au contenu", "Skip to content")}</a>
         <PwaSetup signedIn={signedIn} />
+        <Suspense fallback={null}><ErrorWatch /></Suspense>
         <header className="bg-navy pt-[env(safe-area-inset-top)] text-white print:hidden">
           <nav aria-label={t("Menu principal", "Main menu")} className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3 text-sm sm:gap-x-4">
             <Link href="/" className="font-extrabold tracking-wide">
@@ -95,13 +99,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <ServiceStripe closed={closed} />
         <main id="contenu" className="mx-auto max-w-4xl px-4 py-6">
-          {DONNEES_ESSAI && <p role="note" className="mb-5 rounded-xl bg-amber/20 p-3 text-sm font-semibold print:hidden">{t("Site en test : les compagnies, trajets, lignes et annonces marqués « (essai) » sont fictifs. Aucun paiement n'est réel.", "Test site: companies, trips, lines and listings marked “(essai)” are fictitious. No payment is real.")}</p>}
+          {DONNEES_ESSAI && <p role="note" className="mb-5 rounded-xl bg-amber/20 p-3 text-sm font-semibold print:hidden">{t("Site en test : les compagnies, trajets, lignes et annonces marqués « (essai) » sont fictifs. Aucun paiement n'est réel.", "Test site: companies, trips, lines and listings marked “(essai)” are fictitious. No payment is real.")} <ReportLink label={t("Signaler un problème", "Report a problem")} className="whitespace-nowrap underline" /></p>}
           {blocked && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{t("Votre compte est bloqué :", "Your account is blocked:")} {blocked}. {t("Ce qui est déjà engagé va à son terme, mais rien de nouveau n'est possible.", "What is already booked goes ahead, but nothing new is possible.")} <Link href="/aide" className="underline">{t("Écrire à l'équipe", "Write to the team")}</Link></p>}
           {signedIn && <div className="print:hidden"><DocumentAlerts /></div>}
           {children}
         </main>
         <footer className="mx-auto flex max-w-4xl flex-wrap gap-x-5 gap-y-2 border-t border-navy/10 px-4 pb-28 pt-6 text-sm sm:pb-6 print:hidden">
           <Link href="/aide" className="underline">{t("Aide et contact", "Help and contact")}</Link>
+          <ReportLink label={t("Signaler un problème", "Report a problem")} className="underline" />
           <Link href="/partenaire" className="underline">{t("Devenir partenaire", "Become a partner")}</Link>
           <Link href="/conditions" className="underline">{t("Conditions d'utilisation", "Terms of use")}</Link>
           <Link href="/confidentialite" className="underline">{t("Confidentialité", "Privacy")}</Link>
