@@ -45,6 +45,10 @@ export async function publishTrip(f: FormData) {
   }, (n) => (Number(n) > 1 ? `${n} trajets publiés.` : "Trajet publié."));
 }
 export async function updateTrip(f: FormData) { await call(C, "carpool_update_trip", { p_trip: str(f, "trip"), p_seats: Number(f.get("seats")), p_meeting: str(f, "meeting"), p_note: str(f, "note") }, "Trajet modifié. Les passagers sont prévenus si le lieu a changé."); }
+export async function saveMeetingPoint(f: FormData) {
+  const lat = str(f, "depart_lat"), lon = str(f, "depart_lon");
+  await call(C, "point_set_trip", { p_trip: str(f, "trip"), p_lat: lat ? Number(lat) : null, p_lon: lon ? Number(lon) : null, p_series: f.get("series") === "on" }, lat ? "Point de rencontre placé sur la carte : les passagers le verront." : "Point de rencontre retiré de la carte.");
+}
 export async function decideBooking(f: FormData) { await call(C, "carpool_decide_booking", { p_booking: str(f, "booking"), p_accept: f.get("decision") === "accept" }, "Décision enregistrée."); }
 export async function completeTrip(f: FormData) { await call(C, "carpool_complete_trip", { p_trip: str(f, "trip") }, (n) => `Trajet terminé. ${fcfa(Number(n))} versés sur votre Wallet (commission Transvia de 8 % déduite). Les passagers sans code vérifié sont payés 24 h après le départ, sauf signalement.`); }
 export async function cancelTrip(f: FormData) { await call(C, "carpool_cancel_trip", { p_trip: str(f, "trip") }, "Trajet annulé, les passagers sont remboursés."); }

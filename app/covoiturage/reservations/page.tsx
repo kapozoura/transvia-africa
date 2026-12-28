@@ -1,3 +1,5 @@
+import SpotView from "@/components/SpotView";
+import type { Place } from "@/lib/carte";
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import CarpoolNav from "@/components/CarpoolNav";
@@ -26,6 +28,8 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   await supabase.rpc("carpool_release");
   const [{ data }, { data: rated }] = await Promise.all([supabase.rpc("carpool_my_bookings"), supabase.from("sec_ratings").select("booking_id, stars").eq("rater_id", user!.id)]);
   const bookings = (data ?? []) as Booking[];
+  const soonTrips = bookings.filter((b) => ["en_attente", "confirmee"].includes(b.status) && b.trip_status === "ouvert").map((b) => b.trip_id);
+  const points = soonTrips.length ? ((await supabase.rpc("points_get", { p_legs: [], p_trips: soonTrips })).data ?? []) as Place[] : [];
   const done = bookings.filter((b) => b.status === "terminee");
   const { data: roads } = done.length > 0 ? await supabase.from("carpool_routes").select("city_a, city_b, distance_km") : { data: [] };
   const km = (b: Booking) => (roads ?? []).find((r) => (r.city_a === b.from_city && r.city_b === b.to_city) || (r.city_a === b.to_city && r.city_b === b.from_city))?.distance_km ?? 0;
@@ -48,6 +52,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
             <p>{fmtDate(b.departs_at)} · {b.seats} {tr("place(s) ·", "seat(s) ·")} {fcfa(b.amount_fcfa)}</p>
             <p className="font-bold">{b.boarded_at && b.status === "confirmee" ? tr("À bord", "On board") : waiting ? tr("Trajet déclaré terminé par le conducteur", "Trip marked as finished by the driver") : tx(BOOKING_STATUS_LABELS[b.status])}{b.refunded_fcfa > 0 ? ` ${tr("· remboursé", "· refunded")} ${fcfa(b.refunded_fcfa)}` : ""}</p>
             {["en_attente", "confirmee"].includes(b.status) && <p>{b.driver_name}{b.driver_phone ? <> · <a href={`tel:${b.driver_phone}`} className="underline">{b.driver_phone}</a></> : ""}{b.vehicle ? ` · ${b.vehicle}` : ""}{b.plate ? <> · <b>{b.plate}</b></> : ""}<br />{tr("Rendez-vous :", "Meeting point:")} <b>{b.meeting_point ?? tr("à convenir", "to be agreed")}</b></p>}
+            {["en_attente", "confirmee"].includes(b.status) && !b.boarded_at && (() => { const at = points.find((x) => x.object_id === b.trip_id); return at ? <SpotView title={tr("Point de rencontre :", "Meeting point (map):")} spot={{ side: "depart", note: b.meeting_point ?? "", lat: at.lat, lon: at.lon }} /> : null; })()}
             {waiting && !b.boarded_at && <p className="rounded bg-amber/20 p-2">{tr("Votre code n'a pas été vérifié. Si vous n'avez pas fait ce trajet, signalez-le dans les 24 h après le départ. Sinon, le conducteur est payé.", "Your code was not checked. If you did not make this trip, report it within 24 h after departure. Otherwise the driver is paid.")}</p>}
             {b.code && !gone && !soon && <p>{tr("Votre code de prise en charge s'affichera ici 24 h avant le départ.", "Your pick-up code will appear here 24 h before departure.")}</p>}
             {b.code && b.trip_status === "ouvert" && soon && (

@@ -3,7 +3,7 @@ const LABELS: Record<string, string> = {
   // Alertes de l'appareil
   "Les alertes ne sont pas encore prêtes : réessayez dans une minute": "Alerts are not ready yet: try again in a minute", "Cet appareil n'a pas pu activer les alertes : réessayez, ou utilisez un autre navigateur": "This device could not turn on alerts: try again, or use another browser", "Cet appareil ne permet pas les alertes": "This device does not support alerts", "Activez d'abord les alertes sur cet appareil": "First turn on alerts on this device", "Attendez 30 secondes avant un nouvel essai": "Wait 30 seconds before another test",
   // Lieu exact d'une course VTC
-  "Lieu exact effacé.": "Exact place removed.", "Lieu exact enregistré : le chauffeur de la course le verra.": "Exact place saved: the ride's driver will see it.", "Course réservée et payée, mais le lieu exact n'a pas été enregistré : ajoutez-le ci-dessous.": "Ride booked and paid, but the exact place was not saved: add it below.", "La course a démarré : le départ ne change plus": "The ride has started: the pick-up can no longer change", "Cette course est finie": "This ride is over", "Point invalide": "Invalid point",
+  "Lieu exact enregistré : le coursier le verra.": "Exact place saved: the courier will see it.", "Point de rencontre placé sur la carte : les passagers le verront.": "Meeting point placed on the map: passengers will see it.", "Point de rencontre retiré de la carte.": "Meeting point removed from the map.", "Un point relais a déjà son adresse": "A pick-up point already has its address", "Ce trajet est fini : le lieu ne change plus": "This trip is over: the place can no longer change", "Lieu exact effacé.": "Exact place removed.", "Lieu exact enregistré : le chauffeur de la course le verra.": "Exact place saved: the ride's driver will see it.", "Course réservée et payée, mais le lieu exact n'a pas été enregistré : ajoutez-le ci-dessous.": "Ride booked and paid, but the exact place was not saved: add it below.", "La course a démarré : le départ ne change plus": "The ride has started: the pick-up can no longer change", "Cette course est finie": "This ride is over", "Point invalide": "Invalid point",
   // Statuts
   "En attente du conducteur": "Waiting for the driver", "Confirmée": "Confirmed", "Refusée (remboursée)": "Declined (refunded)", "Annulée par vous": "Cancelled by you", "Annulée par le conducteur (remboursée)": "Cancelled by the driver (refunded)", "Terminée": "Completed",
   "Confirmé": "Confirmed", "Embarqué": "Boarded", "Arrivé": "Arrived", "Absent au départ": "Missed departure", "Annulé par vous": "Cancelled by you", "Annulé par la compagnie (remboursé)": "Cancelled by the company (refunded)",
@@ -73,6 +73,7 @@ const LABELS: Record<string, string> = {
   "La recherche n'a pas abouti : réessayez.": "The search did not work: try again.",
 };
 const PATTERNS: [RegExp, string][] = [
+  [/^Ce point est trop loin de la ville : (.+)$/, "This point is too far from $1"],
   [/^Ce point est trop loin du quartier (.+?) : le prix ne serait plus le bon$/, "This point is too far from the $1 area: the price would no longer be right"],
   [/^Le siège (\d+) vient d'être pris : choisissez-en un autre$/, "Seat $1 has just been taken: choose another one"],
   [/^Le siège (\d+) vient d'être réservé$/, "Seat $1 has just been booked"],

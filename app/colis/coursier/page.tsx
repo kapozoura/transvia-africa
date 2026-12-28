@@ -1,3 +1,5 @@
+import SpotView from "@/components/SpotView";
+import type { Place } from "@/lib/carte";
 import NotificationPermission from "@/components/NotificationPermission";
 import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
@@ -40,6 +42,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
   const job = (((await supabase.rpc("colis_my_job")).data ?? []) as Job[])[0];
   const active = role?.status === "actif";
   const mine = ((mineRows ?? []) as Mine[]).sort((a, b) => Number(b.ref === searchParams.ref) - Number(a.ref === searchParams.ref));
+  const points = mine.length ? ((await supabase.rpc("points_get", { p_legs: mine.map((m) => m.id), p_trips: [] })).data ?? []) as Place[] : [];
   const held = mine.filter((m) => ["recupere", "retour"].includes(m.status));
   const photos = new Map(await Promise.all(mine.map(async (m) => [m.id, ((await supabase.rpc("colis_photo_list", { p_parcel: m.parcel_id })).data ?? []) as Photo[]] as const)));
   const load = mine.filter((m) => !m.to_return).reduce((t, m) => t + Number(m.weight_kg), 0);
@@ -82,6 +85,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
                 <p className="text-base font-bold">{m.to_return ? tr("À rendre à l'expéditeur", "To return to the sender") : m.kind === "collecte" ? tr("Collecte", "Collection") : tr("Livraison", "Delivery")} · {m.ref} <span className="text-sm font-normal">· {m.weight_kg} kg · {tx(COLIS_SERVICE_LABELS[m.service])} · {m.to_return ? tr("non payée", "unpaid") : salaried ? tr("tournée", "round") : fcfa(m.net_fcfa)}</span></p>
                 <p><b>{m.mode === "relais" ? tr("Point relais", "Pick-up point") : m.contact_name}</b> · {m.zone}, {m.address}{m.landmark ? ` · ${m.landmark}` : ""}</p>
                 <p className="flex flex-wrap gap-3"><a href={`tel:${m.contact_phone}`} className="font-semibold underline">{tr("Appeler", "Call")} {m.contact_phone}</a><a href={maps} target="_blank" rel="noreferrer" className="font-semibold underline">{tr("Voir sur la carte", "See on the map")}</a></p>
+                {(() => { const at = points.find((x) => x.object_id === m.id); return at && !m.to_return ? <SpotView title={tr("Lieu exact :", "Exact place:")} spot={{ side: "depart", note: m.landmark ?? "", lat: at.lat, lon: at.lon }} /> : null; })()}
                 {m.slot_at && <p>{tr("Créneau :", "Time slot:")} <b>{fmtSlot(m.slot_at)}</b></p>}
                 {!m.to_return && !(m.kind === "livraison" && m.status === "recupere") && <p>{m.status === "retour" ? `${tr("À rapporter :", "To bring back:")} ${station}` : m.kind === "collecte" ? `${tr("À déposer :", "To drop off:")} ${station}${tr(", avant", ", before")} ${fmtDate(new Date(Date.parse(m.departs_at) - 3600000).toISOString())}` : `${tr("À prendre :", "To pick up:")} ${station}`} ({m.trip})</p>}
 

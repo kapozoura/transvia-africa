@@ -1,3 +1,5 @@
+import SpotPick from "@/components/SpotPick";
+import type { Place as MapPlace } from "@/lib/carte";
 import NotificationPermission from "@/components/NotificationPermission";
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
@@ -10,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { TrustCard } from "@/components/Trust";
 import type { Rate, TrustDetail } from "@/lib/confiance";
 import { BOOKING_STATUS_LABELS, ROLE_STATUS } from "@/lib/roles";
-import { addVehicle, boardPassenger, cancelSeries, cancelTrip, completeTrip, decideBooking, publishTrip, removeVehicle, updateTrip } from "../actions";
+import { addVehicle, boardPassenger, cancelSeries, cancelTrip, completeTrip, decideBooking, publishTrip, removeVehicle, saveMeetingPoint, updateTrip } from "../actions";
 import CityOptions from "@/components/CityOptions";
 import { getPlaces } from "@/lib/pays";
 
@@ -39,6 +41,7 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
     supabase.rpc("trust_mine", { p_service: "covoiturage" }), supabase.rpc("carpool_reply_mine"),
   ]);
   const trips = [...(open ?? []), ...(past ?? [])];
+  const points = (open ?? []).length ? ((await supabase.rpc("points_get", { p_legs: [], p_trips: (open ?? []).map((t) => t.id) })).data ?? []) as MapPlace[] : [];
   const vehicles = (cars ?? []) as Vehicle[];
   const approved = vehicles.filter((v) => v.approved);
   const docs = (docRows ?? []) as Doc[];
@@ -160,6 +163,14 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
                   {departs <= Date.now() && <form action={completeTrip}><input type="hidden" name="trip" value={t.id} /><button className="rounded bg-green-700 px-3 py-1 font-bold text-white" type="submit">{tr("Terminer le trajet", "Finish the trip")}</button></form>}
                   <form action={cancelTrip}><input type="hidden" name="trip" value={t.id} /><button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">{tr("Annuler le trajet", "Cancel the trip")}</button></form>
                   {t.series_id && departs > Date.now() && <form action={cancelSeries}><input type="hidden" name="series" value={t.series_id} /><button className="rounded border border-red-600 px-3 py-1 font-bold text-red-700" type="submit">{tr("Annuler toute la série", "Cancel the whole series")}</button></form>}
+                  {(() => { const at = points.find((x) => x.object_id === t.id); return (
+                    <details className="w-full rounded bg-sand p-2"><summary className="cursor-pointer font-semibold">{at ? tr("Point de rencontre sur la carte ✓ : voir ou changer", "Meeting point on the map ✓: see or change") : tr("Placer le point de rencontre sur la carte", "Place the meeting point on the map")}</summary>
+                      <form action={saveMeetingPoint} className="mt-2 space-y-2 rounded bg-white p-2"><input type="hidden" name="trip" value={t.id} />
+                        <SpotPick key={`${t.id}${at?.lat}`} side="depart" zone="" city={t.origin} mine spot={at ? { lat: at.lat, lon: at.lon } : null} title={`${t.origin}${t.meeting_point ? `, ${t.meeting_point}` : ""}`} />
+                        {t.series_id && <label className="block"><input type="checkbox" name="series" defaultChecked className="me-2" />{tr("Aussi pour les autres dates de ce trajet régulier", "Also for the other dates of this regular trip")}</label>}
+                        <p className="text-xs text-navy/70">{tr("Seuls les passagers qui ont réservé voient ce point.", "Only passengers who have booked see this point.")}</p>
+                        <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Enregistrer le lieu", "Save the place")}</button>
+                      </form></details>); })()}
                   {departs > Date.now() && (
                     <details className="w-full"><summary className="cursor-pointer font-semibold underline">{tr("Modifier", "Change")}</summary>
                       <form action={updateTrip} className="mt-2 grid gap-2 font-semibold sm:grid-cols-3"><input type="hidden" name="trip" value={t.id} />

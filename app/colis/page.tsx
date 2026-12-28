@@ -1,3 +1,5 @@
+import SpotPick from "@/components/SpotPick";
+import type { Place } from "@/lib/carte";
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import Signature, { type Signed } from "@/components/Signature";
@@ -9,7 +11,7 @@ import { siteOrigin } from "@/lib/bus";
 import { arrivalOf, CLAIM_FAULTS, CLAIM_PARTIES, LEG_STATUS, parcelText, shift, type Leg } from "@/lib/colis";
 import { smsLink, waLink } from "@/lib/phone";
 import { COLIS_CLAIM_LABELS, COLIS_CLAIM_STATUS, COLIS_PLACE_LABELS, COLIS_SERVICE_LABELS, COLIS_STATUS_LABELS } from "@/lib/roles";
-import { cancelParcel, changeLeg, legToStation, openClaim } from "./actions";
+import { cancelParcel, changeLeg, legToStation, openClaim, saveLegPoint } from "./actions";
 import CityOptions from "@/components/CityOptions";
 import { getPlaces } from "@/lib/pays";
 
@@ -40,6 +42,8 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
     ]);
     return [p.id as string, { otp: otp.data as string | null, code: code.data as string | null, legs: (legs.data ?? []) as Leg[], photos: (photos.data ?? []) as Photo[] }] as const;
   })));
+  const legIds = [...details.values()].flatMap((x) => x.legs.filter((l) => l.mode === "domicile").map((l) => l.id));
+  const points = legIds.length ? ((await supabase.rpc("points_get", { p_legs: legIds, p_trips: [] })).data ?? []) as Place[] : [];
   const { data: signedRows } = await supabase.rpc("colis_signature_list", { p_parcels: list.filter((p) => p.status === "livre").map((p) => p.id) });
   const signed = new Map(((signedRows ?? []) as Signed[]).map((x) => [x.parcel_id, x]));
   const { data: claims } = await supabase.from("colis_claims").select("id, parcel_id, kind, status, indemnity_fcfa, decision_note, fault").eq("claimant_id", user!.id).order("created_at");
@@ -116,6 +120,13 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                   <p>{l.zone}, {l.address}{l.slot_at ? ` · ${fmtSlot(l.slot_at)}` : ""}{l.mode === "relais" && l.landmark ? ` · ${l.landmark}` : ""}</p>
                   {l.courier_name && <p>{tr("Coursier :", "Courier:")} <b>{l.courier_name}</b>{l.courier_phone ? <> · <a href={`tel:${l.courier_phone}`} className="underline">{l.courier_phone}</a></> : ""}</p>}
                   {l.last_failure && <p className="font-semibold text-red-700">{tr("Dernier passage sans succès :", "Last unsuccessful visit:")} {l.last_failure}</p>}
+                  {l.mode === "domicile" && d && (["attente", "disponible", "prise"].includes(l.status) || (l.kind === "livraison" && l.status === "recupere")) && (() => { const at = points.find((x) => x.object_id === l.id); return (
+                    <details className="rounded bg-sand p-2"><summary className="cursor-pointer font-semibold">{at ? tr("Lieu exact indiqué ✓ : voir ou changer", "Exact place given ✓: see or change") : tr("Indiquer le lieu exact au coursier", "Give the courier the exact place")}</summary>
+                      <form action={saveLegPoint} className="mt-2 space-y-2 rounded bg-white p-2"><input type="hidden" name="leg" value={l.id} />
+                        <SpotPick key={`${l.id}${at?.lat}`} side="depart" zone={l.zone} city={l.kind === "collecte" ? d.origin : d.destination} mine={l.kind === "collecte"} spot={at ? { lat: at.lat, lon: at.lon } : null} title={`${l.zone}, ${l.address}`} />
+                        <p className="text-xs text-navy/70">{tr("Seul le coursier qui a la mission voit ce lieu. Il est effacé à la fin.", "Only the courier who has the job sees this place. It is deleted at the end.")}</p>
+                        <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Enregistrer le lieu", "Save the place")}</button>
+                      </form></details>); })()}
                   {["attente", "disponible"].includes(l.status) && !(l.kind === "collecte" && p.place !== "expediteur") && (
                     <div className="flex flex-wrap items-start gap-3">
                       {l.mode === "domicile" && d && (

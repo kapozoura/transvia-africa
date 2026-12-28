@@ -106,6 +106,7 @@ export const CLIENT_WORDS: string[] = [
   "about",
   "The driver may have opened their navigation app. The position resumes when they return to Transvia.",
   "Map: driver's position",
+  "This point is too far from the city: move it closer.",
   "At home:",
   "Pick-up point:",
   " (no pick-up point open in this city)",

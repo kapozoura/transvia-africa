@@ -45,6 +45,10 @@ export async function createParcel(f: FormData) {
 }
 export async function cancelParcel(f: FormData) { await call("/colis", "colis_cancel", { p_parcel: str(f, "parcel") }, "Colis annulé et remboursé."); }
 export async function changeLeg(f: FormData) { await call("/colis", "colis_change_leg", { p_leg: str(f, "leg"), p_place: place(f, "pick", "domicile") }, "Adresse et créneau modifiés."); }
+export async function saveLegPoint(f: FormData) {
+  const lat = str(f, "depart_lat"), lon = str(f, "depart_lon");
+  await call("/colis", "point_set_leg", { p_leg: str(f, "leg"), p_lat: lat ? Number(lat) : null, p_lon: lon ? Number(lon) : null }, lat ? "Lieu exact enregistré : le coursier le verra." : "Lieu exact effacé.");
+}
 export async function legToStation(f: FormData) { await call("/colis", "colis_to_station", { p_leg: str(f, "leg") }, (n) => `C'est noté : passage en gare. ${fcfa(Number(n))} rendus sur votre Wallet.`); }
 export async function openClaim(f: FormData) { await call("/colis", "colis_open_claim", { p_parcel: str(f, "parcel"), p_kind: str(f, "kind"), p_description: str(f, "description") }, "Réclamation enregistrée : l'équipe Transvia va l'instruire."); }
 
