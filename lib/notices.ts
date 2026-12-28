@@ -8,6 +8,8 @@ const TITLES: Record<string, string> = {
   "Le destinataire a indiqué le lieu exact": "The recipient gave the exact place",
   "Lieu exact indiqué par le client": "Exact place given by the customer",
   "Point de rencontre placé sur la carte": "Meeting point placed on the map",
+  "Votre coursier est tout près": "Your courier is very close",
+  "Le coursier arrive chez le destinataire": "The courier is arriving at the recipient's",
   "Votre chauffeur est tout près": "Your driver is very close",
   "Point de départ précisé": "Pick-up point given",
   "Point d'arrivée précisé": "Drop-off point given",

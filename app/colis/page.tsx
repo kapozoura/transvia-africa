@@ -1,3 +1,4 @@
+import RideLive from "@/components/RideLive";
 import SpotPick from "@/components/SpotPick";
 import type { Place } from "@/lib/carte";
 import { getTr } from "@/lib/langue";
@@ -121,6 +122,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                   <p><b>{l.kind === "collecte" ? tr("Collecte", "Collection") : tr("Livraison", "Delivery")}</b> ({l.mode === "relais" ? tr("point relais", "pick-up point") : tr("à domicile", "at home")}, {fcfa(l.fee_fcfa)}) : {tx(LEG_STATUS[l.status])}</p>
                   <p>{l.zone}, {l.address}{l.slot_at ? ` · ${fmtSlot(l.slot_at)}` : ""}{l.mode === "relais" && l.landmark ? ` · ${l.landmark}` : ""}</p>
                   {l.courier_name && <p>{tr("Coursier :", "Courier:")} <b>{l.courier_name}</b>{l.courier_phone ? <> · <a href={`tel:${l.courier_phone}`} className="underline">{l.courier_phone}</a></> : ""}</p>}
+                  {l.mode === "domicile" && ((l.kind === "collecte" && l.status === "prise") || (l.kind === "livraison" && l.status === "recupere")) && (() => { const g = points.find((q) => q.object_id === l.id); return <RideLive kind="colis" ride={l.id} stage="approche" goal={g?.lat != null && g.lon != null ? { lat: g.lat, lon: g.lon } : null} />; })()}
                   {l.last_failure && <p className="font-semibold text-red-700">{tr("Dernier passage sans succès :", "Last unsuccessful visit:")} {l.last_failure}</p>}
                   {l.kind === "livraison" && links.has(p.id) && <p>{tr("Le message au destinataire contient un lien pour montrer sa porte sur la carte, sans compte.", "The message to the recipient includes a link to show their door on the map, with no account.")} <a href={`/lieu/${links.get(p.id)}`} target="_blank" rel="noreferrer" className="font-semibold underline">{tr("Voir ce lien", "See this link")}</a></p>}
                   {l.mode === "domicile" && d && (["attente", "disponible", "prise"].includes(l.status) || (l.kind === "livraison" && l.status === "recupere")) && (() => { const at = points.find((x) => x.object_id === l.id); return (

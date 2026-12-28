@@ -2,6 +2,7 @@ import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { BUS_DEPARTURE_LABELS } from "@/lib/roles";
+import DriverLive from "@/components/DriverLive";
 import DocumentUpload from "@/components/DocumentUpload";
 import { DOC_COLUMNS, findDoc, type Doc } from "@/lib/documents";
 import { boardTicket, completeDeparture, reportDelay, startDeparture } from "../actions";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 type Row = { booking_ref: string; seat_no: number; passenger_name: string; passenger_phone: string | null; baggage_extra: number; boarded_at: string | null };
 type Driving = { companies: string | null; problem: string | null; stars: number | null; ratings: number; trips: number; passengers: number; on_time: number };
-type Dep = { id: string; origin: string; destination: string; departs_at: string; status: string; delay_min: number };
+type Dep = { id: string; driver_id?: string | null; origin: string; destination: string; departs_at: string; status: string; delay_min: number };
 
 export default async function ChauffeurPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const { tr, tx, fmtDate } = getTr();
@@ -21,7 +22,7 @@ export default async function ChauffeurPage({ searchParams }: { searchParams: { 
   const { data: space } = await supabase.rpc("bus_my_space");
   const company = ((space ?? []) as { id: string }[])[0]?.id;
   const [{ data: open }, { data: past }] = await Promise.all([
-    supabase.from("bus_departures").select("id, origin, destination, departs_at, status, delay_min")
+    supabase.from("bus_departures").select("id, driver_id, origin, destination, departs_at, status, delay_min")
       .or(company ? `driver_id.eq.${user!.id},company_id.eq.${company}` : `driver_id.eq.${user!.id}`).in("status", ["programme", "en_route"]).order("departs_at").limit(10),
     supabase.from("bus_departures").select("id, origin, destination, departs_at, status, delay_min").eq("driver_id", user!.id).eq("status", "termine").order("departs_at", { ascending: false }).limit(10),
   ]);
@@ -88,6 +89,7 @@ export default async function ChauffeurPage({ searchParams }: { searchParams: { 
                   <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Démarrer le trajet", "Start the trip")}</button></form>
               </>
             )}
+            {d.status === "en_route" && d.driver_id === user!.id && <DriverLive key={d.id} kind="autocar" ride={d.id} />}
             {d.status === "en_route" && (
               <form action={completeDeparture}><input type="hidden" name="departure" value={d.id} />
                 <button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Arrivée à destination", "Arrived at destination")}</button></form>

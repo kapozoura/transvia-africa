@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import RideLive from "@/components/RideLive";
 import SpotPick from "@/components/SpotPick";
 import { getTr } from "@/lib/langue";
 import { createClient } from "@/lib/supabase/server";
@@ -28,6 +29,7 @@ export default async function PlacePage({ params, searchParams }: { params: { to
         {x.slot_at && <p>{tr("Créneau :", "Time slot:")} <b>{fmtSlot(x.slot_at)}</b></p>}
         <p className="text-xs text-navy/70">{tr("Adresse ou créneau faux ? Prévenez l'expéditeur : lui seul peut les changer.", "Wrong address or time slot? Tell the sender: only they can change it.")}</p>
       </section>
+      <RideLive kind="colis" token={params.token} stage="approche" goal={x.lat !== null && x.lon !== null ? { lat: x.lat, lon: x.lon } : null} />
       <form action={savePlace} className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
         <input type="hidden" name="token" value={params.token} />
         <SpotPick key={`${x.lat}${x.note}`} side="depart" zone={x.zone} city={x.city} mine asks spot={x.lat !== null && x.lon !== null ? { lat: x.lat, lon: x.lon } : null} note={x.note} title={tr("Montrez votre porte au coursier", "Show the courier your door")} />

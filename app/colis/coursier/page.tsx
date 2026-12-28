@@ -1,3 +1,4 @@
+import DriverLive from "@/components/DriverLive";
 import SpotView from "@/components/SpotView";
 import type { Place } from "@/lib/carte";
 import NotificationPermission from "@/components/NotificationPermission";
@@ -86,6 +87,7 @@ export default async function CourierPage({ searchParams }: { searchParams: { re
                 <p><b>{m.mode === "relais" ? tr("Point relais", "Pick-up point") : m.contact_name}</b> · {m.zone}, {m.address}{m.landmark ? ` · ${m.landmark}` : ""}</p>
                 <p className="flex flex-wrap gap-3"><a href={`tel:${m.contact_phone}`} className="font-semibold underline">{tr("Appeler", "Call")} {m.contact_phone}</a><a href={maps} target="_blank" rel="noreferrer" className="font-semibold underline">{tr("Voir sur la carte", "See on the map")}</a></p>
                 {(() => { const at = points.find((x) => x.object_id === m.id); return at && !m.to_return ? <SpotView title={tr("Lieu exact :", "Exact place:")} spot={{ side: "depart", note: [at.note, m.landmark].filter(Boolean).join(" · "), lat: at.lat ?? undefined, lon: at.lon ?? undefined }} /> : null; })()}
+                {m.mode === "domicile" && !m.to_return && ((m.kind === "collecte" && m.status === "prise") || (m.kind === "livraison" && m.status === "recupere")) && <DriverLive key={m.id} kind="colis" ride={m.id} />}
                 {m.slot_at && <p>{tr("Créneau :", "Time slot:")} <b>{fmtSlot(m.slot_at)}</b></p>}
                 {!m.to_return && !(m.kind === "livraison" && m.status === "recupere") && <p>{m.status === "retour" ? `${tr("À rapporter :", "To bring back:")} ${station}` : m.kind === "collecte" ? `${tr("À déposer :", "To drop off:")} ${station}${tr(", avant", ", before")} ${fmtDate(new Date(Date.parse(m.departs_at) - 3600000).toISOString())}` : `${tr("À prendre :", "To pick up:")} ${station}`} ({m.trip})</p>}
 

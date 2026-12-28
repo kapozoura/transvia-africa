@@ -1,3 +1,5 @@
+import RideLive from "@/components/RideLive";
+import { VILLES } from "@/lib/carte";
 import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -51,6 +53,7 @@ export default async function BilletPage({ params, searchParams }: { params: { i
         <p className="text-sm">{b.company}{b.phone ? ` · ${b.phone}` : ""}{b.address ? ` · ${b.address}` : ""}</p>
         <p className="text-sm">{tr("Autocar", "Coach")} {b.vehicle}, {b.plate} {tr("· Référence", "· Reference")} <b>{b.ref}</b> · <b>{tx(BUS_BOOKING_LABELS[b.status])}</b></p>
       </section>
+      {b.status === "embarque" && <RideLive kind="autocar" ride={b.departure_id} stage="route" goal={VILLES[b.destination] ?? null} />}
       {usable && (
         <div className="grid gap-4 sm:grid-cols-2">
           {tickets.map((t) => (
