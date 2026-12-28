@@ -6,6 +6,7 @@ import { frError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { RENTAL_KIND_LABELS, dayPlus } from "@/lib/roles";
 import { requestRental } from "./actions";
+import WishButton from "@/components/WishButton";
 import CityOptions from "@/components/CityOptions";
 import { getPlaces } from "@/lib/pays";
 
@@ -72,6 +73,7 @@ export default async function LocationPage({ searchParams }: { searchParams: SP 
 
       {error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tx(frError(error))}</p>}
       {!error && offers.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun véhicule disponible à", "No vehicle available in")} {city} {tr("du", "from")} {fmtDay(start)} {tr("au", "to")} {fmtDay(end)}{tr(". Essayez d'autres dates ou un autre mode.", ". Try other dates or the other driving option.")}</p>}
+      {!error && offers.length === 0 && <WishButton from={city} day={start} end={end} />}
       {offers.map((o) => (
         <section key={o.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-2">

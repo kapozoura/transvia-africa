@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { dayPlus } from "@/lib/roles";
 import { TrustBadges } from "@/components/Trust";
 import type { Trust } from "@/lib/confiance";
+import WishButton from "@/components/WishButton";
 import CityOptions from "@/components/CityOptions";
 import { getPlaces } from "@/lib/pays";
 
@@ -49,6 +50,7 @@ export default async function CovoituragePage({ searchParams: s }: { searchParam
       </form>
 
       {trips.length === 0 && <p className="text-sm">{tr("Aucun trajet pour cette recherche. Essayez un autre jour, ou regardez les", "No trip for this search. Try another day, or see the")} <Link href="/autocar" className="font-semibold underline">{tr("autocars", "coaches")}</Link>.</p>}
+      {!error && trips.length === 0 && s.from && s.to && s.from !== s.to && <WishButton from={s.from} to={s.to} day={/^\d{4}-\d{2}-\d{2}$/.test(s.day ?? "") ? s.day : null} />}
       <div className="space-y-3">
         {trips.map((t) => (
           <Link key={t.id} href={`/covoiturage/trajet/${t.id}?from=${encodeURIComponent(t.origin)}&to=${encodeURIComponent(t.destination)}`} className="block space-y-1 rounded-xl bg-white p-4 shadow-sm">

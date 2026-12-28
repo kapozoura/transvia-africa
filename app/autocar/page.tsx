@@ -1,6 +1,7 @@
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import WishButton from "@/components/WishButton";
 import CityOptions from "@/components/CityOptions";
 import { getPlaces } from "@/lib/pays";
 
@@ -43,6 +44,7 @@ export default async function AutocarPage({ searchParams }: { searchParams: { fr
         <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Rechercher", "Search")}</button>
       </form>
       {deps.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun départ disponible pour le moment.", "No departure available for now.")}</p>}
+      {deps.length === 0 && searchParams.from && searchParams.to && searchParams.from !== searchParams.to && <WishButton from={searchParams.from} to={searchParams.to} />}
       <div className="space-y-3">
         {deps.map((d) => (
           <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">

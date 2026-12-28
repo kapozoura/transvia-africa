@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ServiceBadge } from "@/components/Icon";
+import WishButton from "@/components/WishButton";
 import SearchForm from "@/components/SearchForm";
 import { frError } from "@/lib/errors";
 import { getLang, getT, when } from "@/lib/i18n";
@@ -47,6 +48,7 @@ export default async function SearchPage({ searchParams: s }: { searchParams: SP
       <>{form}{error && failed(error)}
         <h2 className="font-bold">{from} → {to} · {list.length} {t("départ(s)", "departure(s)")}</h2>
         {!error && list.length === 0 && <p className="text-sm">{t("Aucun départ pour cette recherche.", "No departure for this search.")} {on && <Link href={`/recherche?${new URLSearchParams({ de: from, a: to })}`} className="font-semibold underline">{t("Voir tous les jours", "See all days")}</Link>}</p>}
+        {!error && list.length === 0 && <WishButton from={from} to={to} day={on} signedIn={Boolean(user)} />}
         {list.map((d) => (
           <div key={d.service + d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm">
             <div className="flex min-w-0 items-center gap-3"><ServiceBadge name={d.service} color={color(d.service)} />
@@ -105,6 +107,7 @@ export default async function SearchPage({ searchParams: s }: { searchParams: SP
       <><form className={box}><input type="hidden" name="type" value="location" />
         <label>{t("Ville", "City")}<select name="de" defaultValue={city} className={field}><CityOptions places={places} /></select></label><label>{t("Du", "First day")}<input name="jour" type="date" required min={dayPlus(0)} defaultValue={start} className={field} /></label><label>{t("Au (inclus)", "To (included)")}<input name="fin" type="date" required min={dayPlus(0)} defaultValue={end} className={field} /></label><button className={go}>{t("Rechercher", "Search")}</button></form>
         {error && failed(error)}{!error && list.length === 0 && <p className="text-sm">{t("Aucun véhicule libre à ces dates.", "No vehicle available on these dates.")}</p>}
+        {!error && list.length === 0 && <WishButton from={city} day={start} end={end} signedIn={Boolean(user)} />}
         {list.map((v, i) => <div key={i} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm"><div className="flex items-center gap-3"><ServiceBadge name="location" color={color("location")} /><div><p className="font-bold">{v.model}</p><p className="text-sm text-navy/70">{t(RENTAL_KIND_LABELS[v.kind], KIND_EN[v.kind])} · {v.area}{v.self_drive ? ` · ${t("caution", "deposit")} ${fcfa(v.deposit_fcfa)}` : ""}{v.driver_fee_day_fcfa !== null ? ` · ${t("chauffeur", "driver")} ${fcfa(v.driver_fee_day_fcfa)}${t(" par jour", " per day")}` : ""}</p></div></div>
           <div className="ms-auto text-end"><p className="mb-1 text-lg font-extrabold">{fcfa(v.price_day_fcfa)}<span className="text-xs font-normal">{t(" / jour", " / day")}</span></p>{book(`/location?${new URLSearchParams({ city, start, end, kind: v.kind, ...(v.self_drive ? {} : { driver: "1" }) })}`, t("Louer", "Rent"))}</div></div>)}</>
     );

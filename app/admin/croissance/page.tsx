@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Croissance — Transvia Africa" };
 type Campaign = { id: string; code: string; name: string; page: string; audience: string; audience_value: string | null; title: string; body: string; cost_fcfa: number; status: string; note: string | null; author: string; created_at: string; started_at: string | null;
   sent: number; read_count: number; buyers: number; volume_fcfa: number; visits: number; signups: number; new_buyers: number; new_volume_fcfa: number };
 type Overview = { new_accounts: number; from_campaigns: number; activated: number; buyers: number; first_buyers: number; inactive: number; promo_off: number; cities: { city: string; accounts: number; buyers: number }[] };
+type Wanted = { kind: string; origin: string; destination: string | null; waiting: number; asked_30d: number; offers: number };
 const STATUS: Record<string, string> = { brouillon: "Brouillon", a_valider: "À valider par le Fondateur", active: "En cours", refusee: "Refusée", terminee: "Terminée" };
 const PAGES: Record<string, string> = { accueil: "Accueil", ...SERVICE_LABELS, entreprise: "Compte entreprise" };
 const AUDIENCES: Record<string, string> = { lien: "Personne : lien seulement (affiche, radio, WhatsApp…)", sans_achat: "Comptes qui n'ont jamais rien acheté", inactifs: "Clients sans achat depuis 30 jours", clients: "Clients d'un service", role: "Ceux qui ont un rôle", tous: "Tous les utilisateurs" };
@@ -23,7 +24,8 @@ const field = "mt-1 block w-full rounded border px-3 py-2 font-normal";
 export default async function GrowthPage({ searchParams }: { searchParams: { du?: string; au?: string; modifier?: string; ok?: string; error?: string } }) {
   const supabase = createClient();
   const { from, to } = period(searchParams);
-  const [role, view, rows] = await Promise.all([supabase.rpc("pil_role"), supabase.rpc("growth_overview", { p_from: from, p_to: to }), supabase.rpc("growth_list")]);
+  const [role, view, rows, asked] = await Promise.all([supabase.rpc("pil_role"), supabase.rpc("growth_overview", { p_from: from, p_to: to }), supabase.rpc("growth_list"), supabase.rpc("wish_demand")]);
+  const wanted = (asked.data ?? []) as Wanted[];
   const o = ((view.data ?? []) as Overview[])[0];
   const list = (rows.data ?? []) as Campaign[];
   const edit = list.find((c) => c.id === searchParams.modifier && ["brouillon", "refusee"].includes(c.status));
@@ -41,6 +43,12 @@ export default async function GrowthPage({ searchParams }: { searchParams: { du?
         <section className="rounded-xl bg-white p-4 text-sm shadow-sm"><h2 className="text-base font-bold">Villes, depuis le début</h2>
           {o.cities.map((c) => <p key={c.city} className="flex justify-between gap-3 border-t py-1"><span>{c.city}</span><span>{num(c.accounts)} compte(s), {num(c.buyers)} client(s)</span></p>)}</section>
       )}
+
+      <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm"><h2 className="text-base font-bold">Recherches les plus attendues</h2>
+        <p className="text-navy/70">Personnes qui ont touché « Prévenez-moi ». Une ligne sans offre montre une compagnie, un conducteur ou un loueur à trouver.</p>
+        {wanted.length === 0 && <p>Aucune recherche pour le moment.</p>}
+        {wanted.map((w) => <p key={`${w.kind}${w.origin}${w.destination}`} className="flex flex-wrap justify-between gap-x-3 border-t py-1"><b>{w.kind === "location" ? `Location à ${w.origin}` : `${w.origin} → ${w.destination}`}</b><span>{num(w.waiting)} personne(s) en attente · {num(w.asked_30d)} sur 30 jours · {w.offers > 0 ? `${num(w.offers)} offre(s)` : <b className="text-red-700">aucune offre</b>}</span></p>)}
+      </section>
 
       <form key={edit?.id ?? "nouvelle"} action={saveCampaign} className="space-y-3 rounded-xl bg-white p-4 text-sm font-semibold shadow-sm">
         <h2 className="text-base font-bold">{edit ? `Modifier « ${edit.name} »` : "Préparer une campagne"}</h2>
