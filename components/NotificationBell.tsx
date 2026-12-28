@@ -8,7 +8,7 @@ import { useTr } from "@/components/Langue";
 import { subscribed } from "@/lib/push";
 import { createClient } from "@/lib/supabase/client";
 
-type Notif = { id: number; topic: string; title: string; body: string; link: string };
+type Notif = { id: number; title: string; body: string; link: string };
 const EVERY = 20000;
 
 // Compteur dans l'en-tête : vérifie toutes les 20 s, et tout de suite au retour sur l'onglet.
@@ -33,8 +33,11 @@ export default function NotificationBell({ initial, latest, label }: { initial: 
     const supabase = createClient();
     let stopped = false;
     async function check() {
-      const { data, count: unread, error } = await supabase.from("notifications").select("id, topic, title, body, link", { count: "exact" }).is("read_at", null).order("id", { ascending: false }).limit(1);
-      if (stopped || error) return;
+      // Déconnecté dans un autre onglet : rien à demander.
+      if (!(await supabase.auth.getSession()).data.session) return;
+      const { data, count: unread, error } = await supabase.from("notifications").select("id, title, body, link", { count: "exact" }).is("read_at", null).order("id", { ascending: false }).limit(1);
+      if (stopped) return;
+      if (error) { console.error("Notifications :", error.message); return; }
       setCount(unread ?? 0);
       const newest = data?.[0] as Notif | undefined;
       if (!newest || newest.id <= last.current) return;
@@ -44,7 +47,7 @@ export default function NotificationBell({ initial, latest, label }: { initial: 
       // Avec les alertes de l'appareil, c'est le service d'alerte qui prévient : pas deux fois.
       if (document.hidden && !(await subscribed().catch(() => false)) && "Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
         const registration = await navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).catch(() => null);
-        await registration?.showNotification(newest.title, { body: newest.body, tag: newest.topic, data: { link: `/notifications/${newest.id}` } });
+        await registration?.showNotification(newest.title, { body: newest.body, tag: newest.link, data: { link: `/notifications/${newest.id}` } });
       }
     }
     const visible = () => { if (!document.hidden) void check(); };
