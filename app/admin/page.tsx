@@ -16,15 +16,15 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
   const results = await Promise.all([
     supabase.from("identity_checks").select("profile_id, doc_type, doc_number, submitted_at, profiles!profile_id(full_name)").eq("status", "en_attente"),
     supabase.from("profile_roles").select("profile_id, role, documents, requested_at, profiles!profile_id(full_name, id_verified)").eq("status", "en_attente"),
-    supabase.from("bus_vehicles").select("id, plate, model, seats, bus_companies(name)").eq("approved", false),
-    supabase.from("vtc_vehicles").select("id, plate, model, category").eq("approved", false),
+    supabase.from("bus_vehicles").select("id, plate, model, seats, bus_companies(name, owner_id)").eq("approved", false),
+    supabase.from("vtc_vehicles").select("id, owner_id, plate, model, category").eq("approved", false),
     supabase.from("colis_claims").select("id, kind, description, parcel_id, colis_parcels(ref, declared_value_fcfa)").eq("status", "ouverte"),
-    supabase.from("fret_trucks").select("id, plate, model, truck_type, payload_kg").eq("approved", false),
-    supabase.from("rental_vehicles").select("id, plate, model, kind, city, area, price_day_fcfa, deposit_fcfa, professional, profiles(full_name)").eq("status", "en_validation").order("created_at"),
+    supabase.from("fret_trucks").select("id, owner_id, plate, model, truck_type, payload_kg").eq("approved", false),
+    supabase.from("rental_vehicles").select("id, owner_id, plate, model, kind, city, area, price_day_fcfa, deposit_fcfa, professional, profiles(full_name)").eq("status", "en_validation").order("created_at"),
     supabase.from("rental_bookings").select("id, ref, owner_id, dispute_by, dispute_note, rental_fcfa, deposit_fcfa, start_date, end_date, start_km, start_note, rental_vehicles(model, plate)").eq("status", "litige").order("updated_at"),
     supabase.from("tp_lines").select("id, code, mode, first_time, last_time, frequency_min, fare_fcfa, tp_operators(name), tp_stops(seq, name, zone, offset_min)").eq("status", "en_validation").order("created_at"),
     supabase.from("colis_relays").select("id, name, city, zone, address, hours, phone").eq("status", "en_validation").order("created_at"),
-    supabase.from("carpool_vehicles").select("id, plate, model, color, year, seats").eq("approved", false).eq("active", true).order("created_at"),
+    supabase.from("carpool_vehicles").select("id, owner_id, plate, model, color, year, seats").eq("approved", false).eq("active", true).order("created_at"),
     supabase.from("carpool_women").select("profile_id, requested_at, profiles(full_name)").eq("status", "en_attente").order("requested_at"),
   ]);
   const [{ data: ids }, { data: roles }, { data: vehicles }, { data: vtcVehicles }, { data: claims }, { data: trucks }, { data: rentals }, { data: disputes }, { data: tpLines }, { data: relays }, { data: carpoolCars }, { data: women }] = results;
@@ -74,7 +74,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
         {(ids ?? []).map((i) => (
           <form key={i.profile_id} action={decideIdentity} className="rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="profile" value={i.profile_id} />
-            <p className="font-semibold">{name(i.profiles)} — {i.doc_type} {i.doc_number}</p>
+            <p className="font-semibold"><Link href={`/admin/dossier/${i.profile_id}`} className="underline">{name(i.profiles)}</Link> — {i.doc_type} {i.doc_number}</p>
             <DocumentLinks docs={ofPerson(i.profile_id, "identite", "")} />
             <input name="reason" aria-label="Motif du refus" placeholder="Motif (obligatoire en cas de refus)" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
             <div className="mt-2 flex gap-2">
@@ -91,7 +91,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
           <form key={r.profile_id + r.role} action={decideRole} className="rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="profile" value={r.profile_id} />
             <input type="hidden" name="role" value={r.role} />
-            <p className="font-semibold">{name(r.profiles)} — {ROLE_LABELS[r.role] ?? r.role}</p>
+            <p className="font-semibold"><Link href={`/admin/dossier/${r.profile_id}`} className="underline">{name(r.profiles)}</Link> — {ROLE_LABELS[r.role] ?? r.role}</p>
             <DocumentLinks docs={ofPerson(r.profile_id, "role", r.role)} />
             <input name="reason" aria-label="Motif du refus" placeholder="Motif (obligatoire en cas de refus)" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
             <div className="mt-2 flex gap-2">
@@ -131,7 +131,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
         {(vehicles ?? []).map((v) => (
           <form key={v.id} action={approveVehicle} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="vehicle" value={v.id} />
-            <p className="font-semibold">{v.plate} — {v.model} ({v.seats} places) — {(Array.isArray(v.bus_companies) ? v.bus_companies[0]?.name : (v.bus_companies as { name?: string } | null)?.name) ?? "—"}</p>
+            <p className="font-semibold">{v.plate} — {v.model} ({v.seats} places) — {(Array.isArray(v.bus_companies) ? v.bus_companies[0]?.name : (v.bus_companies as { name?: string } | null)?.name) ?? "—"} · <Link href={`/admin/dossier/${((Array.isArray(v.bus_companies) ? v.bus_companies[0] : v.bus_companies) as { owner_id: string }).owner_id}`} className="underline">Fiche</Link></p>
             <DocumentLinks docs={ofCar(v.id)} />
             <button name="approve" value="yes" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
@@ -142,7 +142,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
         {(vtcVehicles ?? []).map((v) => (
           <form key={v.id} action={approveVtcVehicle} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="vehicle" value={v.id} />
-            <p className="font-semibold">{v.plate} — {v.model} ({v.category})</p>
+            <p className="font-semibold">{v.plate} — {v.model} ({v.category}) · <Link href={`/admin/dossier/${v.owner_id}`} className="underline">Fiche</Link></p>
             <DocumentLinks docs={ofCar(v.id)} />
             <button name="approve" value="yes" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
@@ -153,7 +153,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
         {(carpoolCars ?? []).map((v) => (
           <form key={v.id} action={approveCarpoolVehicle} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="vehicle" value={v.id} />
-            <p className="font-semibold">{v.plate} — {v.model}, {v.color}, {v.year} ({v.seats} places)</p>
+            <p className="font-semibold">{v.plate} — {v.model}, {v.color}, {v.year} ({v.seats} places) · <Link href={`/admin/dossier/${v.owner_id}`} className="underline">Fiche</Link></p>
             <DocumentLinks docs={ofCar(v.id)} />
             <button className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white" type="submit">Approuver</button>
           </form>
@@ -214,7 +214,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
         {(trucks ?? []).map((t) => (
           <form key={t.id} action={approveTruck} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm">
             <input type="hidden" name="truck" value={t.id} />
-            <p className="font-semibold">{t.plate} — {t.model} ({t.truck_type}, {nombre(t.payload_kg)} kg)</p>
+            <p className="font-semibold">{t.plate} — {t.model} ({t.truck_type}, {nombre(t.payload_kg)} kg) · <Link href={`/admin/dossier/${t.owner_id}`} className="underline">Fiche</Link></p>
             <DocumentLinks docs={ofCar(t.id)} />
             <button name="approve" value="yes" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Approuver</button>
           </form>
@@ -227,7 +227,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
           {rentalPhotos(v.id).length > 0 ? <RentalPhotos photos={rentalPhotos(v.id)} alt={v.model} removable="admin" /> : <p className="text-sm font-semibold">Aucune photo du véhicule.</p>}
           <form action={decideRentalVehicle} className="space-y-2">
             <input type="hidden" name="vehicle" value={v.id} />
-            <p className="font-semibold">{v.plate} — {v.model} ({RENTAL_KIND_LABELS[v.kind]}) — {name(v.profiles)}{v.professional ? ", professionnel" : ""}</p>
+            <p className="font-semibold">{v.plate} — {v.model} ({RENTAL_KIND_LABELS[v.kind]}) — <Link href={`/admin/dossier/${v.owner_id}`} className="underline">{name(v.profiles)}</Link>{v.professional ? ", professionnel" : ""}</p>
             <p className="text-sm">{v.area}, {v.city} · {fcfa(v.price_day_fcfa)} par jour · caution {fcfa(v.deposit_fcfa)}</p>
             <DocumentLinks docs={ofCar(v.id)} />
             <input name="reason" aria-label="Motif du refus" placeholder="Motif (obligatoire en cas de refus)" className="w-full rounded border px-2 py-1 text-sm" />

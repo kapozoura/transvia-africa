@@ -1,3 +1,4 @@
+import Link from "next/link";
 import AdminNav from "@/components/AdminNav";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABELS, ROLE_STATUS, fmtDate } from "@/lib/roles";
@@ -21,7 +22,7 @@ export default async function UtilisateursPage({ searchParams }: { searchParams:
       {list.map((u) => (
         <section key={u.id} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
           <div className="flex flex-wrap justify-between gap-2">
-            <p className="text-base font-bold">{u.full_name || "Sans nom"}{u.staff && <span className="ml-2 rounded bg-navy px-2 py-0.5 text-xs text-white">Équipe</span>}</p>
+            <p className="text-base font-bold"><Link href={`/admin/dossier/${u.id}`} className="underline">{u.full_name || "Sans nom"}</Link>{u.staff && <span className="ml-2 rounded bg-navy px-2 py-0.5 text-xs text-white">Équipe</span>}</p>
             {u.status === "bloque" && <span className="rounded bg-red-600 px-2 py-1 text-xs font-bold text-white">Compte bloqué</span>}
           </div>
           <p className="break-words">{u.email}{u.phone ? ` · ${u.phone}` : ""}{u.city ? ` · ${u.city}` : ""}</p>

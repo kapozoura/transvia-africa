@@ -22,9 +22,9 @@ export default async function PartnersPage() {
       <p className="flex flex-wrap justify-between gap-2"><b>{r.full_name || r.email}</b><span>{ROLE_LABELS[r.role]} · {r.steps.filter((s) => s.state === "fait").length}/{r.steps.length}</span></p>
       <p className="text-navy/70">{[r.city, r.email].filter(Boolean).join(" · ")} · depuis le {fmtDate(r.since)}{r.reminded_at ? ` · dernier rappel le ${fmtDate(r.reminded_at)}` : ""}</p>
       {r.next && <p>{r.next.state === "attente" ? "À vérifier par vous" : r.next.state === "refuse" ? "À corriger par la personne" : "La personne doit"} : <b>{stepLabel(r.job, r.next.step)[0]}</b>{r.next.note ? ` (${r.next.note})` : ""}</p>}
-      <p className="flex flex-wrap gap-4 font-semibold">
+      <p className="flex flex-wrap items-center gap-4 font-semibold">
+        <Link href={`/admin/dossier/${r.profile_id}`} className="rounded bg-navy px-3 py-2 font-bold text-white">Ouvrir la fiche</Link>
         {r.phone && <><a href={`tel:${r.phone}`} className="underline">Appeler {r.phone}</a><a href={waLink(r.phone.replace(/[ .-]/g, ""), `Bonjour ${r.full_name.split(" ")[0]}, votre inscription Transvia (${ROLE_LABELS[r.role]}) est presque finie.${r.next && r.next.state !== "attente" ? ` Il reste : ${stepLabel(r.job, r.next.step)[0].toLowerCase()}.` : ""} Reprenez ici : ${site}/partenaire/${r.role}`)} target="_blank" rel="noreferrer" className="underline">WhatsApp</a></>}
-        {r.steps.some((s) => s.state === "attente") && <Link href="/admin" className="underline">Ouvrir les validations</Link>}
       </p>
     </div>
   );
