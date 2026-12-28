@@ -70,7 +70,7 @@ export default async function FondateurPage({ searchParams }: { searchParams: { 
           </div>
         ))}
         <form action={setAccess} className="flex flex-wrap gap-2 border-t pt-3">
-          <input name="email" type="email" required aria-label="E-mail du nouveau membre" placeholder="E-mail d'un compte Transvia" className="min-w-0 flex-1 rounded border px-2 py-2" />
+          <input name="email" type="email" required aria-label="E-mail du nouveau membre" placeholder="E-mail d'un compte Transvia" className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
           <select name="role" aria-label="Accès" defaultValue="admin" className="rounded border px-2 py-2">{Object.entries(STAFF_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           <button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">Donner l&apos;accès</button>
         </form>

@@ -93,7 +93,7 @@ export default async function FleetPage({ searchParams }: { searchParams: { mois
                   <form action={endAssignment} className="flex flex-wrap items-center gap-2"><input type="hidden" name="id" value={v.assignment_id} /><span>{v.assignment_status === "proposee" ? tr("Proposé à", "Offered to") : tr("Conduit par", "Driven by")} <b>{v.driver_name}</b>{tr(", part", ", share")} {v.driver_share} %</span><button className="font-semibold underline" type="submit">{v.assignment_status === "proposee" ? tr("Annuler la proposition", "Cancel the offer") : tr("Retirer ce chauffeur", "Remove this driver")}</button></form>
                 ) : (
                   <form action={assignVehicle} className="flex flex-wrap items-center gap-2"><input type="hidden" name="vehicle" value={v.id} />
-                    <input name="email" type="email" required aria-label={tr("E-mail du chauffeur", "Driver's e-mail")} placeholder={tr("E-mail du chauffeur", "Driver's e-mail")} className="min-w-0 flex-1 rounded border px-2 py-2" />
+                    <input name="email" type="email" required aria-label={tr("E-mail du chauffeur", "Driver's e-mail")} placeholder={tr("E-mail du chauffeur", "Driver's e-mail")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
                     <label>{tr("Sa part", "Their share")} <input name="share" type="number" required min={0} max={100} defaultValue={30} className="w-16 rounded border px-2 py-2" /> %</label>
                     <button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">{tr("Proposer", "Offer")}</button>
                   </form>
@@ -140,7 +140,7 @@ export default async function FleetPage({ searchParams }: { searchParams: { mois
                 <select name="kind" aria-label={tr("Type d'entretien", "Type of maintenance")} className="rounded border px-2 py-2">{Object.entries(VTC_MAINT_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
                 <label>{tr("Prévu le", "Planned on")} <input name="due" type="date" required className="rounded border px-2 py-2" /></label>
                 <input name="cost" type="number" min={0} max={50000000} aria-label={tr("Coût estimé en FCFA", "Estimated cost in FCFA")} placeholder={tr("Coût estimé", "Estimated cost")} className="w-32 rounded border px-2 py-2" />
-                <input name="note" maxLength={200} aria-label={tr("Garage, note", "Garage, note")} placeholder={tr("Garage, note", "Garage, note")} className="min-w-0 flex-1 rounded border px-2 py-2" />
+                <input name="note" maxLength={200} aria-label={tr("Garage, note", "Garage, note")} placeholder={tr("Garage, note", "Garage, note")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
                 <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Programmer", "Schedule")}</button>
               </form>
               {done.length > 0 && (

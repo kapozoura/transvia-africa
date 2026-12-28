@@ -76,7 +76,7 @@ export default async function ChauffeurPage({ searchParams }: { searchParams: { 
               <>
                 <form action={boardTicket} className="flex flex-wrap gap-2">
                   <input type="hidden" name="departure" value={d.id} />
-                  <input name="ref" required aria-label={tr("Référence du billet", "Ticket reference")} placeholder={tr("Référence TVB-…", "Reference TVB-…")} className="min-w-0 flex-1 rounded border px-2 py-2" />
+                  <input name="ref" required aria-label={tr("Référence du billet", "Ticket reference")} placeholder={tr("Référence TVB-…", "Reference TVB-…")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
                   <button className="rounded bg-green-700 px-3 py-2 font-bold text-white" type="submit">{tr("Embarquer tout le billet", "Board the whole ticket")}</button>
                 </form>
                 <form action={reportDelay} className="flex flex-wrap items-center gap-2 text-sm">

@@ -18,7 +18,7 @@ export default async function EcrirePage({ searchParams }: { searchParams: { ok?
       <form action={sendMessage} className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
         <fieldset className="space-y-2">
           <legend className="font-semibold">Destinataire</legend>
-          <label className="flex flex-wrap items-center gap-2"><input type="radio" name="target" value="personne" defaultChecked />Une personne<input name="email" type="email" aria-label="E-mail de la personne" placeholder="Son e-mail" className="min-w-0 flex-1 rounded border px-2 py-1" /></label>
+          <label className="flex flex-wrap items-center gap-2"><input type="radio" name="target" value="personne" defaultChecked />Une personne<input name="email" type="email" aria-label="E-mail de la personne" placeholder="Son e-mail" className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" /></label>
           <label className="flex flex-wrap items-center gap-2"><input type="radio" name="target" value="role" />Tous ceux qui ont ce rôle<select name="role" aria-label="Rôle" className="rounded border px-2 py-1">{Object.entries(ROLE_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
           <label className="flex items-center gap-2"><input type="radio" name="target" value="tous" />Tous les utilisateurs</label>
         </fieldset>

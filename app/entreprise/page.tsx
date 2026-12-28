@@ -69,7 +69,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
           {todo.map((r) => (
             <div key={r.id} className="space-y-2 border-t pt-2">
               <p><b>{r.who}</b> · {r.label} · <b>{fcfa(r.amount_fcfa)}</b>{r.reason ? <><br />{tr("Motif :", "Reason:")} {r.reason}</> : ""}<br /><span className="text-navy/70">{r.company}{tr(", demandé le", ", requested on")} {fmtDate(r.created_at)}</span></p>
-              <form action={decide} className="flex flex-wrap gap-2"><input type="hidden" name="request" value={r.id} /><input name="note" maxLength={200} aria-label={tr("Message ou motif du refus", "Message or reason for declining")} placeholder={tr("Message (obligatoire pour refuser)", "Message (required to decline)")} className="min-w-0 flex-1 rounded border px-2 py-2" />
+              <form action={decide} className="flex flex-wrap gap-2"><input type="hidden" name="request" value={r.id} /><input name="note" maxLength={200} aria-label={tr("Message ou motif du refus", "Message or reason for declining")} placeholder={tr("Message (obligatoire pour refuser)", "Message (required to decline)")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
                 <button name="answer" value="oui" className="rounded bg-green-700 px-3 py-2 font-bold text-white">{tr("Accorder", "Approve")}</button><button name="answer" value="non" className={light}>{tr("Refuser", "Decline")}</button></form>
             </div>
           ))}
@@ -105,7 +105,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
           {credit?.invoices.map((i) => <p key={i.id} className="flex flex-wrap justify-between gap-2 border-t pt-2"><Link href={`/entreprise/facture/${i.id}`} className="font-bold underline">{i.number}</Link><span className={i.late ? "font-bold text-red-700" : ""}>{fcfa(i.amount)} · {i.paid_at ? tr("payée", "paid") : i.late ? tr("en retard", "overdue") : `${tr("à payer au plus tard le", "to be paid by")} ${fmtDay(i.due_on)}`}</span></p>)}
           {shown.id === mine?.id && credit?.status !== "demande" && (
             <details open={!credit}><summary className="cursor-pointer font-semibold">{credit?.status === "actif" ? tr("Demander un autre plafond", "Request another limit") : tr("Faire une demande", "Make a request")}</summary>
-              <form action={askCredit} className="mt-2 flex flex-wrap gap-2"><input name="amount" type="number" required min={10000} max={50000000} aria-label={tr("Plafond souhaité en FCFA", "Limit wanted in FCFA")} placeholder={tr("Plafond souhaité FCFA", "Limit wanted FCFA")} className="w-52 rounded border px-2 py-2" /><input name="reason" required minLength={5} maxLength={300} aria-label={tr("Votre besoin", "Your need")} placeholder={tr("Votre besoin : qui voyage, combien de fois", "Your need: who travels, how often")} className="min-w-0 flex-1 rounded border px-2 py-2" /><button className={dark} type="submit">{tr("Demander", "Request")}</button></form></details>
+              <form action={askCredit} className="mt-2 flex flex-wrap gap-2"><input name="amount" type="number" required min={10000} max={50000000} aria-label={tr("Plafond souhaité en FCFA", "Limit wanted in FCFA")} placeholder={tr("Plafond souhaité FCFA", "Limit wanted FCFA")} className="w-52 rounded border px-2 py-2" /><input name="reason" required minLength={5} maxLength={300} aria-label={tr("Votre besoin", "Your need")} placeholder={tr("Votre besoin : qui voyage, combien de fois", "Your need: who travels, how often")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" /><button className={dark} type="submit">{tr("Demander", "Request")}</button></form></details>
           )}
         </section>
       )}
@@ -116,7 +116,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
           <form action={askFret} className="mt-3 flex flex-wrap gap-2">
             <select name="company" aria-label={tr("Entreprise", "Company")} className="rounded border px-2 py-2">{fretAsk.map((a) => <option key={a.id} value={a.id}>{a.name} {tr("(au-dessus de", "(above")} {fcfa(a.threshold_fcfa)})</option>)}</select>
             <input name="amount" type="number" required min={1000} max={100000000} aria-label={tr("Montant maximum en FCFA", "Maximum amount in FCFA")} placeholder={tr("Montant maximum FCFA", "Maximum amount FCFA")} className="w-52 rounded border px-2 py-2" />
-            <input name="reason" required minLength={3} maxLength={200} aria-label={tr("Marchandise et trajet", "Goods and route")} placeholder={tr("Marchandise et trajet", "Goods and route")} className="min-w-0 flex-1 rounded border px-2 py-2" />
+            <input name="reason" required minLength={3} maxLength={200} aria-label={tr("Marchandise et trajet", "Goods and route")} placeholder={tr("Marchandise et trajet", "Goods and route")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
             <button className={dark} type="submit">{tr("Demander", "Request")}</button>
           </form>
           <p className="mt-2 text-xs text-navy/70">{tr("Une fois l'accord donné, vous avez 48 h pour publier l'expédition ou choisir une offre depuis la page Fret.", "Once approved, you have 48 h to publish the shipment or choose an offer from the Freight page.")}</p>
@@ -177,7 +177,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: { c?
               </div>
             ))}
             <form action={inviteMember} className="flex flex-wrap items-center gap-2 border-t pt-3">
-              <input name="email" type="email" required aria-label={tr("E-mail du collaborateur", "Staff member's e-mail")} placeholder={tr("E-mail Transvia du collaborateur", "Staff member's Transvia e-mail")} className="min-w-0 flex-1 rounded border px-2 py-2" />
+              <input name="email" type="email" required aria-label={tr("E-mail du collaborateur", "Staff member's e-mail")} placeholder={tr("E-mail Transvia du collaborateur", "Staff member's Transvia e-mail")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
               <input name="cap" type="number" required min={0} max={1000000000} aria-label={tr("Plafond mensuel en FCFA", "Monthly limit in FCFA")} placeholder={tr("Plafond mensuel FCFA", "Monthly limit FCFA")} className="w-48 rounded border px-2 py-2" />
               <button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">{tr("Inviter", "Invite")}</button>
             </form>

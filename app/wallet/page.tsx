@@ -42,9 +42,9 @@ export default async function WalletPage({ searchParams }: { searchParams: { ok?
         {(entries ?? []).length === 0 && <p className="mt-2 text-sm text-navy/70">{tr("Aucun mouvement.", "No transaction yet.")}</p>}
         <ul className="mt-2 divide-y text-sm">
           {(entries ?? []).map((e) => (
-            <li key={e.id} className="flex justify-between py-2">
+            <li key={e.id} className="flex justify-between gap-3 py-2">
               <span><bdi>{note(e.label)}</bdi> <span className="text-xs text-navy/70">· <bdi>{new Date(e.created_at).toLocaleDateString(LOCALES[lang], { timeZone: "Africa/Abidjan" })}</bdi> · <Link href={`/wallet/recu/${e.id}`} className="underline">{tr("Reçu", "Receipt")}</Link></span></span>
-              <span className={e.amount_fcfa < 0 ? "font-bold text-red-700" : "font-bold text-green-700"}>{fcfa(e.amount_fcfa)}</span>
+              <span className={`whitespace-nowrap font-bold ${e.amount_fcfa < 0 ? "text-red-700" : "text-green-700"}`}>{fcfa(e.amount_fcfa)}</span>
             </li>
           ))}
         </ul>

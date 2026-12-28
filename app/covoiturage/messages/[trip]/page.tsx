@@ -42,7 +42,7 @@ export default async function ThreadPage({ params, searchParams }: { params: { t
       {!observer && (
         <form action={sendMessage} className="flex gap-2">
           <input type="hidden" name="trip" value={params.trip} />{asDriver && passenger && <input type="hidden" name="passenger" value={passenger} />}
-          <textarea name="body" required maxLength={500} rows={2} aria-label={tr("Votre message", "Your message")} placeholder={tr("Votre message", "Your message")} className="min-w-0 flex-1 rounded border px-3 py-2" />
+          <textarea name="body" required maxLength={500} rows={2} aria-label={tr("Votre message", "Your message")} placeholder={tr("Votre message", "Your message")} className="min-w-0 flex-1 basis-52 rounded border px-3 py-2" />
           <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Envoyer", "Send")}</button>
         </form>
       )}

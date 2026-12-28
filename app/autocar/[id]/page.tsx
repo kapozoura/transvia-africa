@@ -61,7 +61,7 @@ export default async function SeatPage({ params, searchParams }: { params: { id:
                   <fieldset key={n} className="flex flex-wrap gap-2">
                     <legend className="text-sm font-semibold">{`${tr("Siège", "Seat")} ${n}${[1, 0].includes(n % 4) ? tr(", fenêtre", ", window") : ""}`}</legend>
                     <input type="hidden" name="seat" value={n} />
-                    <input name={`name_${i + 1}`} required aria-label={tr("Nom du voyageur", "Traveller's name")} placeholder={tr("Nom du voyageur", "Traveller's name")} className="min-w-0 flex-1 rounded border px-3 py-2" />
+                    <input name={`name_${i + 1}`} required aria-label={tr("Nom du voyageur", "Traveller's name")} placeholder={tr("Nom du voyageur", "Traveller's name")} className="min-w-0 flex-1 basis-52 rounded border px-3 py-2" />
                     <FavPick label={tr("Mes favoris", "My favourites")} items={people.map((p) => ({ id: p.id, label: p.name, values: { [`name_${i + 1}`]: p.name, [`phone_${i + 1}`]: p.phone ?? "" } }))} />
                     <input name={`phone_${i + 1}`} type="tel" aria-label={tr("Téléphone", "Phone")} placeholder={tr("Téléphone", "Phone")} className="w-40 rounded border px-3 py-2" />
                   </fieldset>

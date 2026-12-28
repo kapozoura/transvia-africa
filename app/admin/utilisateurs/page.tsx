@@ -16,7 +16,7 @@ export default async function UtilisateursPage({ searchParams }: { searchParams:
       <h1 className="text-2xl font-extrabold">Utilisateurs</h1>
       {searchParams.ok && <p className="rounded bg-green-50 p-3 text-sm font-semibold text-green-700">{searchParams.ok}</p>}
       {(searchParams.error || error) && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error ?? error?.message}</p>}
-      <form className="flex gap-2"><input name="q" defaultValue={q} maxLength={80} aria-label="Rechercher" placeholder="Nom, e-mail ou téléphone" className="min-w-0 flex-1 rounded border px-3 py-2" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Rechercher</button></form>
+      <form className="flex flex-wrap gap-2"><input name="q" defaultValue={q} maxLength={80} aria-label="Rechercher" placeholder="Nom, e-mail ou téléphone" className="min-w-0 flex-1 basis-52 rounded border px-3 py-2" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">Rechercher</button></form>
       <p className="text-sm text-navy/70">{list.length === 50 ? "50 premiers résultats : précisez la recherche." : `${list.length} résultat(s).`}</p>
       {list.map((u) => (
         <section key={u.id} className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
@@ -31,18 +31,18 @@ export default async function UtilisateursPage({ searchParams }: { searchParams:
             <form key={r.role} action={setRole} className="flex flex-wrap items-center gap-2 border-t pt-2">
               <input type="hidden" name="profile" value={u.id} /><input type="hidden" name="role" value={r.role} /><input type="hidden" name="q" value={q} />
               <span className="font-semibold">{ROLE_LABELS[r.role] ?? r.role} : {ROLE_STATUS[r.status]}</span>
-              {r.status === "actif" && <><input name="reason" required maxLength={300} aria-label="Motif de la suspension" placeholder="Motif" className="min-w-0 flex-1 rounded border px-2 py-1" /><button name="decision" value="suspendu" className="rounded border border-red-600 px-3 py-1 font-bold text-red-700">Suspendre</button></>}
+              {r.status === "actif" && <><input name="reason" required maxLength={300} aria-label="Motif de la suspension" placeholder="Motif" className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" /><button name="decision" value="suspendu" className="rounded border border-red-600 px-3 py-1 font-bold text-red-700">Suspendre</button></>}
               {r.status === "suspendu" && <button name="decision" value="actif" className="rounded bg-green-700 px-3 py-1 font-bold text-white">Réactiver</button>}
             </form>
           ))}
           <details className="border-t pt-2"><summary className="cursor-pointer font-semibold">Corriger le nom</summary>
             <form action={renameUser} className="mt-2 flex flex-wrap items-center gap-2"><input type="hidden" name="profile" value={u.id} /><input type="hidden" name="q" value={q} />
-              <input name="name" required minLength={2} maxLength={80} defaultValue={u.full_name} aria-label="Nouveau nom" className="min-w-0 flex-1 rounded border px-2 py-1" /><input name="reason" required maxLength={300} aria-label="Motif du changement" placeholder="Motif (pièce vue, mariage…)" className="min-w-0 flex-1 rounded border px-2 py-1" /><button className="rounded border px-3 py-1 font-bold" type="submit">Changer</button></form></details>
+              <input name="name" required minLength={2} maxLength={80} defaultValue={u.full_name} aria-label="Nouveau nom" className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" /><input name="reason" required maxLength={300} aria-label="Motif du changement" placeholder="Motif (pièce vue, mariage…)" className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" /><button className="rounded border px-3 py-1 font-bold" type="submit">Changer</button></form></details>
           {!u.staff && (
             <form action={setBlocked} className="flex flex-wrap items-center gap-2 border-t pt-2">
               <input type="hidden" name="profile" value={u.id} /><input type="hidden" name="q" value={q} />
               {u.status === "bloque" ? <button name="block" value="no" className="rounded bg-green-700 px-3 py-1 font-bold text-white">Débloquer le compte</button>
-                : <><input name="reason" required maxLength={300} aria-label="Motif du blocage" placeholder="Motif du blocage (visible par la personne)" className="min-w-0 flex-1 rounded border px-2 py-1" /><button name="block" value="yes" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Bloquer le compte</button></>}
+                : <><input name="reason" required maxLength={300} aria-label="Motif du blocage" placeholder="Motif du blocage (visible par la personne)" className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" /><button name="block" value="yes" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Bloquer le compte</button></>}
             </form>
           )}
         </section>

@@ -177,7 +177,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
             <input type="hidden" name="relay" value={r.id} />
             <p><b>{r.name}</b> · {r.address}, {r.zone}, {r.city} · {r.hours} · <a href={`tel:${r.phone}`} className="underline">{r.phone}</a></p>
             <div className="flex flex-wrap gap-2">
-              <input name="reason" maxLength={300} aria-label="Motif du refus" placeholder="Motif (obligatoire pour un refus)" className="min-w-0 flex-1 rounded border px-2 py-1" />
+              <input name="reason" maxLength={300} aria-label="Motif du refus" placeholder="Motif (obligatoire pour un refus)" className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" />
               <button name="decision" value="ok" className="rounded bg-green-700 px-3 py-1 font-bold text-white">Valider</button><button name="decision" value="no" className="rounded bg-red-600 px-3 py-1 font-bold text-white">Refuser</button>
             </div>
           </form>
@@ -201,7 +201,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { ok?:
               </div>
               <div className="flex flex-wrap gap-2">
                 <input name="amount" aria-label="Indemnité en FCFA" type="number" min={1} placeholder="Indemnité (FCFA)" className="w-40 rounded border px-2 py-1" />
-                <input name="note" aria-label="Motif de la décision" required placeholder="Motif de la décision" className="flex-1 rounded border px-2 py-1" />
+                <input name="note" aria-label="Motif de la décision" required placeholder="Motif de la décision" className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" />
                 <button name="decision" value="accept" className="rounded bg-green-700 px-3 py-1 text-sm font-bold text-white">Indemniser</button>
                 <button name="decision" value="reject" className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700">Rejeter</button>
               </div>

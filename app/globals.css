@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 select, input, textarea { max-width: 100%; }
+fieldset { min-width: 0; }
 body { background: #F7F4EE; color: #12213B; }
 
 /* Au doigt : boutons et champs d'au moins 44 px, cases plus grandes, texte de 16 px pour que l'iPhone ne zoome pas sur un champ. */
@@ -11,5 +12,10 @@ body { background: #F7F4EE; color: #12213B; }
   summary { padding-block: 10px; }
   input:not([type="checkbox"], [type="radio"]), select, textarea { font-size: 16px !important; }
   input:is([type="checkbox"], [type="radio"]):not(.sr-only) { width: 20px; height: 20px; vertical-align: middle; }
+  ::placeholder { font-size: 14px; }
+  /* Liens au milieu d'un texte : zone à toucher plus haute, sans écarter les lignes. */
+  main a.underline, footer a.underline { padding-block: 8px; }
 }
+/* Un texte trop long pour son champ finit par « … », il n'est pas coupé net. */
+input:placeholder-shown, select { text-overflow: ellipsis; }
 :focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }

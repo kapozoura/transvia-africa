@@ -92,7 +92,7 @@ export default async function GarePage({ searchParams }: { searchParams: { ref?:
       {deps.length === 0 && <p className="text-sm text-navy/70">{tr("Aucun départ. Cet espace est réservé aux compagnies Autocar, à leurs agents de gare et à leurs chauffeurs.", "No departure. This space is for coach companies, their station agents and their drivers.")}</p>}
       {deps.length > 0 && (
         <>
-          <form className="flex gap-2"><input name="ref" defaultValue={ref} aria-label={tr("Code du colis", "Parcel code")} placeholder={tr("Code du colis (TVC-…)", "Parcel code (TVC-…)")} className="min-w-0 flex-1 rounded border px-3 py-2" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Trouver", "Find")}</button>{ref && <Link href="/colis/gare" className="self-center text-sm underline">{tr("Tout voir", "See all")}</Link>}</form>
+          <form className="flex flex-wrap gap-2"><input name="ref" defaultValue={ref} aria-label={tr("Code du colis", "Parcel code")} placeholder={tr("Code du colis (TVC-…)", "Parcel code (TVC-…)")} className="min-w-0 flex-1 basis-52 rounded border px-3 py-2" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Trouver", "Find")}</button>{ref && <Link href="/colis/gare" className="self-center text-sm underline">{tr("Tout voir", "See all")}</Link>}</form>
           {!ref && <TicketScanner kind="colis" />}
         </>
       )}

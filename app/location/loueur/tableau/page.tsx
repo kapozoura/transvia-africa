@@ -92,7 +92,7 @@ export default async function RentalBoardPage({ searchParams }: { searchParams: 
                   <div key={c.id} className="space-y-1 border-t pt-2">
                     <p className="font-semibold">{c.model} · {c.plate}</p>
                     <div className="grid grid-cols-7 gap-1 sm:max-w-md" aria-hidden="true">
-                      {days.slice(0, 7).map((d) => <span key={d} className="text-center text-xs text-navy/70">{at(d, { weekday: "short" })}</span>)}
+                      {days.slice(0, 7).map((d) => <span key={d} className="text-center text-xs text-navy/70">{at(d, { weekday: lang === "ar" ? "narrow" : "short" })}</span>)}
                       {days.map((d, i) => { const s = slot(d), k = s && STATES[stateOf(s.state)]; return <span key={d} className={`rounded py-1 text-center text-xs tabular-nums ${k ? `font-bold ${k.tone}` : "bg-sand"}`}>{Number(d.slice(8))}{i === 0 || d.endsWith("-01") ? ` ${at(d, { month: "short" })}` : ""}{k ? ` ${k.mark}` : ""}</span>; })}
                     </div>
                     {busy.length === 0 ? <p className="text-navy/70">{tr("Libre sur toute la période.", "Free for the whole period.")}</p> : <ul>{busy.map((s, i) => { const k = STATES[stateOf(s.state)]; return <li key={i}>{fmtDay(s.start_date)}{s.end_date !== s.start_date ? ` → ${fmtDay(s.end_date)}` : ""} : {tr(k.fr, k.en)}{s.label ? ` · ${s.label}` : ""}</li>; })}</ul>}

@@ -76,7 +76,7 @@ export default function BackupPanel({ fresh, files }: { fresh: boolean; files: n
         <h2 className="text-base font-bold">Vérifier un fichier</h2>
         <p>Ouvre un fichier de sauvegarde pour voir s&apos;il est lisible. Rien n&apos;est envoyé ni modifié.</p>
         <form onSubmit={open} className="flex flex-wrap items-end gap-3 font-semibold">
-          <label>Fichier .tvs<input name="file" type="file" required className="mt-1 block max-w-full font-normal" /></label>
+          <label className="min-w-0 max-w-full">Fichier .tvs<input name="file" type="file" required className="mt-1 block w-full font-normal" /></label>
           <label>Mot de passe du fichier<input name="p" type="password" required autoComplete="off" className={field} /></label>
           <button type="submit" disabled={busy} className="rounded bg-navy px-4 py-2 font-bold text-white disabled:opacity-60">Vérifier</button>
         </form>

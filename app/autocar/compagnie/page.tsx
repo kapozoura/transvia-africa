@@ -53,7 +53,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
   const open = deps.filter((d) => ["programme", "en_route"].includes(d.status));
   const past = deps.filter((d) => !["programme", "en_route"].includes(d.status));
   const DriverSelect = ({ value }: { value?: string | null }) => (
-    <select name="driver" defaultValue={value ?? ""} aria-label={tr("Chauffeur", "Driver")} className="w-44 max-w-full rounded border px-2 py-2"><option value="">{tr("Sans chauffeur", "No driver")}</option>{drivers.map((p) => <option key={p.id} value={p.id} disabled={Boolean(cards.get(p.id)?.problem) && p.id !== value}>{p.full_name || tr("Sans nom", "No name")}{cards.get(p.id)?.problem ? ` (${tr("dossier incomplet", "file incomplete")})` : ""}</option>)}</select>
+    <select name="driver" defaultValue={value ?? ""} aria-label={tr("Chauffeur", "Driver")} className="w-60 max-w-full rounded border px-2 py-2"><option value="">{tr("Sans chauffeur", "No driver")}</option>{drivers.map((p) => <option key={p.id} value={p.id} disabled={Boolean(cards.get(p.id)?.problem) && p.id !== value}>{p.full_name || tr("Sans nom", "No name")}{cards.get(p.id)?.problem ? ` (${tr("dossier incomplet", "file incomplete")})` : ""}</option>)}</select>
   );
 
   const DriverLine = ({ c }: { c?: Card }) => c ? (
@@ -120,7 +120,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
               {manager && d.status === "programme" && (
                 <>
                   <div className="flex flex-wrap gap-2">
-                    <form action={assignDriver} className="flex gap-1"><input type="hidden" name="departure" value={d.id} /><DriverSelect value={d.driver_id} /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Affecter", "Assign")}</button></form>
+                    <form action={assignDriver} className="flex flex-wrap gap-1"><input type="hidden" name="departure" value={d.id} /><DriverSelect value={d.driver_id} /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Affecter", "Assign")}</button></form>
                     <form action={setSales}><input type="hidden" name="departure" value={d.id} /><button name="open" value={d.sales_open ? "no" : "yes"} className="rounded border px-3 py-2 font-bold">{d.sales_open ? tr("Suspendre la vente", "Pause sales") : tr("Reprendre la vente", "Resume sales")}</button></form>
                   </div>
                   <details>
@@ -178,8 +178,8 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
             ))}
             {!owner && <p className="text-xs text-navy/70">{tr("Les papiers des autocars sont déposés par le propriétaire.", "The coach documents are uploaded by the owner.")}</p>}
             <form action={addVehicle} className="flex flex-wrap gap-2 border-t pt-3">
-              <input name="plate" required aria-label={tr("Plaque", "Number plate")} placeholder={tr("Plaque", "Number plate")} className="min-w-0 flex-1 rounded border px-2 py-2" />
-              <input name="model" required aria-label={tr("Modèle", "Model")} placeholder={tr("Modèle", "Model")} className="min-w-0 flex-1 rounded border px-2 py-2" />
+              <input name="plate" required aria-label={tr("Plaque", "Number plate")} placeholder={tr("Plaque", "Number plate")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
+              <input name="model" required aria-label={tr("Modèle", "Model")} placeholder={tr("Modèle", "Model")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
               <input name="seats" type="number" min={8} max={60} defaultValue={52} aria-label={tr("Nombre de places", "Number of seats")} className="w-20 rounded border px-2 py-2" />
               <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Ajouter", "Add")}</button>
             </form>
@@ -189,7 +189,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
             <h2 className="text-base font-bold">{tr("Chauffeurs (", "Drivers (")}{drivers.length})</h2>
             {drivers.map((p) => <form key={p.id} action={removeDriver} className="flex justify-between gap-2 border-t pt-2"><input type="hidden" name="person" value={p.id} /><span><b>{p.full_name || tr("Sans nom", "No name")}</b>{p.phone ? ` · ${p.phone}` : ""}<DriverLine c={cards.get(p.id)} /></span><button className="self-start font-semibold underline" type="submit">{tr("Retirer", "Remove")}</button></form>)}
             <p className="text-xs text-navy/70">{tr("Un chauffeur doit faire valider son permis et son certificat médical par Transvia avant un nouveau départ. Vous voyez l'état du dossier, pas les documents.", "A driver must have their licence and medical certificate approved by Transvia before a new departure. You see the state of the file, not the documents.")}</p>
-            <form action={addDriver} className="flex flex-wrap gap-2 border-t pt-3"><input name="email" type="email" required aria-label={tr("E-mail du chauffeur", "Driver's e-mail")} placeholder={tr("E-mail de son compte Transvia", "E-mail of their Transvia account")} className="min-w-0 flex-1 rounded border px-2 py-2" /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Ajouter", "Add")}</button></form>
+            <form action={addDriver} className="flex flex-wrap gap-2 border-t pt-3"><input name="email" type="email" required aria-label={tr("E-mail du chauffeur", "Driver's e-mail")} placeholder={tr("E-mail de son compte Transvia", "E-mail of their Transvia account")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Ajouter", "Add")}</button></form>
           </section>
         </>
       )}
@@ -201,7 +201,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
             <p className="text-navy/70"><b>{tr("Gestionnaire", "Manager")}</b> {tr(": gère départs, autocars et chauffeurs, et voit les chiffres.", ": manages departures, coaches and drivers, and sees the figures.")} <b>{tr("Agent de gare", "Station agent")}</b> {tr(": contrôle les billets et s'occupe des colis. L'argent arrive toujours sur votre Wallet.", ": checks tickets and handles parcels. The money always goes to your Wallet.")}</p>
             {team.map((p) => <form key={p.id} action={removeTeam} className="flex justify-between gap-2 border-t pt-2"><input type="hidden" name="person" value={p.id} /><span><b>{p.full_name || tr("Sans nom", "No name")}</b> · {tx(TEAM_LABELS[p.kind])}{p.phone ? ` · ${p.phone}` : ""}</span><button className="font-semibold underline" type="submit">{tr("Retirer", "Remove")}</button></form>)}
             <form action={addTeam} className="flex flex-wrap gap-2 border-t pt-3">
-              <input name="email" type="email" required aria-label={tr("E-mail de la personne", "Person's e-mail")} placeholder={tr("E-mail de son compte Transvia", "E-mail of their Transvia account")} className="min-w-0 flex-1 rounded border px-2 py-2" />
+              <input name="email" type="email" required aria-label={tr("E-mail de la personne", "Person's e-mail")} placeholder={tr("E-mail de son compte Transvia", "E-mail of their Transvia account")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
               <select name="role" aria-label={tr("Rôle", "Role")} className="rounded border px-2 py-2"><option value="gare">{tr("Agent de gare", "Station agent")}</option><option value="gestionnaire">{tr("Gestionnaire", "Manager")}</option></select>
               <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Ajouter", "Add")}</button>
             </form>
@@ -235,7 +235,7 @@ export default async function CompagniePage({ searchParams }: { searchParams: { 
               {r.comment && <p>{r.comment}</p>}
               {r.reply ? <p className="text-navy/70">{tr("Votre réponse :", "Your reply:")} {r.reply}</p> : (
                 <details><summary className="cursor-pointer font-semibold underline">{tr("Répondre", "Reply")}</summary>
-                  <form action={replyRating} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="booking" value={r.booking_id} /><input name="reply" required maxLength={300} aria-label={tr("Votre réponse", "Your reply")} placeholder={tr("Visible par tous, une seule réponse", "Visible to everyone, one reply only")} className="min-w-0 flex-1 rounded border px-2 py-2" /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Publier", "Publish")}</button></form>
+                  <form action={replyRating} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="booking" value={r.booking_id} /><input name="reply" required maxLength={300} aria-label={tr("Votre réponse", "Your reply")} placeholder={tr("Visible par tous, une seule réponse", "Visible to everyone, one reply only")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" /><button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Publier", "Publish")}</button></form>
                 </details>
               )}
             </div>

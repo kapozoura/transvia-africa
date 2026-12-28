@@ -23,7 +23,7 @@ export default async function VersementsPage({ searchParams }: { searchParams: {
           <div className="flex flex-wrap gap-2">
             <select name="sense" aria-label="Opération" className="rounded border px-2 py-2"><option value="versement">Verser</option><option value="reprise">Reprendre (erreur)</option></select>
             <input name="amount" type="number" required min={1} max={10000000} aria-label="Montant en FCFA" placeholder="Montant FCFA" className="w-36 rounded border px-2 py-2" />
-            <input name="email" type="email" required aria-label="E-mail de la personne" placeholder="E-mail de la personne" className="min-w-0 flex-1 rounded border px-2 py-2" />
+            <input name="email" type="email" required aria-label="E-mail de la personne" placeholder="E-mail de la personne" className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
           </div>
           <input name="reason" required maxLength={200} aria-label="Motif" placeholder="Motif (visible par la personne)" className="w-full rounded border px-3 py-2" />
           <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Confirmer</button>

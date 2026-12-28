@@ -57,7 +57,7 @@ export default async function FinancePage({ searchParams }: { searchParams: { du
         <form action={fund} className="flex flex-wrap gap-2">
           <select name="sense" aria-label="Opération" className="rounded border px-2 py-2"><option value="dotation">Ajouter</option><option value="reprise">Retirer</option></select>
           <input name="amount" type="number" required min={1} max={100000000} aria-label="Montant en FCFA" placeholder="Montant FCFA" className="w-40 rounded border px-2 py-2" />
-          <input name="reason" required minLength={3} maxLength={200} aria-label="Motif" placeholder="Motif" className="min-w-0 flex-1 rounded border px-2 py-2" />
+          <input name="reason" required minLength={3} maxLength={200} aria-label="Motif" placeholder="Motif" className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
           <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">Confirmer</button>
         </form>
         <MoveList moves={(moves.data ?? []) as Move[]} />
@@ -73,7 +73,7 @@ export default async function FinancePage({ searchParams }: { searchParams: { du
             {c.mine ? <p className="text-navy/70">C&apos;est votre entreprise : une autre personne de la Finance doit décider.</p> : (
               <form action={setCredit} className="flex flex-wrap gap-2"><input type="hidden" name="company" value={c.company_id} />
                 <input name="limit" type="number" min={1} max={50000000} defaultValue={Number(c.limit_fcfa) || Number(c.asked_fcfa)} aria-label={`Plafond pour ${c.name}`} className="w-40 rounded border px-2 py-2" />
-                <input name="note" maxLength={300} aria-label="Message à l'entreprise" placeholder="Message (obligatoire pour refuser)" className="min-w-0 flex-1 rounded border px-2 py-2" />
+                <input name="note" maxLength={300} aria-label="Message à l'entreprise" placeholder="Message (obligatoire pour refuser)" className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
                 <button name="answer" value="oui" className="rounded bg-green-700 px-3 py-2 font-bold text-white">{c.status === "actif" ? "Changer" : "Accorder"}</button><button name="answer" value="non" className="rounded border px-3 py-2 font-bold">{c.status === "actif" ? "Suspendre" : "Refuser"}</button></form>
             )}
           </div>
@@ -83,7 +83,7 @@ export default async function FinancePage({ searchParams }: { searchParams: { du
       <h2 className="text-xl font-extrabold">Journal des mouvements</h2>
       <PeriodForm path="/admin/finance" from={from} to={to} keep={{ type, q }}>
         <select name="type" aria-label="Type de mouvement" defaultValue={type} className="rounded border px-2 py-1"><option value="">Tous les mouvements</option>{Object.entries(ENTRY_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        <input name="q" defaultValue={q} maxLength={80} aria-label="Rechercher" placeholder="Nom, e-mail ou référence" className="min-w-0 flex-1 rounded border px-2 py-1" />
+        <input name="q" defaultValue={q} maxLength={80} aria-label="Rechercher" placeholder="Nom, e-mail ou référence" className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" />
       </PeriodForm>
       <section className="rounded-xl bg-white p-4 text-sm shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">

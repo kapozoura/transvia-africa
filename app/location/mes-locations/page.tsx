@@ -77,7 +77,7 @@ export default async function MesLocationsPage({ searchParams }: { searchParams:
                   <form action={declareReturn}><input type="hidden" name="booking" value={b.id} /><button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("J'ai rendu le véhicule", "I have returned the vehicle")}</button></form>
                 )}
                 <form action={openDispute} className="flex flex-wrap gap-2"><input type="hidden" name="booking" value={b.id} />
-                  <input name="note" required minLength={5} placeholder={tr("Panne, désaccord…", "Breakdown, disagreement…")} aria-label={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 rounded border px-2 py-1" />
+                  <input name="note" required minLength={5} placeholder={tr("Panne, désaccord…", "Breakdown, disagreement…")} aria-label={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" />
                   <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">{tr("Signaler un problème", "Report a problem")}</button></form>
               </div>
             )}

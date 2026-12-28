@@ -30,7 +30,7 @@ export function RateForm({ mission, from, who }: { mission: string; from: string
     <form action={rateMission} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="mission" value={mission} /><input type="hidden" name="from" value={from} />
       <select name="stars" defaultValue="5" aria-label={`${tr("Note pour", "Rate")} ${who}`} className={field}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
-      <input name="comment" maxLength={300} aria-label={tr("Commentaire", "Comment")} placeholder={tr("Commentaire (facultatif)", "Comment (optional)")} className={`min-w-0 flex-1 ${field}`} />
+      <input name="comment" maxLength={300} aria-label={tr("Commentaire", "Comment")} placeholder={tr("Commentaire (facultatif)", "Comment (optional)")} className={`min-w-0 flex-1 basis-52 ${field}`} />
       <button className={navy} type="submit">{tr("Noter", "Rate")} {who}</button>
     </form>
   );
@@ -99,7 +99,7 @@ export function OpenList({ missions, from, drivers }: { missions: OpenMission[];
             {o.offers_mode && (
               <>
                 <label>{tr("Votre prix", "Your price")} <input name="price" type="number" required min={Math.ceil(o.price_fcfa * 0.7)} max={Math.floor(o.price_fcfa * 1.3)} defaultValue={o.my_price ?? o.price_fcfa} className={`w-32 ${field}`} /> FCFA</label>
-                <input name="note" maxLength={300} aria-label={tr("Message au client", "Message to the customer")} placeholder={tr("Message au client (facultatif)", "Message to the customer (optional)")} className={`min-w-0 flex-1 ${field}`} />
+                <input name="note" maxLength={300} aria-label={tr("Message au client", "Message to the customer")} placeholder={tr("Message au client (facultatif)", "Message to the customer (optional)")} className={`min-w-0 flex-1 basis-52 ${field}`} />
               </>
             )}
             <button className="rounded bg-amber px-4 py-2 font-bold text-navy" type="submit">{!o.offers_mode ? tr("Accepter", "Accept") : o.my_price ? tr("Modifier mon offre", "Change my offer") : tr("Envoyer mon offre", "Send my offer")}</button>

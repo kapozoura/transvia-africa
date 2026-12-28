@@ -25,7 +25,7 @@ export default async function AutocarPage({ searchParams }: { searchParams: { fr
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">{tr("Autocar", "Coach")}</h1>
-        <div className="flex gap-3 text-sm font-semibold">
+        <div className="flex flex-wrap gap-3 text-sm font-semibold">
           <Link href="/autocar/billets" className="underline">{tr("Mes billets", "My tickets")}</Link>
           <Link href="/autocar/compagnie" className="underline">{tr("Espace compagnie", "Company area")}</Link>
           <Link href="/autocar/chauffeur" className="underline">{tr("Espace chauffeur", "Driver area")}</Link>

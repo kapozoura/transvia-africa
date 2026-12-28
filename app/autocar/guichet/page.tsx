@@ -43,7 +43,7 @@ export default async function DeskPage({ searchParams }: { searchParams: { d?: s
             <input type="hidden" name="departure" value={d.id} />
             {seats.map((s, i) => (
               <fieldset key={s} className="flex flex-wrap items-center gap-2"><legend className="mb-1 font-semibold">{tr("Siège", "Seat")} {s}</legend><input type="hidden" name="seat" value={s} />
-                <input name={`name_${i + 1}`} required minLength={2} maxLength={80} autoComplete="off" aria-label={`${tr("Nom du voyageur", "Traveller's name")}, ${s}`} placeholder={tr("Nom du voyageur", "Traveller's name")} className={`${input} min-w-0 flex-1`} />
+                <input name={`name_${i + 1}`} required minLength={2} maxLength={80} autoComplete="off" aria-label={`${tr("Nom du voyageur", "Traveller's name")}, ${s}`} placeholder={tr("Nom du voyageur", "Traveller's name")} className={`${input} min-w-0 flex-1 basis-52`} />
                 <input name={`phone_${i + 1}`} type="tel" maxLength={20} autoComplete="off" aria-label={`${tr("Téléphone", "Phone")}, ${s}`} placeholder={tr("Téléphone (facultatif)", "Phone (optional)")} className={`${input} w-44`} />
               </fieldset>
             ))}
@@ -72,7 +72,7 @@ export default async function DeskPage({ searchParams }: { searchParams: { d?: s
         <form action={findDesk} className={card}>
           <h2 className="text-base font-bold">{tr("Retrouver un billet", "Find a ticket")}</h2>
           <p>{tr("Pour l'imprimer, enregistrer les bagages ou l'annuler.", "To print it, check in bags or cancel it.")}</p>
-          <div className="flex flex-wrap gap-2"><input name="ref" required maxLength={20} autoComplete="off" autoCapitalize="characters" aria-label={tr("Référence du billet", "Ticket reference")} placeholder="TVB-…" className={`${input} min-w-0 flex-1 uppercase`} /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Chercher", "Search")}</button></div>
+          <div className="flex flex-wrap gap-2"><input name="ref" required maxLength={20} autoComplete="off" autoCapitalize="characters" aria-label={tr("Référence du billet", "Ticket reference")} placeholder="TVB-…" className={`${input} min-w-0 flex-1 basis-52 uppercase`} /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Chercher", "Search")}</button></div>
         </form>
         <section className={card}>
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-base font-bold">{tr("Caisse du jour", "Today's till")}</h2><form className="flex gap-2"><input name="jour" type="date" required defaultValue={day} aria-label={tr("Jour", "Day")} className="rounded border px-2 py-1" /><button className="rounded border px-3 py-1 font-bold" type="submit">{tr("Voir", "View")}</button></form></div>

@@ -13,7 +13,7 @@ export default async function BilletsPage({ searchParams }: { searchParams: { ok
   const list = (data ?? []) as BusBooking[];
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
         <h1 className="text-2xl font-extrabold">{tr("Mes billets Autocar", "My coach tickets")}</h1>
         <Link href="/autocar" className="text-sm font-semibold underline">{tr("Chercher un départ", "Find a departure")}</Link>
       </div>

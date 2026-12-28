@@ -49,11 +49,11 @@ export default async function BagsPage({ searchParams }: { searchParams: { c?: s
         </section>
       )}
       <TicketScanner kind="bagage" />
-      <form className="flex flex-wrap gap-2 rounded-xl bg-white p-4 text-sm shadow-sm"><input name="c" required maxLength={20} autoComplete="off" autoCapitalize="characters" aria-label={tr("Code du bagage", "Bag code")} placeholder="TVG-…" className="min-w-0 flex-1 rounded border px-3 py-2 uppercase" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Chercher", "Search")}</button></form>
+      <form className="flex flex-wrap gap-2 rounded-xl bg-white p-4 text-sm shadow-sm"><input name="c" required maxLength={20} autoComplete="off" autoCapitalize="characters" aria-label={tr("Code du bagage", "Bag code")} placeholder="TVG-…" className="min-w-0 flex-1 basis-52 rounded border px-3 py-2 uppercase" /><button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Chercher", "Search")}</button></form>
       {deps.length > 0 && (
         <section className="space-y-2 rounded-xl bg-white p-4 text-sm shadow-sm">
           <h2 className="text-base font-bold">{tr("Liste par départ", "List by departure")}</h2>
-          <form className="flex flex-wrap gap-2"><select name="d" defaultValue={dep?.id} aria-label={tr("Départ", "Departure")} className="min-w-0 flex-1 rounded border px-2 py-2">{deps.map((x) => <option key={x.id} value={x.id}>{x.origin} → {x.destination}, {fmtDate(x.departs_at)}</option>)}</select><button className="rounded border px-3 py-2 font-bold" type="submit">{tr("Voir", "View")}</button></form>
+          <form className="flex flex-wrap gap-2"><select name="d" defaultValue={dep?.id} aria-label={tr("Départ", "Departure")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2">{deps.map((x) => <option key={x.id} value={x.id}>{x.origin} → {x.destination}, {fmtDate(x.departs_at)}</option>)}</select><button className="rounded border px-3 py-2 font-bold" type="submit">{tr("Voir", "View")}</button></form>
           {dep && <p className="font-semibold">{rows.length} {tr("bagage(s)", "bag(s)")} · {rows.filter((r) => r.loaded_at).length} {tr("chargé(s)", "loaded")} · {rows.filter((r) => r.returned_at).length} {tr("rendu(s)", "handed back")}</p>}
           {rows.map((r) => <p key={r.code} className="flex flex-wrap justify-between gap-2 border-t pt-2"><span><Link href={`/autocar/bagages?c=${r.code}&d=${dep!.id}`} className="font-bold underline">{r.code}</Link> · {r.names} ({r.seats})</span><span>{state(Boolean(r.loaded_at), Boolean(r.returned_at))}</span></p>)}
         </section>

@@ -84,7 +84,7 @@ export default async function FretFleetPage({ searchParams }: { searchParams: { 
           </div>
         ))}
         <form action={inviteDriver} className="flex flex-wrap gap-2 border-t pt-3">
-          <input name="email" type="email" required aria-label={tr("E-mail du chauffeur", "Driver's e-mail")} placeholder={tr("E-mail Transvia du chauffeur", "Driver's Transvia e-mail")} className="min-w-0 flex-1 rounded border px-2 py-2" />
+          <input name="email" type="email" required aria-label={tr("E-mail du chauffeur", "Driver's e-mail")} placeholder={tr("E-mail Transvia du chauffeur", "Driver's Transvia e-mail")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-2" />
           <button className="rounded bg-amber px-3 py-2 font-bold text-navy" type="submit">{tr("Inviter", "Invite")}</button>
         </form>
         <p className="text-xs text-navy/70">{tr("Le chauffeur doit avoir le rôle « Chauffeur Fret salarié » : seul son permis C est demandé. Vos missions sont payées sur votre Wallet ; le chauffeur ne voit pas les montants et vous le payez selon son contrat.", "The driver must have the “Employed freight driver” role: only their C licence is needed. Your jobs are paid to your Wallet; the driver does not see the amounts and you pay them according to their contract.")}</p>

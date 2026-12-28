@@ -29,7 +29,7 @@ export default async function FretMaintenance({ trucks, from }: { trucks: { id: 
         <select name="kind" aria-label={tr("Type d'entretien", "Type of maintenance")} className={field}>{Object.entries(VTC_MAINT_LABELS).map(([k, l]) => <option key={k} value={k}>{tx(l)}</option>)}</select>
         <label>{tr("Prévu le", "Planned on")} <input name="due" type="date" required className={field} /></label>
         <input name="cost" type="number" min={0} max={100000000} aria-label={tr("Coût estimé en FCFA", "Estimated cost in FCFA")} placeholder={tr("Coût estimé", "Estimated cost")} className={`${field} w-32`} />
-        <input name="note" maxLength={200} aria-label={tr("Garage, note", "Garage, note")} placeholder={tr("Garage, note", "Garage, note")} className={`${field} min-w-0 flex-1`} />
+        <input name="note" maxLength={200} aria-label={tr("Garage, note", "Garage, note")} placeholder={tr("Garage, note", "Garage, note")} className={`${field} min-w-0 flex-1 basis-52`} />
         <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Programmer", "Schedule")}</button>
       </form>
       {done.length > 0 && <details><summary className="cursor-pointer font-semibold">{tr("Entretiens effectués (", "Maintenance done (")}{done.length})</summary>{done.map((m) => <p key={m.id} className="border-t py-1">{fmtDay(m.done_on!)} · {m.plate} · {tx(VTC_MAINT_LABELS[m.kind])} · {fcfa(m.cost_fcfa)}{m.note ? ` · ${m.note}` : ""}</p>)}</details>}

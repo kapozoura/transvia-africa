@@ -85,8 +85,8 @@ export default async function SecuritePage({ searchParams }: { searchParams: { o
         ))}
         {(contacts ?? []).length < 5 && (
           <form action={addContact} className="flex flex-wrap gap-2">
-            <input name="name" required minLength={2} maxLength={60} aria-label={tr("Nom du contact", "Contact's name")} placeholder={tr("Nom", "Name")} className="min-w-0 flex-1 rounded border px-3 py-2" />
-            <input name="phone" required type="tel" maxLength={22} aria-label={tr("Téléphone du contact", "Contact's phone")} placeholder={tr("Téléphone", "Phone")} className="min-w-0 flex-1 rounded border px-3 py-2" />
+            <input name="name" required minLength={2} maxLength={60} aria-label={tr("Nom du contact", "Contact's name")} placeholder={tr("Nom", "Name")} className="min-w-0 flex-1 basis-52 rounded border px-3 py-2" />
+            <input name="phone" required type="tel" maxLength={22} aria-label={tr("Téléphone du contact", "Contact's phone")} placeholder={tr("Téléphone", "Phone")} className="min-w-0 flex-1 basis-52 rounded border px-3 py-2" />
             <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Ajouter", "Add")}</button>
           </form>
         )}

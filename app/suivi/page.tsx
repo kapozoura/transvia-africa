@@ -14,8 +14,8 @@ export default async function SuiviPage({ searchParams }: { searchParams: { ref?
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-extrabold">{tr("Suivre un colis ou un fret", "Track a parcel or a shipment")}</h1>
-      <form className="flex gap-2">
-        <input name="ref" aria-label={tr("Code de suivi", "Tracking code")} defaultValue={ref} placeholder={tr("Code de suivi (TVC-… colis, TVF-… fret)", "Tracking code (TVC-… parcel, TVF-… freight)")} className="flex-1 rounded border px-3 py-2" />
+      <form className="flex flex-wrap gap-2">
+        <input name="ref" aria-label={tr("Code de suivi", "Tracking code")} defaultValue={ref} placeholder={tr("Code de suivi (TVC-… colis, TVF-… fret)", "Tracking code (TVC-… parcel, TVF-… freight)")} className="min-w-0 flex-1 basis-52 rounded border px-3 py-2" />
         <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Suivre", "Track")}</button>
       </form>
       {ref && rows.length === 0 && <p className="rounded bg-amber/20 p-3 text-sm font-semibold">{tr("Code introuvable.", "Code not found.")}</p>}

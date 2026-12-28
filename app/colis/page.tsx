@@ -164,7 +164,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                   <form action={openClaim} className="mt-2 flex flex-wrap gap-2">
                     <input type="hidden" name="parcel" value={p.id} />
                     <select name="kind" aria-label={tr("Type de problème", "Type of problem")} className="rounded border px-2 py-1">{kinds.map((k) => <option key={k} value={k}>{tx(COLIS_CLAIM_LABELS[k])}</option>)}</select>
-                    <input name="description" required minLength={5} aria-label={tr("Description", "Description")} placeholder={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 rounded border px-2 py-1" />
+                    <input name="description" required minLength={5} aria-label={tr("Description", "Description")} placeholder={tr("Décrivez le problème", "Describe the problem")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" />
                     <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Envoyer", "Send")}</button>
                     <span className="w-full text-xs text-navy/70">{tr("La compagnie, le coursier et le point relais qui ont eu le colis lisent votre description et peuvent répondre. Votre nom n'est pas affiché.", "The company, courier and pick-up point that handled the parcel read your description and can reply. Your name is not shown.")}</span>
                   </form>

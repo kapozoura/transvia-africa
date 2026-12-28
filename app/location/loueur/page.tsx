@@ -101,13 +101,13 @@ export default async function LoueurPage({ searchParams }: { searchParams: { ok?
                 {b.return_declared_at && <p className="rounded bg-amber/20 p-2 text-sm font-semibold">{tr("Le locataire déclare avoir rendu le véhicule. Sans réponse de votre part sous 48 h, la caution lui est rendue.", "The renter says the vehicle has been returned. If you do not answer within 48 h, the deposit goes back to them.")}</p>}
                 <form action={confirmReturn} className="flex flex-wrap gap-2">
                   <input type="hidden" name="booking" value={b.id} />
-                  <input name="km" required type="number" min={b.start_km ?? 0} placeholder={`${tr("Kilométrage au retour (départ", "Mileage on return (start")} ${b.start_km ?? "—"})`} aria-label={tr("Kilométrage au retour", "Mileage on return")} className={`${field} min-w-0 flex-1`} />
-                  <input name="note" placeholder={tr("État au retour", "Condition on return")} aria-label={tr("État au retour", "Condition on return")} className={`${field} min-w-0 flex-1`} />
+                  <input name="km" required type="number" min={b.start_km ?? 0} placeholder={`${tr("Kilométrage au retour (départ", "Mileage on return (start")} ${b.start_km ?? "—"})`} aria-label={tr("Kilométrage au retour", "Mileage on return")} className={`${field} min-w-0 flex-1 basis-52`} />
+                  <input name="note" placeholder={tr("État au retour", "Condition on return")} aria-label={tr("État au retour", "Condition on return")} className={`${field} min-w-0 flex-1 basis-52`} />
                   <button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Véhicule rendu, tout va bien", "Vehicle returned, all good")}</button>
                 </form>
                 <form action={openDispute} className="flex flex-wrap gap-2">
                   <input type="hidden" name="booking" value={b.id} /><input type="hidden" name="from" value="loueur" />
-                  <input name="note" required minLength={5} placeholder={tr("Dommage, véhicule non rendu…", "Damage, vehicle not returned…")} aria-label={tr("Décrivez le problème", "Describe the problem")} className={`${field} min-w-0 flex-1`} />
+                  <input name="note" required minLength={5} placeholder={tr("Dommage, véhicule non rendu…", "Damage, vehicle not returned…")} aria-label={tr("Décrivez le problème", "Describe the problem")} className={`${field} min-w-0 flex-1 basis-52`} />
                   <button className="rounded border border-red-600 px-3 py-1 text-sm font-bold text-red-700" type="submit">{tr("Signaler un problème", "Report a problem")}</button>
                 </form>
               </>

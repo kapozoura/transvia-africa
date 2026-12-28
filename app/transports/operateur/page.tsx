@@ -89,7 +89,7 @@ export default async function OperateurPage({ searchParams }: { searchParams: { 
                     <form action={publishAlert} className="flex flex-wrap gap-2 text-sm">
                       <input type="hidden" name="line" value={l.id} />
                       <select name="level" aria-label={tr("Type d'alerte", "Type of alert")} className={field}><option value="perturbation">{tr("Perturbation", "Disruption")}</option><option value="information">Information</option></select>
-                      <input name="message" required minLength={5} maxLength={300} placeholder={tr("Message aux voyageurs", "Message to passengers")} aria-label={tr("Message aux voyageurs", "Message to passengers")} className={`${field} min-w-0 flex-1`} />
+                      <input name="message" required minLength={5} maxLength={300} placeholder={tr("Message aux voyageurs", "Message to passengers")} aria-label={tr("Message aux voyageurs", "Message to passengers")} className={`${field} min-w-0 flex-1 basis-52`} />
                       <button className="rounded border border-navy px-3 py-1 font-bold" type="submit">{tr("Publier l'alerte", "Publish the alert")}</button>
                     </form>
                   )}
@@ -111,7 +111,7 @@ export default async function OperateurPage({ searchParams }: { searchParams: { 
                 <div className="space-y-2">
                   {Array.from({ length: 12 }, (_, i) => (
                     <div key={i} className="flex gap-2 text-sm">
-                      <input name="stop_name" required={i < 2} placeholder={`${tr("Arrêt", "Stop")} ${i + 1}`} aria-label={`${tr("Nom de l'arrêt", "Stop name")} ${i + 1}`} className={`${field} min-w-0 flex-1`} />
+                      <input name="stop_name" required={i < 2} placeholder={`${tr("Arrêt", "Stop")} ${i + 1}`} aria-label={`${tr("Nom de l'arrêt", "Stop name")} ${i + 1}`} className={`${field} min-w-0 flex-1 basis-52`} />
                       <select name="stop_zone" aria-label={`${tr("Quartier de l'arrêt", "Stop area")} ${i + 1}`} className={field}>{VTC_ZONES.map((z) => <option key={z}>{z}</option>)}</select>
                       <input name="stop_min" type="number" min={0} max={300} required={i < 2} defaultValue={i === 0 ? 0 : undefined} placeholder="min" aria-label={`${tr("Minutes depuis le départ, arrêt", "Minutes from the start, stop")} ${i + 1}`} className={`${field} w-20`} />
                     </div>
@@ -126,7 +126,7 @@ export default async function OperateurPage({ searchParams }: { searchParams: { 
                   <form key={c.profile_id} action={removeController} className="flex items-center justify-between gap-2"><input type="hidden" name="profile" value={c.profile_id} /><span>{c.full_name}</span><button className="rounded border border-red-600 px-2 py-1 font-bold text-red-700" type="submit">{tr("Retirer", "Remove")}</button></form>
                 ))}
                 <form action={addController} className="flex flex-wrap gap-2">
-                  <input name="email" type="email" required placeholder={tr("E-mail du compte Transvia", "E-mail of the Transvia account")} aria-label={tr("E-mail du contrôleur", "Inspector's e-mail")} className={`${field} min-w-0 flex-1`} />
+                  <input name="email" type="email" required placeholder={tr("E-mail du compte Transvia", "E-mail of the Transvia account")} aria-label={tr("E-mail du contrôleur", "Inspector's e-mail")} className={`${field} min-w-0 flex-1 basis-52`} />
                   <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Ajouter", "Add")}</button>
                 </form>
               </section>

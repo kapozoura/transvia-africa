@@ -146,8 +146,8 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
               <label><input type="radio" name="who" value="autre" className="me-2" />{tr("Un proche", "Someone else")}</label>
               <FavPick label={tr("Mes favoris", "My favourites")} items={people.map((p) => ({ id: p.id, label: p.name, values: { name: p.name, phone: p.phone ?? "" } }))} />
               <div className="flex flex-wrap gap-2">
-                <input name="name" maxLength={60} aria-label={tr("Nom du proche", "Their name")} placeholder={tr("Nom du proche", "Their name")} className="min-w-0 flex-1 rounded border px-3 py-2" />
-                <input name="phone" type="tel" maxLength={22} aria-label={tr("Téléphone du proche", "Their phone")} placeholder={tr("Téléphone du proche", "Their phone")} className="min-w-0 flex-1 rounded border px-3 py-2" />
+                <input name="name" maxLength={60} aria-label={tr("Nom du proche", "Their name")} placeholder={tr("Nom du proche", "Their name")} className="min-w-0 flex-1 basis-52 rounded border px-3 py-2" />
+                <input name="phone" type="tel" maxLength={22} aria-label={tr("Téléphone du proche", "Their phone")} placeholder={tr("Téléphone du proche", "Their phone")} className="min-w-0 flex-1 basis-52 rounded border px-3 py-2" />
               </div>
               <p className="text-xs text-navy/70">{tr("Pour un proche, le chauffeur voit son nom et son téléphone pendant la course seulement.", "For someone else, the driver sees their name and phone during the ride only.")}</p>
             </fieldset>
@@ -172,7 +172,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
                 <form action={rateRide} className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="ride" value={r.id} />
                   <select name="rating" aria-label={tr("Note", "Rating")} defaultValue="5" className="rounded border px-2 py-1">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
-                  <input name="comment" aria-label={tr("Commentaire", "Comment")} placeholder={tr("Commentaire (facultatif)", "Comment (optional)")} className="min-w-0 flex-1 rounded border px-2 py-1" />
+                  <input name="comment" aria-label={tr("Commentaire", "Comment")} placeholder={tr("Commentaire (facultatif)", "Comment (optional)")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" />
                   <button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Noter", "Rate")}</button>
                 </form>
               )}
@@ -187,7 +187,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
               ))}
               {recent && items.length < 3 && (
                 <details><summary className="cursor-pointer text-xs font-semibold underline">{tr("Objet oublié dans le véhicule ?", "Left something in the car?")}</summary>
-                  <form action={declareLost} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="ride" value={r.id} /><input name="description" required minLength={5} maxLength={300} aria-label={tr("Description de l'objet", "Description of the item")} placeholder={tr("Décrivez l'objet", "Describe the item")} className="min-w-0 flex-1 rounded border px-2 py-1" /><button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Déclarer", "Report it")}</button></form>
+                  <form action={declareLost} className="mt-1 flex flex-wrap gap-2"><input type="hidden" name="ride" value={r.id} /><input name="description" required minLength={5} maxLength={300} aria-label={tr("Description de l'objet", "Description of the item")} placeholder={tr("Décrivez l'objet", "Describe the item")} className="min-w-0 flex-1 basis-52 rounded border px-2 py-1" /><button className="rounded bg-navy px-3 py-1 font-bold text-white" type="submit">{tr("Déclarer", "Report it")}</button></form>
                 </details>
               )}
               {r.driver_id && <Link href={`/signalements?service=vtc&id=${r.id}`} className="text-xs font-semibold underline">{tr("Signaler un problème", "Report a problem")}</Link>}
