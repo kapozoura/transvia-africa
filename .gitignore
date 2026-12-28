@@ -4,3 +4,6 @@ node_modules/
 .env.local
 *.log
 tsconfig.tsbuildinfo
+# Jamais de données : le dépôt est public
+*.tvs
+restauration*.sql
