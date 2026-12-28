@@ -6,8 +6,8 @@ import SpotMap from "@/components/SpotMap";
 import { inCity, inZone, VILLES, ZONES, type Point } from "@/lib/carte";
 
 // Point exact et repère d'un côté de la course. La carte ne se charge que si la personne l'ouvre.
-// city : lieu dans une ville (colis, covoiturage), sans repère écrit puisque l'adresse l'est déjà ; title : son titre.
-export default function SpotPick({ side, zone, spot, note = "", city, title, mine = side === "depart" }: { side: "depart" | "arrivee"; zone: string; spot?: Point | null; note?: string; city?: string; title?: string; mine?: boolean }) {
+// city : lieu dans une ville (colis, covoiturage), sans repère écrit, sauf si asks ; title : son titre.
+export default function SpotPick({ side, zone, spot, note = "", city, title, asks = !city, mine = side === "depart" }: { side: "depart" | "arrivee"; zone: string; spot?: Point | null; note?: string; city?: string; title?: string; asks?: boolean; mine?: boolean }) {
   const { tr } = useTr();
   const start = side === "depart";
   const centre = ZONES[zone] ?? VILLES[city ?? ""] ?? VILLES.Abidjan;
@@ -30,7 +30,7 @@ export default function SpotPick({ side, zone, spot, note = "", city, title, min
     <fieldset className="space-y-2 rounded border p-3 text-sm">
       <legend className="px-1 font-semibold">{title ?? <>{start ? tr("Où vous prendre :", "Where to pick you up in") : tr("Où vous déposer :", "Where to drop you in")} {zone} {tr("(facultatif)", "(optional)")}</>}</legend>
       <input type="hidden" name={`${side}_lat`} value={point && !far ? point.lat.toFixed(6) : ""} /><input type="hidden" name={`${side}_lon`} value={point && !far ? point.lon.toFixed(6) : ""} />
-      {!city && <input name={`${side}_note`} defaultValue={note} maxLength={140} aria-label={tr("Repère", "Landmark")} placeholder={tr("Repère : portail bleu, en face de la pharmacie…", "Landmark: blue gate, opposite the pharmacy…")} className="w-full rounded border px-3 py-2" />}
+      {asks && <input name={`${side}_note`} defaultValue={note} maxLength={140} aria-label={tr("Repère", "Landmark")} placeholder={tr("Repère : portail bleu, en face de la pharmacie…", "Landmark: blue gate, opposite the pharmacy…")} className="w-full rounded border px-3 py-2" />}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         {!open && <button type="button" className={link} onClick={() => { setOpen(true); }}>{point ? tr("Voir le point sur la carte", "See the point on the map") : tr("Choisir sur la carte", "Choose on the map")}</button>}
         {mine && <button type="button" className={link} onClick={locate}>{tr("Ma position", "My location")}</button>}

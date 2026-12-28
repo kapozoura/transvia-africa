@@ -166,7 +166,7 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
                   {(() => { const at = points.find((x) => x.object_id === t.id); return (
                     <details className="w-full rounded bg-sand p-2"><summary className="cursor-pointer font-semibold">{at ? tr("Point de rencontre sur la carte ✓ : voir ou changer", "Meeting point on the map ✓: see or change") : tr("Placer le point de rencontre sur la carte", "Place the meeting point on the map")}</summary>
                       <form action={saveMeetingPoint} className="mt-2 space-y-2 rounded bg-white p-2"><input type="hidden" name="trip" value={t.id} />
-                        <SpotPick key={`${t.id}${at?.lat}`} side="depart" zone="" city={t.origin} mine spot={at ? { lat: at.lat, lon: at.lon } : null} title={`${t.origin}${t.meeting_point ? `, ${t.meeting_point}` : ""}`} />
+                        <SpotPick key={`${t.id}${at?.lat}`} side="depart" zone="" city={t.origin} mine spot={at?.lat != null && at.lon != null ? { lat: at.lat, lon: at.lon } : null} title={`${t.origin}${t.meeting_point ? `, ${t.meeting_point}` : ""}`} />
                         {t.series_id && <label className="block"><input type="checkbox" name="series" defaultChecked className="me-2" />{tr("Aussi pour les autres dates de ce trajet régulier", "Also for the other dates of this regular trip")}</label>}
                         <p className="text-xs text-navy/70">{tr("Seuls les passagers qui ont réservé voient ce point.", "Only passengers who have booked see this point.")}</p>
                         <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Enregistrer le lieu", "Save the place")}</button>

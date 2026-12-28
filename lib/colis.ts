@@ -17,8 +17,8 @@ export type Leg = {
   id: string; kind: string; mode: string; zone: string; address: string; landmark: string | null; contact_name: string; contact_phone: string; slot_at: string | null; fee_fcfa: number;
   status: string; attempts: number; last_failure: string | null; courier_name: string | null; courier_phone: string | null;
 };
-export const parcelText = (p: { ref: string; recipient_name: string }, otp: string, origin: string, where: string) =>
-  `Bonjour ${p.recipient_name}, un colis Transvia vous est envoyé (${p.ref}). ${where} Code de retrait : ${otp}. Ne le donnez qu'au moment de recevoir le colis. Votre QR code et le suivi : ${origin}/retrait#${p.ref}.${otp}`;
+export const parcelText = (p: { ref: string; recipient_name: string }, otp: string, origin: string, where: string, place?: string) =>
+  `Bonjour ${p.recipient_name}, un colis Transvia vous est envoyé (${p.ref}). ${where} Code de retrait : ${otp}. Ne le donnez qu'au moment de recevoir le colis. Votre QR code et le suivi : ${origin}/retrait#${p.ref}.${otp}${place ? ` Montrez votre porte au coursier sur la carte : ${origin}/lieu/${place}` : ""}`;
 export { fmtDate };
 
 // Bornes des créneaux à domicile : null = maintenant. L'arrivée tient compte du retard annoncé et n'est jamais dans le passé.

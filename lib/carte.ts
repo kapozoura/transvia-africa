@@ -22,7 +22,7 @@ export const inZone = (zone: string, p: Point) => { const km = ZONES[zone] ? cro
 
 // Même règle que point_check dans la base.
 export const inCity = (city: string, p: Point) => !!VILLES[city] && crowKm(VILLES[city], p) <= 40;
-export type Place = Point & { object_id: string };
+export type Place = { object_id: string; lat: number | null; lon: number | null; note: string; by_recipient: boolean };
 
 // Projection Web Mercator : position en pixels sur le monde entier au zoom z.
 export const toPx = (p: Point, z: number) => { const n = 256 * 2 ** z, s = Math.sin(rad(p.lat)); return { x: ((p.lon + 180) / 360) * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }; };

@@ -44,6 +44,8 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
   })));
   const legIds = [...details.values()].flatMap((x) => x.legs.filter((l) => l.mode === "domicile").map((l) => l.id));
   const points = legIds.length ? ((await supabase.rpc("points_get", { p_legs: legIds, p_trips: [] })).data ?? []) as Place[] : [];
+  const homes = live.filter((p) => p.delivery_mode === "domicile").map((p) => p.id);
+  const links = new Map((((homes.length ? (await supabase.rpc("point_links", { p_parcels: homes })).data : null) ?? []) as { parcel_id: string; token: string }[]).map((l) => [l.parcel_id, l.token]));
   const { data: signedRows } = await supabase.rpc("colis_signature_list", { p_parcels: list.filter((p) => p.status === "livre").map((p) => p.id) });
   const signed = new Map(((signedRows ?? []) as Signed[]).map((x) => [x.parcel_id, x]));
   const { data: claims } = await supabase.from("colis_claims").select("id, parcel_id, kind, status, indemnity_fcfa, decision_note, fault").eq("claimant_id", user!.id).order("created_at");
@@ -95,7 +97,7 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
           const x = details.get(p.id);
           const back = toReturn(p);
           const where = p.delivery_mode === "domicile" ? tr("Un coursier vous le livrera.", "A courier will deliver it to you.") : p.delivery_mode === "relais" ? tr("Il sera à retirer dans un point relais.", "You will collect it from a pick-up point.") : `${tr("Il sera à retirer à la gare de", "You will collect it at the station of")} ${d?.destination}.`;
-          const text = x?.otp ? parcelText(p, x.otp, origin, where) : "";
+          const text = x?.otp ? parcelText(p, x.otp, origin, where, links.get(p.id)) : "";
           return (
             <div key={p.id} className="space-y-2 rounded-xl bg-white p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -120,10 +122,12 @@ export default async function ColisPage({ searchParams }: { searchParams: { from
                   <p>{l.zone}, {l.address}{l.slot_at ? ` · ${fmtSlot(l.slot_at)}` : ""}{l.mode === "relais" && l.landmark ? ` · ${l.landmark}` : ""}</p>
                   {l.courier_name && <p>{tr("Coursier :", "Courier:")} <b>{l.courier_name}</b>{l.courier_phone ? <> · <a href={`tel:${l.courier_phone}`} className="underline">{l.courier_phone}</a></> : ""}</p>}
                   {l.last_failure && <p className="font-semibold text-red-700">{tr("Dernier passage sans succès :", "Last unsuccessful visit:")} {l.last_failure}</p>}
+                  {l.kind === "livraison" && links.has(p.id) && <p>{tr("Le message au destinataire contient un lien pour montrer sa porte sur la carte, sans compte.", "The message to the recipient includes a link to show their door on the map, with no account.")} <a href={`/lieu/${links.get(p.id)}`} target="_blank" rel="noreferrer" className="font-semibold underline">{tr("Voir ce lien", "See this link")}</a></p>}
                   {l.mode === "domicile" && d && (["attente", "disponible", "prise"].includes(l.status) || (l.kind === "livraison" && l.status === "recupere")) && (() => { const at = points.find((x) => x.object_id === l.id); return (
                     <details className="rounded bg-sand p-2"><summary className="cursor-pointer font-semibold">{at ? tr("Lieu exact indiqué ✓ : voir ou changer", "Exact place given ✓: see or change") : tr("Indiquer le lieu exact au coursier", "Give the courier the exact place")}</summary>
                       <form action={saveLegPoint} className="mt-2 space-y-2 rounded bg-white p-2"><input type="hidden" name="leg" value={l.id} />
-                        <SpotPick key={`${l.id}${at?.lat}`} side="depart" zone={l.zone} city={l.kind === "collecte" ? d.origin : d.destination} mine={l.kind === "collecte"} spot={at ? { lat: at.lat, lon: at.lon } : null} title={`${l.zone}, ${l.address}`} />
+                        <SpotPick key={`${l.id}${at?.lat}`} side="depart" zone={l.zone} city={l.kind === "collecte" ? d.origin : d.destination} mine={l.kind === "collecte"} spot={at?.lat != null && at.lon != null ? { lat: at.lat, lon: at.lon } : null} title={`${l.zone}, ${l.address}`} />
+                        {at?.by_recipient && <p className="font-semibold text-green-700">{tr("Indiqué par le destinataire", "Given by the recipient")}{at.note ? ` : ${at.note}` : ""}</p>}
                         <p className="text-xs text-navy/70">{tr("Seul le coursier qui a la mission voit ce lieu. Il est effacé à la fin.", "Only the courier who has the job sees this place. It is deleted at the end.")}</p>
                         <button className="rounded bg-navy px-3 py-2 font-bold text-white" type="submit">{tr("Enregistrer le lieu", "Save the place")}</button>
                       </form></details>); })()}
