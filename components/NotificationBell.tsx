@@ -64,8 +64,8 @@ export default function NotificationBell({ initial, latest, label }: { initial: 
 
   return (
     <>
-      <Link href="/notifications" className="flex items-center hover:text-amber">
-        <span className="sm:hidden"><Icon name="alertes" size={22} /></span><span className="sr-only sm:not-sr-only">{label}</span>{count > 0 && <span className="ms-1 rounded-full bg-amber px-2 py-0.5 text-xs font-bold text-navy">{count > 99 ? "99+" : count}</span>}
+      <Link href="/notifications" className="relative flex items-center hover:text-amber">
+        <span className="sm:hidden"><Icon name="alertes" size={22} /></span><span className="sr-only sm:not-sr-only">{label}</span>{count > 0 && <span className="absolute -end-2 -top-2 rounded-full bg-amber px-1.5 text-xs font-bold text-navy sm:static sm:ms-1 sm:px-2 sm:py-0.5">{count > 99 ? "99+" : count}</span>}
       </Link>
       <div role="status" className="fixed inset-x-4 bottom-20 z-50 sm:bottom-4 mx-auto max-w-md">
         {toast && (

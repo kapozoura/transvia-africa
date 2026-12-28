@@ -23,6 +23,13 @@ export default function NotificationPermission({ quiet = true, compact = false }
   const [busy, setBusy] = useState(false);
   const [say, setSay] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => { look().then(setState, () => setState("none")); }, []);
+  // Certains navigateurs (Edge) cachent la demande derrière une cloche : l'accord peut venir plus tard, ou des réglages.
+  useEffect(() => {
+    let status: PermissionStatus | null = null, gone = false;
+    const change = () => { setBusy(false); setSay(null); look().then(setState, () => setState("none")); };
+    navigator.permissions?.query({ name: "notifications" }).then((s) => { if (gone) return; status = s; s.addEventListener("change", change); }, () => undefined);
+    return () => { gone = true; status?.removeEventListener("change", change); };
+  }, []);
   if (!state || (compact && (state === "on" || state === "none"))) return null;
   if (compact) {
     return <p className={card}><b>{tr("Alertes coupées sur cet appareil.", "Alerts are off on this device.")}</b> {tr("Vous ne serez pas prévenu quand Transvia est fermé.", "You will not be told anything while Transvia is closed.")} <Link href="/notifications" className="font-semibold underline">{tr("Activer les alertes", "Turn on alerts")}</Link></p>;
@@ -34,7 +41,7 @@ export default function NotificationPermission({ quiet = true, compact = false }
   };
   const activate = run(async () => {
     // Le navigateur attend l'accord de la personne, parfois derrière une simple icône : on lui dit où regarder.
-    setSay({ ok: true, text: tr("Votre navigateur vous demande votre accord : touchez « Autoriser ». Rien ne s'affiche ? Touchez l'icône à gauche de l'adresse du site.", "Your browser is asking for your permission: tap Allow. Nothing showing? Tap the icon to the left of the site address.") });
+    setSay({ ok: true, text: tr("Votre navigateur vous demande votre accord : touchez « Autoriser ». Rien ne s'affiche ? Touchez la cloche ou l'icône de réglages dans la barre d'adresse, puis « Autoriser ».", "Your browser is asking for your permission: tap Allow. Nothing showing? Tap the bell or settings icon in the address bar, then Allow.") });
     const answer = await Notification.requestPermission();
     setSay(null);
     if (answer === "default") return { ok: false, text: tr("L'accord n'a pas été donné : touchez encore « Activer les alertes », puis « Autoriser ».", "Permission was not given: tap Turn on alerts again, then Allow.") };

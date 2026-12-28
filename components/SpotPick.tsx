@@ -23,7 +23,7 @@ export default function SpotPick({ side, zone, spot, note = "", city, title, ask
       const p = { lat: coords.latitude, lon: coords.longitude };
       setPoint(p); setView(p); setOpen(true);
       setSay(coords.accuracy > 100 ? tr("Position approchée : vérifiez le repère sur la carte.", "Approximate location: check the pin on the map.") : "");
-    }, () => setSay(tr("Position non trouvée : placez le repère sur la carte.", "Location not found: place the pin on the map.")), { enableHighAccuracy: true, timeout: 15000 });
+    }, (e) => { setOpen(true); setSay(e.code === 1 ? tr("Position refusée : autorisez-la pour ce site dans les réglages du navigateur, ou placez le repère sur la carte.", "Location refused: allow it for this site in your browser settings, or place the pin on the map.") : tr("Position non trouvée : placez le repère sur la carte.", "Location not found: place the pin on the map.")); }, { enableHighAccuracy: true, timeout: 15000 });
   }
   const link = "font-semibold underline";
   return (

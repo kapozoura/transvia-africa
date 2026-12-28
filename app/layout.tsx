@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3 focus:font-bold">{t("Aller au contenu", "Skip to content")}</a>
         <PwaSetup signedIn={signedIn} />
         <header className="bg-navy pt-[env(safe-area-inset-top)] text-white print:hidden">
-          <nav aria-label={t("Menu principal", "Main menu")} className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm">
+          <nav aria-label={t("Menu principal", "Main menu")} className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3 text-sm sm:gap-x-4">
             <Link href="/" className="font-extrabold tracking-wide">
               TRANSVIA <span className="text-amber">AFRICA</span>
             </Link>
