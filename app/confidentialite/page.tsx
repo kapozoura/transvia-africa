@@ -18,7 +18,8 @@ export default function ConfidentialitePage() {
           <li><b>Vos messages et signalements</b> à l&apos;équipe Transvia.</li>
           <li><b>Vos contacts de confiance</b> : nom et téléphone, visibles par vous seul sur le site.</li>
         </ul>
-        <p>Le site ne lit la position GPS de votre téléphone que si vous lancez une alerte SOS et que vous l&apos;autorisez. Elle est effacée si vous annulez l&apos;alerte. Le site n&apos;affiche pas de publicité.</p>
+        <p>Le site ne lit la position GPS de votre téléphone que si vous l&apos;autorisez, dans deux cas : vous lancez une alerte SOS (elle est effacée si vous annulez l&apos;alerte), ou vous touchez « Ma position » pour indiquer un lieu de course VTC. Le site n&apos;affiche pas de publicité.</p>
+        <p>Le lieu exact d&apos;une course VTC est montré au chauffeur qui l&apos;a acceptée, puis effacé quand la course se termine. Le fond de carte vient d&apos;OpenStreetMap : quand vous ouvrez une carte, ce service reçoit l&apos;adresse internet de votre appareil et la zone affichée. Si le chauffeur ouvre Google Maps ou Waze, ce service reçoit le lieu.</p>
         <p>Si vous activez les alertes sur un appareil, Transvia garde l&apos;adresse d&apos;envoi fournie par le navigateur (service d&apos;alerte de Google, Apple, Mozilla ou Microsoft). Le texte des alertes est chiffré : ce service ne peut pas le lire. Cette adresse est effacée quand vous coupez les alertes ou vous déconnectez.</p>
       </LegalSection>
       <LegalSection title="Pourquoi">

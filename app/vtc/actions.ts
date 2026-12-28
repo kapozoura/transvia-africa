@@ -16,14 +16,39 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function requestRide(formData: FormData) {
   const at = str(formData, "at");
   const other = str(formData, "who") === "autre";
-  const { error, note } = await buy(formData, "vtc", "vtc_book", {
+  const { data, error, note } = await buy(formData, "vtc", "vtc_book", {
     p_pickup: str(formData, "pickup"), p_dropoff: str(formData, "dropoff"), p_category: str(formData, "category"),
     p_stops: formData.getAll("stop").map(String).filter(Boolean), p_at: at ? toIsoZ(at) : null,
     p_name: other ? str(formData, "name") || "?" : null, p_phone: other ? str(formData, "phone") : null,
   });
   revalidatePath("/vtc");
   if (error) done("/vtc", "error", error);
+  // La course est payée : un point refusé ne l'annule pas, on le dit seulement.
+  if (SIDES.some((s) => hasSpot(formData, s))) {
+    const db = createClient();
+    const ride = typeof data === "string" ? data : (await db.from("vtc_rides").select("id").eq("passenger_id", (await db.auth.getUser()).data.user!.id).order("created_at", { ascending: false }).limit(1).maybeSingle()).data?.id;
+    if (await writeSpots(formData, ride)) done("/vtc", "error", "Course réservée et payée, mais le lieu exact n'a pas été enregistré : ajoutez-le ci-dessous.");
+  }
   done("/vtc", "ok", note ?? (at ? "Course programmée et payée par votre Wallet : nous cherchons un chauffeur et vous prévenons." : "Course demandée et payée par votre Wallet : recherche d'un chauffeur."));
+}
+// Lieu exact : point sur la carte, repère écrit, ou les deux.
+const SIDES = ["depart", "arrivee"] as const;
+const hasSpot = (f: FormData, s: string) => !!(str(f, `${s}_lat`) || str(f, `${s}_note`));
+async function writeSpots(f: FormData, ride: string): Promise<string | null> {
+  const db = createClient();
+  for (const s of SIDES) {
+    if (!f.has(`${s}_note`)) continue;
+    const lat = str(f, `${s}_lat`), lon = str(f, `${s}_lon`);
+    const { error } = await db.rpc("vtc_spot_set", { p_ride: ride, p_side: s, p_lat: lat ? Number(lat) : null, p_lon: lon ? Number(lon) : null, p_note: str(f, `${s}_note`) });
+    if (error) return frError(error);
+  }
+  return null;
+}
+export async function saveSpots(formData: FormData) {
+  const wrong = await writeSpots(formData, str(formData, "ride"));
+  revalidatePath("/vtc");
+  if (wrong) done("/vtc", "error", wrong);
+  done("/vtc", "ok", "Lieu exact enregistré : le chauffeur de la course le verra.");
 }
 export async function cancelRide(formData: FormData) {
   const { data, error } = await createClient().rpc("vtc_cancel_ride", { p_ride: str(formData, "ride") });

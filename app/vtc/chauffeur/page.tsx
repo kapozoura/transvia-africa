@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import RideChat, { type Talk } from "@/components/RideChat";
 import { TrustCard } from "@/components/Trust";
 import type { TrustDetail } from "@/lib/confiance";
+import SpotView from "@/components/SpotView";
+import type { Spot } from "@/lib/carte";
 import AutoRefresh from "@/components/AutoRefresh";
 import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, routeText } from "@/lib/roles";
 import { acceptRide, acceptScheduled, addVtcVehicle, answerAssignment, answerLost, arriveRide, completeRide, driverCancel, goOnline, launchRide, leaveVehicle, startRide } from "../actions";
@@ -53,6 +55,8 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
   const card = new Map(cards);
   const talkRows = ((await supabase.rpc("vtc_talks", { p_rides: [...mine, ...past.slice(0, 5)].map((r) => r.id) })).data ?? []) as Talk[];
   const talks = new Map(talkRows.map((t) => [t.ride_id, t]));
+  const spots = mine.length ? ((await supabase.rpc("vtc_spots_get", { p_rides: mine.map((r) => r.id) })).data ?? []) as Spot[] : [];
+  const spot = (r: Ride, side: Spot["side"]) => spots.find((s) => s.ride_id === r.id && s.side === side);
   const usable = cars.filter((v) => !v.problem);
   const offers = cars.filter((v) => v.assignment_status === "proposee");
   const Traveller = ({ id }: { id: string }) => {
@@ -82,6 +86,8 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
           <p className="font-bold">{routeText(ride)} <span className="text-sm font-normal">· {fcfa(ride.price_fcfa)} ({ride.ref})</span></p>
           {ride.scheduled_at && <p className="text-sm">{tr("Attendu le", "Expected on")} <b>{fmtDate(ride.scheduled_at)}</b></p>}
           <Traveller id={ride.id} />
+          {ride.status !== "en_cours" && <SpotView spot={spot(ride, "depart")} />}
+          <SpotView spot={spot(ride, "arrivee")} />
           <p className="text-sm font-semibold"><Link href="/securite" className="underline">{tr("Sécurité et SOS", "Safety and SOS")}</Link> · <Link href={`/signalements?service=vtc&id=${ride.id}`} className="underline">{tr("Signaler un problème", "Report a problem")}</Link></p>
           {ride.status === "acceptee" && (
             <div className="flex gap-2">
@@ -114,6 +120,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
               <div key={r.id} className="space-y-1 border-t pt-2">
                 <p className="font-bold">{fmtDate(r.scheduled_at!)} <span className="font-normal">· {routeText(r)}</span></p>
                 <Traveller id={r.id} />
+                <SpotView spot={spot(r, "depart")} /><SpotView spot={spot(r, "arrivee")} />
                 <div className="flex flex-wrap items-center gap-2">
                   {min <= 90 ? <form action={launchRide}><input type="hidden" name="ride" value={r.id} /><button className="rounded bg-green-700 px-4 py-2 font-bold text-white" type="submit">{tr("Je pars", "I'm leaving")}</button></form> : <span className="text-xs text-navy/70">{tr("« Je pars » s'ouvre 90 minutes avant.", "“I'm leaving” opens 90 minutes before.")}</span>}
                   <form action={driverCancel}><input type="hidden" name="ride" value={r.id} /><button className="rounded border border-red-600 px-3 py-2 text-sm font-bold text-red-700" type="submit">{tr("Me désister", "Withdraw")}</button></form>

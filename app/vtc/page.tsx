@@ -7,10 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 import RideChat, { type Talk } from "@/components/RideChat";
 import { TrustBadges } from "@/components/Trust";
 import type { Trust } from "@/lib/confiance";
+import SpotPick from "@/components/SpotPick";
+import type { Spot } from "@/lib/carte";
 import AutoRefresh from "@/components/AutoRefresh";
 import { smsLink, waLink } from "@/lib/phone";
 import { VTC_CATEGORY_LABELS, VTC_LOST_LABELS, VTC_STATUS_LABELS, VTC_ZONES, routeText } from "@/lib/roles";
-import { cancelRide, declareLost, rateRide, requestRide, returnedLost } from "./actions";
+import { cancelRide, declareLost, rateRide, requestRide, returnedLost, saveSpots } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +49,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
     return { card: ((card.data ?? []) as Card[])[0], pin: (pin.data as string) ?? null, fee: fee.data as number | null, trust: ((trust.data ?? []) as Trust[])[0] };
   }));
   const talks = new Map((((await supabase.rpc("vtc_talks", { p_rides: [...open, ...past.filter((r) => r.status === "terminee").slice(0, 5)].map((r) => r.id) })).data ?? []) as Talk[]).map((t) => [t.ride_id, t]));
+  const spots = open.length ? ((await supabase.rpc("vtc_spots_get", { p_rides: open.map((r) => r.id) })).data ?? []) as Spot[] : [];
   const people = (await getFavorites()).filter((f) => f.kind === "personne");
   const immediate = open.some((r) => !r.scheduled_at);
 
@@ -94,6 +97,13 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
               </p>
             )}
             {r.status !== "demande" && <p className="text-sm font-semibold"><Link href="/securite" className="underline">{tr("Partager ce trajet ou SOS", "Share this trip or SOS")}</Link>{!booked && <> · <Link href={`/signalements?service=vtc&id=${r.id}`} className="underline">{tr("Signaler un problème", "Report a problem")}</Link></>}</p>}
+            <details className="rounded bg-sand p-3 text-sm"><summary className="cursor-pointer font-semibold">{spots.some((s) => s.ride_id === r.id) ? tr("Lieu exact indiqué ✓ : voir ou changer", "Exact place given ✓: see or change") : tr("Indiquer le lieu exact au chauffeur", "Give the driver the exact place")}</summary>
+              <form action={saveSpots} className="mt-3 space-y-3 rounded bg-white p-2">
+                <input type="hidden" name="ride" value={r.id} />
+                {(r.status === "en_cours" ? ["arrivee" as const] : ["depart" as const, "arrivee" as const]).map((side) => { const s = spots.find((x) => x.ride_id === r.id && x.side === side); return <SpotPick key={side} side={side} zone={side === "depart" ? r.pickup : r.dropoff} spot={s?.lat != null && s.lon != null ? { lat: s.lat, lon: s.lon } : null} note={s?.note} />; })}
+                <button className="rounded bg-navy px-4 py-2 font-bold text-white" type="submit">{tr("Enregistrer le lieu", "Save the place")}</button>
+              </form>
+            </details>
             {fee !== null && fee !== undefined && (
               <form action={cancelRide}>
                 <input type="hidden" name="ride" value={r.id} />
@@ -126,6 +136,8 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
                 <label key={q.category} className="flex items-center justify-between px-3 py-2"><span><input type="radio" name="category" value={q.category} defaultChecked={q.category === "standard"} className="me-2" />{tx(VTC_CATEGORY_LABELS[q.category])}</span><b>{fcfa(q.price_fcfa)}</b></label>
               ))}
             </div>
+            <SpotPick key={`d${from}`} side="depart" zone={from!} /><SpotPick key={`a${to}`} side="arrivee" zone={to!} />
+            <p className="text-xs text-navy/70">{tr("Le prix ne change pas. Le chauffeur voit ces lieux après avoir accepté la course, et ils sont effacés à la fin.", "The price does not change. The driver sees these places after accepting the ride, and they are deleted at the end.")}</p>
             <fieldset className="space-y-2 text-sm">
               <legend className="font-semibold">{tr("Pour qui ?", "Who is it for?")}</legend>
               <label className="me-4"><input type="radio" name="who" value="moi" defaultChecked className="me-2" />{tr("Moi", "Me")}</label>

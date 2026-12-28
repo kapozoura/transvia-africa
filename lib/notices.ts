@@ -4,6 +4,8 @@ import { toEnAll } from "@/lib/en-pro";
 // Un nom, un motif ou un message écrit par une personne reste dans sa langue.
 // Titres entiers. {} remplace une partie variable.
 const TITLES: Record<string, string> = {
+  "Point de départ précisé": "Pick-up point given",
+  "Point d'arrivée précisé": "Drop-off point given",
   "Alerte d'essai": "Test alert",
   "Votre nom a été corrigé par l'équipe": "Your name was corrected by the team",
   "Réclamation sur un colis : donnez votre version": "Claim about a parcel: give your side",

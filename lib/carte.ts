@@ -1,0 +1,20 @@
+// Fond de carte OpenStreetMap. Pour un gros trafic, remplacer cette adresse par celle d'un fournisseur payant : rien d'autre à changer.
+export const TILES = (z: number, x: number, y: number) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+export type Point = { lat: number; lon: number };
+export type Spot = Partial<Point> & { ride_id: string; side: "depart" | "arrivee"; note: string };
+
+// Centres des quartiers, les mêmes que dans la base (vtc_zones).
+export const ZONES: Record<string, Point> = {
+  Plateau: { lat: 5.3197, lon: -4.0161 }, Adjamé: { lat: 5.36, lon: -4.023 }, Cocody: { lat: 5.354, lon: -3.987 }, Riviera: { lat: 5.338, lon: -3.956 }, Angré: { lat: 5.398, lon: -3.996 }, Marcory: { lat: 5.303, lon: -3.993 },
+  Treichville: { lat: 5.297, lon: -4.012 }, Koumassi: { lat: 5.29, lon: -3.95 }, "Port-Bouët": { lat: 5.254, lon: -3.93 }, Yopougon: { lat: 5.34, lon: -4.087 }, Abobo: { lat: 5.42, lon: -4.02 }, Bingerville: { lat: 5.355, lon: -3.887 },
+};
+const rad = (d: number) => (d * Math.PI) / 180;
+export const crowKm = (a: Point, b: Point) => 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2)));
+// Même règle que vtc_spot_ok dans la base, pour prévenir tout de suite.
+export const inZone = (zone: string, p: Point) => { const km = ZONES[zone] ? crowKm(ZONES[zone], p) : 99; return km <= 8 && km <= Math.min(...Object.values(ZONES).map((z) => crowKm(z, p))) + 2; };
+
+// Projection Web Mercator : position en pixels sur le monde entier au zoom z.
+export const toPx = (p: Point, z: number) => { const n = 256 * 2 ** z, s = Math.sin(rad(p.lat)); return { x: ((p.lon + 180) / 360) * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }; };
+export const toPoint = (x: number, y: number, z: number): Point => { const n = 256 * 2 ** z; return { lon: (x / n) * 360 - 180, lat: (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI }; };
+export const googleLink = (p: Point) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`;
+export const wazeLink = (p: Point) => `https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes`;
