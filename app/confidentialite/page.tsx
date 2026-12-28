@@ -16,6 +16,7 @@ export default function ConfidentialitePage() {
           <li><b>Vos opérations</b> : trajets, courses, colis, locations, titres, notes, réclamations et mouvements du Wallet.</li>
           <li><b>Les personnes que vous indiquez</b>, comme le nom et le téléphone du destinataire d&apos;un colis.</li>
           <li><b>Vos recherches suivies</b> avec « Prévenez-moi » : villes et dates, effacées quand vous les retirez, sinon 90 jours après leur création une fois terminées. L&apos;équipe en voit seulement le nombre par trajet, sans les noms.</li>
+          <li><b>Vos démarches de partenaire</b> : le métier commencé et sa date. L&apos;équipe chargée des validations voit ce qui manque, votre nom, votre téléphone et votre e-mail, pour vous aider. Vous pouvez retirer une démarche tant qu&apos;elle n&apos;est pas validée.</li>
           <li><b>Vos messages et signalements</b> à l&apos;équipe Transvia.</li>
           <li><b>Vos contacts de confiance</b> : nom et téléphone, visibles par vous seul sur le site.</li>
         </ul>
@@ -43,7 +44,7 @@ export default function ConfidentialitePage() {
         <p>Vous pouvez demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur usage. Le nom, le téléphone et la ville se corrigent directement dans <Link href="/compte" className="font-semibold underline">Mon compte</Link>. Pour le reste, <Link href="/aide" className="font-semibold underline">écrivez-nous depuis la page Aide</Link>. Certaines informations, comme les opérations financières, peuvent devoir être conservées. Vous pouvez aussi saisir l&apos;ARTCI.</p>
       </LegalSection>
       <LegalSection title="Cookies">
-        <p>Le site utilise les cookies nécessaires pour vous garder connecté et retenir votre langue. Vos billets peuvent être gardés sur votre appareil pour être montrés sans réseau ; ils sont effacés à la déconnexion. Si vous ouvrez un lien de campagne Transvia ou le lien d&apos;invitation d&apos;un proche, un cookie retient ce lien pendant 7 jours : si vous créez un compte, nous savons quelle campagne ou quelle personne vous a fait venir.</p>
+        <p>Le site utilise les cookies nécessaires pour vous garder connecté et retenir votre langue. Vos billets peuvent être gardés sur votre appareil pour être montrés sans réseau ; ils sont effacés à la déconnexion. Si vous ouvrez un lien de campagne Transvia ou le lien d&apos;invitation d&apos;un proche, un cookie retient ce lien pendant 7 jours : si vous créez un compte, nous savons quelle campagne ou quelle personne vous a fait venir. Si vous créez votre compte depuis la page d&apos;un métier partenaire, un cookie retient cette page pendant 7 jours pour vous y ramener.</p>
       </LegalSection>
     </LegalPage>
   );

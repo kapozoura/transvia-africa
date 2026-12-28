@@ -10,6 +10,7 @@ const TITLES: Record<string, string> = {
   "Point de rencontre placé sur la carte": "Meeting point placed on the map",
   "Votre coursier est tout près": "Your courier is very close",
   "Le coursier arrive chez le destinataire": "The courier is arriving at the recipient's",
+  "Votre dossier partenaire vous attend": "Your partner application is waiting for you",
   "Un départ correspond à votre recherche": "A departure matches your search",
   "Un véhicule à louer correspond à votre recherche": "A vehicle to rent matches your search",
   "Votre conducteur est tout près": "Your driver is nearly there",

@@ -16,7 +16,7 @@ export default function LoginPage({ searchParams }: { searchParams: { error?: st
         <button className="w-full rounded bg-navy py-2 font-bold text-white" type="submit">{t("Se connecter", "Sign in")}</button>
       </form>
       <p className="mt-4 text-sm"><Link href="/auth/oubli" className="font-bold underline">{t("Mot de passe oublié ?", "Forgot your password?")}</Link></p>
-      <p className="mt-2 text-sm">{t("Pas encore de compte ?", "No account yet?")} <Link href="/auth/signup" className="font-bold underline">{t("Créer un compte", "Create an account")}</Link></p>
+      <p className="mt-2 text-sm">{t("Pas encore de compte ?", "No account yet?")} <Link href={searchParams.next && searchParams.next !== "/compte" ? `/auth/signup?next=${encodeURIComponent(searchParams.next)}` : "/auth/signup"} className="font-bold underline">{t("Créer un compte", "Create an account")}</Link></p>
     </div>
   );
 }

@@ -102,6 +102,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </main>
         <footer className="mx-auto flex max-w-4xl flex-wrap gap-x-5 gap-y-2 border-t border-navy/10 px-4 pb-28 pt-6 text-sm sm:pb-6 print:hidden">
           <Link href="/aide" className="underline">{t("Aide et contact", "Help and contact")}</Link>
+          <Link href="/partenaire" className="underline">{t("Devenir partenaire", "Become a partner")}</Link>
           <Link href="/conditions" className="underline">{t("Conditions d'utilisation", "Terms of use")}</Link>
           <Link href="/confidentialite" className="underline">{t("Confidentialité", "Privacy")}</Link>
           <Link href="/mentions-legales" className="underline">{t("Mentions légales", "Legal notice")}</Link>

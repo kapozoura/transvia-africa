@@ -18,14 +18,16 @@ const origin = () => headers().get("origin") ?? `https://${headers().get("host")
 
 export async function signUp(formData: FormData) {
   const t = getT();
+  const next = safeNext(String(formData.get("next") ?? ""), "");      // démarche commencée avant l'inscription
+  const here = next ? `/auth/signup?next=${encodeURIComponent(next)}` : "/auth/signup";
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const fullName = String(formData.get("full_name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   const city = String(formData.get("city") ?? "").trim();
-  if (!email || !fullName) back("/auth/signup", t("Nom et e-mail obligatoires.", "Name and e-mail are required."));
-  if (password.length < 8) back("/auth/signup", t("Mot de passe : 8 caractères minimum.", "Password: at least 8 characters."));
-  if (formData.get("terms") !== "on") back("/auth/signup", t("Acceptez les conditions d'utilisation pour créer un compte.", "Accept the terms of use to create an account."));
+  if (!email || !fullName) back(here, t("Nom et e-mail obligatoires.", "Name and e-mail are required."));
+  if (password.length < 8) back(here, t("Mot de passe : 8 caractères minimum.", "Password: at least 8 characters."));
+  if (formData.get("terms") !== "on") back(here, t("Acceptez les conditions d'utilisation pour créer un compte.", "Accept the terms of use to create an account."));
   const src = cookies().get("tv_src")?.value ?? "";                  // lien de campagne ouvert avant l'inscription
   const ref = String(formData.get("ref") ?? "").trim().toUpperCase();  // code de parrainage : un code faux n'empêche pas l'inscription
   // Seuls nom, téléphone, ville, version des conditions et origine passent par les métadonnées : jamais de rôle.
@@ -34,11 +36,13 @@ export async function signUp(formData: FormData) {
     password,
     options: { data: { full_name: fullName, phone, city, terms_version: TERMS_VERSION, ...(/^[a-z0-9-]{3,30}$/.test(src) ? { src } : {}), ...(/^[A-Z]{1,8}[0-9]{5}$/.test(ref) ? { ref } : {}) }, emailRedirectTo: `${origin()}/auth/lien` },
   });
-  if (error) back("/auth/signup", frError(error));
-  if (!data.session) redirect("/auth/login?ok=" + encodeURIComponent(t("Compte créé : confirmez votre e-mail puis connectez-vous.", "Account created: confirm your e-mail, then sign in.")));
+  if (error) back(here, frError(error));
+  if (next) cookies().set("tv_next", next, { maxAge: 7 * 86400, httpOnly: true, sameSite: "lax", secure: true, path: "/" });
+  else cookies().delete("tv_next");
+  if (!data.session) redirect(`/auth/login?${next ? `next=${encodeURIComponent(next)}&` : ""}ok=` + encodeURIComponent(t("Compte créé : confirmez votre e-mail puis connectez-vous.", "Account created: confirm your e-mail, then sign in.")));
   // Confirmation d'e-mail désactivée : la session est immédiate, on l'ouvre sur le site.
   await createClient().auth.setSession(data.session);
-  redirect("/compte");
+  redirect(next || "/compte");
 }
 
 export async function signIn(formData: FormData) {

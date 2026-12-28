@@ -78,6 +78,7 @@ export default async function ComptePage({ searchParams }: { searchParams: { ok?
 
       <section className="space-y-3">
         <h2 className="font-bold">{tr("Mes rôles", "My roles")}</h2>
+        <Link href="/partenaire" className="block rounded-xl bg-amber/20 p-4 text-sm font-semibold underline">{tr("Travailler avec Transvia : suivre les étapes une par une", "Work with Transvia: follow the steps one by one")}</Link>
         {(catalog ?? []).map((c) => {
           const r = mine.get(c.role as string);
           const canAsk = !r || r.status === "refuse";

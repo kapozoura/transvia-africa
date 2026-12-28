@@ -19,6 +19,7 @@ export default async function Home() {
   const more: [string, string, string, string][] = [
     ["/entreprise", "entreprise", t("Entreprise", "Business"), t("Faire voyager et expédier vos collaborateurs", "Travel and shipping for your team")],
     ["/avantages", "avantages", t("Mes avantages", "Rewards"), t("Points, parrainage et codes promo", "Points, referrals and promo codes")],
+    ["/partenaire", "compte", t("Devenir partenaire", "Become a partner"), t("Compagnie, chauffeur, coursier, loueur : gagnez avec Transvia", "Company, driver, courier, owner: earn with Transvia")],
     ["/suivi", "suivi", t("Suivi", "Tracking"), t("Suivre un colis ou un fret avec son code", "Track a parcel or freight with its code")],
   ];
   return (
@@ -48,7 +49,7 @@ export default async function Home() {
           ))}
         </div>
       </section>
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid gap-3 sm:grid-cols-2">
         {more.map(([href, icon, label, text]) => <Link key={href} href={href} className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-amber"><Icon name={icon} /><span><span className="block font-bold">{label}</span><span className="block text-sm text-navy/70">{text}</span></span></Link>)}
       </section>
       <InstallApp />

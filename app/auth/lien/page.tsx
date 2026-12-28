@@ -23,7 +23,7 @@ export default function EmailLinkPage() {
     }
     createClient().auth.setSession({ access_token, refresh_token }).then(({ error }) => {
       if (error) setFailed(true);
-      else window.location.replace(type === "recovery" ? "/auth/nouveau-mot-de-passe" : `/compte?ok=${encodeURIComponent("E-mail confirmé : bienvenue sur Transvia.")}`);
+      else window.location.replace(type === "recovery" ? "/auth/nouveau-mot-de-passe" : "/auth/suite");
     }).catch(() => setFailed(true));
   }, []);
   return (
