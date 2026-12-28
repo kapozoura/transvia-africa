@@ -4,6 +4,8 @@ import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import ColisPhotos, { type Photo } from "@/components/ColisPhotos";
 import FavPick from "@/components/FavPick";
+import RideLive from "@/components/RideLive";
+import { VILLES } from "@/lib/carte";
 import PinField from "@/components/PinField";
 import PayBy from "@/components/PayBy";
 import FretNav from "@/components/FretNav";
@@ -102,6 +104,7 @@ export default async function FretPage({ searchParams }: { searchParams: SP }) {
             <p className="font-bold">{m.status === "disponible" && m.offers_mode ? tr("En attente de votre choix", "Waiting for your choice") : tx(FRET_STATUS_LABELS[m.status])}{m.refunded_fcfa > 0 ? ` ${tr("· remboursé", "· refunded")} ${fcfa(m.refunded_fcfa)}` : ""}{m.end_reason === "manquee" ? tr(" · le transporteur n'est pas venu", " · the carrier did not come") : ""}</p>
             {m.late && <p className="font-semibold text-red-700">{tr("Le transporteur a dépassé la date d'enlèvement : appelez-le, ou annulez sans frais. Sans enlèvement, vous serez remboursé 3 jours après la date.", "The carrier is past the pick-up date: call them, or cancel for free. Without pick-up, you are refunded 3 days after the date.")}</p>}
             {m.carrier && <p>{tr("Transporteur :", "Carrier:")} <b>{m.carrier}</b> · {m.truck}{m.driver ? <> {tr("· chauffeur", "· driver")} {m.driver}{m.driver_phone ? <> (<a href={`tel:${m.driver_phone}`} className="underline">{m.driver_phone}</a>)</> : ""}</> : ""}</p>}
+            {m.status === "en_cours" && <RideLive kind="fret" ride={m.id} stage="route" goal={VILLES[m.destination] ?? null} />}
             {m.status === "disponible" && m.offers_mode && m.offers === 0 && <p>{tr("Aucune offre pour l'instant.", "No offer yet.")}</p>}
             {(offers.get(m.id) ?? []).map((o) => (
               <form key={o.id} action={chooseOffer} className="flex flex-wrap items-center justify-between gap-2 rounded bg-sand p-3">

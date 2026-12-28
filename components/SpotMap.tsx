@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTr } from "@/components/Langue";
 import { TILES, toPoint, toPx, type Point } from "@/lib/carte";
 
-const ICONS = { voiture: "M11 23v-4l3-6h12l3 6v4h-3v2h-3v-2h-6v2h-3v-2z", autocar: "M12 11h16v15h-2v2h-3v-2h-6v2h-3v-2h-2zM14 13v6h12v-6z", coursier: "M12 15l8-4 8 4-8 4zM12 17l7 3.5V29l-7-3.5zM28 17l-7 3.5V29l7-3.5z" };
+const ICONS = { voiture: "M11 23v-4l3-6h12l3 6v4h-3v2h-3v-2h-6v2h-3v-2z", autocar: "M12 11h16v15h-2v2h-3v-2h-6v2h-3v-2h-2zM14 13v6h12v-6z", fret: "M9 13h13v11H9zM23 16h5l3 4v4h-8zM12 25h4v2h-4zM24 25h4v2h-4z", coursier: "M12 15l8-4 8 4-8 4zM12 17l7 3.5V29l-7-3.5zM28 17l-7 3.5V29l7-3.5z" };
 export type Mark = { at: Point; kind: keyof typeof ICONS | "lieu" };
 const MIN = 11, MAX = 18, H = 260;
 

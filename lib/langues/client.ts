@@ -238,4 +238,11 @@ export const CLIENT_WORDS: string[] = [
   "The courier may have opened their navigation app. The position resumes when they return to Transvia.",
   "Map: coach position",
   "Map: courier's position",
+  "Show my position to passengers",
+  "Show the truck to the customer",
+  "Only your confirmed passengers see it, and their relatives once they are on board, while Transvia stays open on screen. Nothing is kept after the trip. Do not touch the phone while driving.",
+  "Only customers whose goods are in the truck see it, while Transvia stays open on screen. Public tracking never shows it. Nothing is kept after delivery. Do not touch the phone while driving.",
+  "● Your passengers see your position. Keep Transvia on screen.",
+  "Your truck, live",
+  "Map: truck position",
 ];

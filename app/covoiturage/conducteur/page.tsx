@@ -1,3 +1,4 @@
+import DriverLive from "@/components/DriverLive";
 import SpotPick from "@/components/SpotPick";
 import type { Place as MapPlace } from "@/lib/carte";
 import NotificationPermission from "@/components/NotificationPermission";
@@ -136,6 +137,7 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
               <p className="text-base font-bold">{[t.origin, ...(t.stops ?? []), t.destination].join(" → ")} <span className="text-xs font-normal">({tx(TRIP_STATUS[t.status])})</span></p>
               <p>{fmtDate(t.departs_at)} · {t.seats_total} {tr("place(s) ·", "seat(s) ·")} {fcfa(t.price_fcfa)} {tr("/ place ·", "/ seat ·")} {t.instant_booking ? tr("réservation immédiate", "instant booking") : tr("sur votre accord", "with your approval")}{t.women_only ? tr(" · entre femmes", " · women only") : ""}{t.circle_id ? ` ${tr("· groupe", "· group")} ${circles.find((c) => c.id === t.circle_id)?.name ?? ""}` : ""}{t.series_id ? tr(" · régulier", " · regular") : ""}</p>
               {t.meeting_point && <p>{tr("Rendez-vous :", "Meeting point:")} {t.meeting_point}</p>}
+              {boarding && departs > Date.now() - 24 * 3600000 && list.some((p) => p.status === "confirmee") && <DriverLive key={t.id} kind="covoiturage" ride={t.id} road={departs < Date.now() - 30 * 60000} />}
               <ul className="divide-y">
                 {list.map((p) => {
                   const r = ratings.get(p.booking_id);

@@ -1,5 +1,7 @@
+import AutoRefresh from "@/components/AutoRefresh";
+import RideLive from "@/components/RideLive";
 import SpotView from "@/components/SpotView";
-import type { Place } from "@/lib/carte";
+import { VILLES, type Place } from "@/lib/carte";
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import CarpoolNav from "@/components/CarpoolNav";
@@ -37,6 +39,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   const origin = siteOrigin();
   return (
     <div className="space-y-4">
+      {bookings.some((b) => b.status === "confirmee" && b.trip_status === "ouvert" && Math.abs(Date.parse(b.trip_departs_at) - Date.now()) < 2 * 3600000) && <AutoRefresh seconds={30} />}
       <h1 className="text-2xl font-extrabold">{tr("Mes réservations", "My bookings")}</h1>
       <CarpoolNav current="/covoiturage/reservations" ok={searchParams.ok} error={searchParams.error} />
       {bookings.some((b) => b.status === "confirmee") && <KeepOffline title={tr("Mes covoiturages", "My carpools")} />}
@@ -53,6 +56,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
             <p className="font-bold">{b.boarded_at && b.status === "confirmee" ? tr("À bord", "On board") : waiting ? tr("Trajet déclaré terminé par le conducteur", "Trip marked as finished by the driver") : tx(BOOKING_STATUS_LABELS[b.status])}{b.refunded_fcfa > 0 ? ` ${tr("· remboursé", "· refunded")} ${fcfa(b.refunded_fcfa)}` : ""}</p>
             {["en_attente", "confirmee"].includes(b.status) && <p>{b.driver_name}{b.driver_phone ? <> · <a href={`tel:${b.driver_phone}`} className="underline">{b.driver_phone}</a></> : ""}{b.vehicle ? ` · ${b.vehicle}` : ""}{b.plate ? <> · <b>{b.plate}</b></> : ""}<br />{tr("Rendez-vous :", "Meeting point:")} <b>{b.meeting_point ?? tr("à convenir", "to be agreed")}</b></p>}
             {["en_attente", "confirmee"].includes(b.status) && !b.boarded_at && (() => { const at = points.find((x) => x.object_id === b.trip_id); return at ? <SpotView title={tr("Point de rencontre :", "Meeting point (map):")} spot={{ side: "depart", note: b.meeting_point ?? "", lat: at.lat ?? undefined, lon: at.lon ?? undefined }} /> : null; })()}
+            {b.status === "confirmee" && b.trip_status === "ouvert" && Date.parse(b.trip_departs_at) < Date.now() + 2 * 3600000 && (() => { const at = points.find((x) => x.object_id === b.trip_id); return <RideLive key={b.boarded_at ? "route" : "approche"} kind="covoiturage" ride={b.id} stage={b.boarded_at ? "route" : "approche"} goal={b.boarded_at ? VILLES[b.to_city] ?? null : at?.lat != null && at.lon != null ? { lat: at.lat, lon: at.lon } : null} />; })()}
             {waiting && !b.boarded_at && <p className="rounded bg-amber/20 p-2">{tr("Votre code n'a pas été vérifié. Si vous n'avez pas fait ce trajet, signalez-le dans les 24 h après le départ. Sinon, le conducteur est payé.", "Your code was not checked. If you did not make this trip, report it within 24 h after departure. Otherwise the driver is paid.")}</p>}
             {b.code && !gone && !soon && <p>{tr("Votre code de prise en charge s'affichera ici 24 h avant le départ.", "Your pick-up code will appear here 24 h before departure.")}</p>}
             {b.code && b.trip_status === "ouvert" && soon && (

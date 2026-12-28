@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
 import type { Photo } from "@/components/ColisPhotos";
+import DriverLive from "@/components/DriverLive";
 import FretMaintenance from "@/components/FretMaintenance";
 import FretNav from "@/components/FretNav";
 import { JobCard, OpenList, TruckList } from "@/components/FretParts";
@@ -40,6 +41,8 @@ export default async function FretDriverPage({ searchParams }: { searchParams: {
   const active = jobs.filter((j) => j.status === "acceptee" || j.status === "en_cours");
   const past = jobs.filter((j) => !active.includes(j));
   const photos = new Map(await Promise.all(jobs.map(async (j) => [j.id, ((await supabase.rpc("fret_photo_list", { p_mission: j.id })).data ?? []) as Photo[]] as const)));
+  // Un camion peut porter plusieurs marchandises pour la même route : une seule position, vue par tous ces clients.
+  const moving = active.find((j) => j.status === "en_cours");
   return (
     <div className="space-y-5">
       {driver && <><AutoRefresh seconds={30} /><NotificationPermission compact /></>}
@@ -57,7 +60,7 @@ export default async function FretDriverPage({ searchParams }: { searchParams: {
         </div>
       ))}
       {driver && !own && fleets.length === 0 && <p className="text-sm">{tr("Donnez votre adresse e-mail Transvia à votre employeur : il vous ajoutera à sa flotte.", "Give your Transvia e-mail address to your employer: they will add you to their fleet.")}</p>}
-      {driver && <section className="space-y-3"><h2 className="font-bold">{tr("Mes missions (", "My jobs (")}{active.length})</h2>{active.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune mission en ce moment.", "No job at the moment.")}</p>}{active.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</section>}
+      {driver && <section className="space-y-3"><h2 className="font-bold">{tr("Mes missions (", "My jobs (")}{active.length})</h2>{active.length === 0 && <p className="text-sm text-navy/70">{tr("Aucune mission en ce moment.", "No job at the moment.")}</p>}{moving && <div className="rounded-xl bg-white p-2 shadow-sm"><DriverLive key={moving.truck_id} kind="fret" ride={moving.id} hold={moving.truck_id} /></div>}{active.map((m) => <JobCard key={m.id} m={m} from={HERE} photos={photos.get(m.id) ?? []} />)}</section>}
       {own && <OpenList missions={open} from={HERE} />}
       {own && <TruckList trucks={trucks} docs={docs} from={HERE} money />}
       {own && <FretMaintenance trucks={trucks} from={HERE} />}

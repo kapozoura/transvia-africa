@@ -5,17 +5,19 @@ import { useTr } from "@/components/Langue";
 import { crowKm, type Point } from "@/lib/carte";
 import { createClient } from "@/lib/supabase/client";
 
-// VTC : l'accord vaut pour les courses suivantes. Colis et autocar : pour cette mission seulement.
+export type LiveKind = "vtc" | "colis" | "autocar" | "covoiturage" | "fret";
+// VTC : l'accord vaut pour les courses suivantes. Les autres : pour cette mission seulement.
 const SWITCH = "tv-direct";
 const saved = (key: string, value: string) => { try { return localStorage.getItem(key) === value; } catch { return false; } };
 const keep = (key: string, value: string | null) => { try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* stockage refusé */ } };
 type Lock = { release: () => Promise<void> };
 
+// road : longue route. hold : ce qui garde l'accord d'une mission à l'autre, comme le camion.
 // Le chauffeur ou le coursier montre sa position au client, s'il le veut, tant que cette page est ouverte. Rien n'est lu sans son accord.
-export default function DriverLive({ ride, kind = "vtc" }: { ride: string; kind?: "vtc" | "colis" | "autocar" }) {
-  const key = kind === "vtc" ? "tv-position" : `tv-position-${kind}`, value = kind === "vtc" ? "oui" : ride;
-  // Sur la route, l'autocar envoie moins souvent : moins de forfait et de batterie.
-  const [often, rarely, far] = kind === "autocar" ? [30000, 120000, 0.3] : [9000, 30000, 0.03];
+export default function DriverLive({ ride, kind = "vtc", road = kind === "autocar" || kind === "fret", hold = ride }: { ride: string; kind?: LiveKind; road?: boolean; hold?: string }) {
+  const key = kind === "vtc" ? "tv-position" : `tv-position-${kind}`, value = kind === "vtc" ? "oui" : hold;
+  // Sur la route, on envoie moins souvent : moins de forfait et de batterie.
+  const [often, rarely, far] = road ? [30000, 120000, 0.3] : [9000, 30000, 0.03];
   const { tr } = useTr();
   const [on, setOn] = useState(false);
   const [state, setState] = useState<"wait" | "ok" | "denied" | "lost">("wait");
@@ -73,15 +75,15 @@ export default function DriverLive({ ride, kind = "vtc" }: { ride: string; kind?
   if (!on) {
     return (
       <div className="space-y-1 rounded border p-3 text-sm">
-        <button type="button" className="rounded bg-green-700 px-4 py-2 font-bold text-white" onClick={turnOn}>{kind === "autocar" ? tr("Montrer l'autocar aux voyageurs", "Show the coach to passengers") : tr("Montrer ma position au client", "Show my position to the customer")}</button>
-        <p className="text-xs text-navy/70">{kind === "colis" ? tr("À toucher quand vous partez vers ce client. Seul ce client la voit, tant que Transvia reste ouvert à l'écran. Rien n'est gardé après.", "Tap when you set off to this customer. Only this customer sees it, while Transvia stays open on screen. Nothing is kept afterwards.") : kind === "autocar" ? tr("Seuls les voyageurs montés à bord et les proches avec qui ils partagent leur trajet la voient, tant que Transvia reste ouvert à l'écran. Rien n'est gardé après l'arrivée. Ne touchez pas au téléphone en conduisant.", "Only passengers on board and the relatives they share their trip with see it, while Transvia stays open on screen. Nothing is kept after arrival. Do not touch the phone while driving.") : tr("Pendant les courses seulement, et tant que Transvia reste ouvert à l'écran. Un proche du client peut aussi la voir quand il est à bord, s'il a partagé son trajet. Rien n'est gardé après la course.", "During rides only, and while Transvia stays open on screen. A relative of the customer can also see it once they are on board, if they shared their trip. Nothing is kept after the ride.")}</p>
+        <button type="button" className="rounded bg-green-700 px-4 py-2 font-bold text-white" onClick={turnOn}>{kind === "autocar" ? tr("Montrer l'autocar aux voyageurs", "Show the coach to passengers") : kind === "covoiturage" ? tr("Montrer ma position aux passagers", "Show my position to passengers") : kind === "fret" ? tr("Montrer le camion au client", "Show the truck to the customer") : tr("Montrer ma position au client", "Show my position to the customer")}</button>
+        <p className="text-xs text-navy/70">{kind === "colis" ? tr("À toucher quand vous partez vers ce client. Seul ce client la voit, tant que Transvia reste ouvert à l'écran. Rien n'est gardé après.", "Tap when you set off to this customer. Only this customer sees it, while Transvia stays open on screen. Nothing is kept afterwards.") : kind === "autocar" ? tr("Seuls les voyageurs montés à bord et les proches avec qui ils partagent leur trajet la voient, tant que Transvia reste ouvert à l'écran. Rien n'est gardé après l'arrivée. Ne touchez pas au téléphone en conduisant.", "Only passengers on board and the relatives they share their trip with see it, while Transvia stays open on screen. Nothing is kept after arrival. Do not touch the phone while driving.") : kind === "covoiturage" ? tr("Seuls vos passagers confirmés la voient, et leurs proches une fois qu'ils sont à bord, tant que Transvia reste ouvert à l'écran. Rien n'est gardé après le trajet. Ne touchez pas au téléphone en conduisant.", "Only your confirmed passengers see it, and their relatives once they are on board, while Transvia stays open on screen. Nothing is kept after the trip. Do not touch the phone while driving.") : kind === "fret" ? tr("Seuls les clients dont la marchandise est dans le camion la voient, tant que Transvia reste ouvert à l'écran. Le suivi public ne la montre jamais. Rien n'est gardé après la livraison. Ne touchez pas au téléphone en conduisant.", "Only customers whose goods are in the truck see it, while Transvia stays open on screen. Public tracking never shows it. Nothing is kept after delivery. Do not touch the phone while driving.") : tr("Pendant les courses seulement, et tant que Transvia reste ouvert à l'écran. Un proche du client peut aussi la voir quand il est à bord, s'il a partagé son trajet. Rien n'est gardé après la course.", "During rides only, and while Transvia stays open on screen. A relative of the customer can also see it once they are on board, if they shared their trip. Nothing is kept after the ride.")}</p>
       </div>
     );
   }
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded border p-3 text-sm">
       <p role="status" className={`font-semibold ${state === "ok" ? "text-green-700" : state === "wait" ? "" : "text-red-700"}`}>
-        {state === "ok" ? kind === "autocar" ? tr("● Les voyageurs voient l'autocar. Gardez Transvia à l'écran.", "● Passengers see the coach. Keep Transvia on screen.") : tr("● Le client voit votre position. Gardez Transvia à l'écran.", "● The customer sees your position. Keep Transvia on screen.") : state === "wait" ? tr("Recherche de votre position…", "Finding your location…") : state === "denied" ? tr("Position refusée : autorisez-la pour ce site dans les réglages du navigateur.", "Location blocked: allow it for this site in your browser settings.") : tr("Position ou réseau perdu : nouvel essai automatique.", "Location or network lost: trying again automatically.")}
+        {state === "ok" ? kind === "autocar" ? tr("● Les voyageurs voient l'autocar. Gardez Transvia à l'écran.", "● Passengers see the coach. Keep Transvia on screen.") : kind === "covoiturage" ? tr("● Vos passagers voient votre position. Gardez Transvia à l'écran.", "● Your passengers see your position. Keep Transvia on screen.") : tr("● Le client voit votre position. Gardez Transvia à l'écran.", "● The customer sees your position. Keep Transvia on screen.") : state === "wait" ? tr("Recherche de votre position…", "Finding your location…") : state === "denied" ? tr("Position refusée : autorisez-la pour ce site dans les réglages du navigateur.", "Location blocked: allow it for this site in your browser settings.") : tr("Position ou réseau perdu : nouvel essai automatique.", "Location or network lost: trying again automatically.")}
       </p>
       <button type="button" className="font-semibold underline" onClick={() => void turnOff()}>{tr("Ne plus montrer", "Stop showing")}</button>
     </div>
