@@ -1,3 +1,4 @@
+import NotificationPermission from "@/components/NotificationPermission";
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import VehicleDocuments from "@/components/VehicleDocuments";
@@ -61,7 +62,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
 
   return (
     <div className="space-y-5">
-      {hasRole && <AutoRefresh seconds={online ? 6 : 30} />}
+      {hasRole && <><AutoRefresh seconds={online ? 6 : 30} /><NotificationPermission compact /></>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">{tr("Espace chauffeur — VTC", "Driver space: VTC")}</h1>
         <div className="flex gap-3 text-sm font-semibold"><Link href="/vtc" className="underline">{tr("Commander une course", "Order a ride")}</Link><Link href="/vtc/flotte" className="underline">{tr("Espace flotte", "Fleet space")}</Link></div>

@@ -19,6 +19,7 @@ export default function ConfidentialitePage() {
           <li><b>Vos contacts de confiance</b> : nom et téléphone, visibles par vous seul sur le site.</li>
         </ul>
         <p>Le site ne lit la position GPS de votre téléphone que si vous lancez une alerte SOS et que vous l&apos;autorisez. Elle est effacée si vous annulez l&apos;alerte. Le site n&apos;affiche pas de publicité.</p>
+        <p>Si vous activez les alertes sur un appareil, Transvia garde l&apos;adresse d&apos;envoi fournie par le navigateur (service d&apos;alerte de Google, Apple, Mozilla ou Microsoft). Le texte des alertes est chiffré : ce service ne peut pas le lire. Cette adresse est effacée quand vous coupez les alertes ou vous déconnectez.</p>
       </LegalSection>
       <LegalSection title="Pourquoi">
         <p>Pour fournir le service demandé, vérifier les conducteurs et les loueurs, gérer les paiements et les litiges, prévenir la fraude et respecter la loi.</p>

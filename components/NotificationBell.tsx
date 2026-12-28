@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { useTr } from "@/components/Langue";
+import { subscribed } from "@/lib/push";
 import { createClient } from "@/lib/supabase/client";
 
-type Notif = { id: number; title: string; body: string; link: string };
+type Notif = { id: number; topic: string; title: string; body: string; link: string };
 const EVERY = 20000;
 
 // Compteur dans l'en-tête : vérifie toutes les 20 s, et tout de suite au retour sur l'onglet.
@@ -23,11 +24,16 @@ export default function NotificationBell({ initial, latest, label }: { initial: 
     last.current = Math.max(last.current, latest);
   }, [initial, latest]);
 
+  // Pastille sur l'icône de l'application installée.
+  useEffect(() => {
+    if ("setAppBadge" in navigator) (count > 0 ? navigator.setAppBadge(count) : navigator.clearAppBadge()).catch(() => undefined);
+  }, [count]);
+
   useEffect(() => {
     const supabase = createClient();
     let stopped = false;
     async function check() {
-      const { data, count: unread, error } = await supabase.from("notifications").select("id, title, body, link", { count: "exact" }).is("read_at", null).order("id", { ascending: false }).limit(1);
+      const { data, count: unread, error } = await supabase.from("notifications").select("id, topic, title, body, link", { count: "exact" }).is("read_at", null).order("id", { ascending: false }).limit(1);
       if (stopped || error) return;
       setCount(unread ?? 0);
       const newest = data?.[0] as Notif | undefined;
@@ -35,15 +41,19 @@ export default function NotificationBell({ initial, latest, label }: { initial: 
       last.current = newest.id;
       setToast(newest);
       router.refresh(); // la page ouverte montre aussitôt le nouvel état
-      if (document.hidden && "Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
+      // Avec les alertes de l'appareil, c'est le service d'alerte qui prévient : pas deux fois.
+      if (document.hidden && !(await subscribed().catch(() => false)) && "Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
         const registration = await navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).catch(() => null);
-        await registration?.showNotification(newest.title, { body: newest.body, tag: String(newest.id), data: { link: "/notifications" } });
+        await registration?.showNotification(newest.title, { body: newest.body, tag: newest.topic, data: { link: `/notifications/${newest.id}` } });
       }
     }
     const visible = () => { if (!document.hidden) void check(); };
     const timer = setInterval(() => void check(), EVERY);
+    // Une alerte vient d'arriver : on n'attend pas les 20 secondes.
+    const pushed = (e: MessageEvent) => { if (e.data === "alerte") void check(); };
+    navigator.serviceWorker?.addEventListener("message", pushed);
     document.addEventListener("visibilitychange", visible);
-    return () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", visible); };
+    return () => { stopped = true; clearInterval(timer); navigator.serviceWorker?.removeEventListener("message", pushed); document.removeEventListener("visibilitychange", visible); };
   }, [router]);
 
   useEffect(() => {

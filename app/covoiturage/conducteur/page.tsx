@@ -1,3 +1,4 @@
+import NotificationPermission from "@/components/NotificationPermission";
 import { getTr } from "@/lib/langue";
 import Link from "next/link";
 import CarpoolNav from "@/components/CarpoolNav";
@@ -53,7 +54,7 @@ export default async function ConducteurPage({ searchParams }: { searchParams: {
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">{tr("Espace conducteur — Covoiturage", "Driver space: Carpooling")}</h1>
       <CarpoolNav current="/covoiturage/conducteur" ok={searchParams.ok} error={searchParams.error} />
-
+      {active && <NotificationPermission compact />}
       {!active && (
         <p className="rounded-xl bg-amber/20 p-4 text-sm font-semibold">
           {tr("Le rôle « Conducteur Covoiturage » n'est pas actif (", "The “Carpooling driver” role is not active (")}{role ? tx(ROLE_STATUS[role.status]) : tr("non demandé", "not requested")}{tr("). Demandez-le depuis", "). Request it from")}{" "}

@@ -1,5 +1,7 @@
 // Traductions anglaises des libellés et des messages affichés sur les pages de réservation. Un texte absent reste en français.
 const LABELS: Record<string, string> = {
+  // Alertes de l'appareil
+  "Les alertes ne sont pas encore prêtes : réessayez dans une minute": "Alerts are not ready yet: try again in a minute", "Cet appareil n'a pas pu activer les alertes : réessayez, ou utilisez un autre navigateur": "This device could not turn on alerts: try again, or use another browser", "Cet appareil ne permet pas les alertes": "This device does not support alerts", "Activez d'abord les alertes sur cet appareil": "First turn on alerts on this device", "Attendez 30 secondes avant un nouvel essai": "Wait 30 seconds before another test",
   // Statuts
   "En attente du conducteur": "Waiting for the driver", "Confirmée": "Confirmed", "Refusée (remboursée)": "Declined (refunded)", "Annulée par vous": "Cancelled by you", "Annulée par le conducteur (remboursée)": "Cancelled by the driver (refunded)", "Terminée": "Completed",
   "Confirmé": "Confirmed", "Embarqué": "Boarded", "Arrivé": "Arrived", "Absent au départ": "Missed departure", "Annulé par vous": "Cancelled by you", "Annulé par la compagnie (remboursé)": "Cancelled by the company (refunded)",

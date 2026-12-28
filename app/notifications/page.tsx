@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Notifications — Transvia Africa" }
 export default async function NotificationsPage() {
   const { note, noteTitle, tr, fmtDate } = getTr();
   const supabase = createClient();
-  const { data, error } = await supabase.from("notifications").select("id, title, body, link, read_at, created_at").order("id", { ascending: false }).limit(50);
+  const [{ data: push }, { data, error }] = await Promise.all([supabase.rpc("push_state"), supabase.from("notifications").select("id, title, body, link, read_at, created_at").order("id", { ascending: false }).limit(50)]);
   const list = data ?? [];
   return (
     <div className="space-y-4">
@@ -18,7 +18,7 @@ export default async function NotificationsPage() {
         <h1 className="text-2xl font-extrabold">{tr("Notifications", "Notifications")}</h1>
         {list.some((n) => !n.read_at) && <form action={readAll}><button className="text-sm font-semibold underline" type="submit">{tr("Tout marquer comme lu", "Mark all as read")}</button></form>}
       </div>
-      <NotificationPermission />
+      <NotificationPermission quiet={(push as { night_quiet: boolean } | null)?.night_quiet ?? true} />
       {error && <p className="rounded bg-red-50 p-3 text-sm font-semibold text-red-700">{tr("Les notifications n'ont pas pu être chargées : réessayez dans un instant.", "Notifications could not be loaded: try again in a moment.")}</p>}
       {!error && list.length === 0 && <p className="rounded-xl bg-white p-4 text-sm shadow-sm">{tr("Rien pour le moment. Vos réservations, courses, colis et validations apparaîtront ici.", "Nothing for now. Your bookings, rides, parcels and approvals will appear here.")}</p>}
       <ul className="space-y-2">

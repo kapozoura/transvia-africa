@@ -28,12 +28,25 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(async () => (await (await caches.open(TICKETS)).match(url.pathname)) ?? (await caches.match(OFFLINE)) ?? Response.error()));
   }
 });
+// Alerte reçue, même quand Transvia est fermé. Un téléphone exige qu'elle soit toujours montrée.
+self.addEventListener("push", (event) => {
+  let n = {};
+  try { n = event.data?.json() ?? {}; } catch { /* message illisible : alerte simple */ }
+  event.waitUntil((async () => {
+    await self.registration.showNotification(n.title || "Transvia Africa", {
+      body: n.body || "", tag: n.tag || "transvia", renotify: true, lang: n.lang || "fr", dir: n.dir || "auto",
+      icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", data: { link: n.link || "/notifications" },
+    });
+    if (n.unread && "setAppBadge" in self.navigator) await self.navigator.setAppBadge(n.unread).catch(() => undefined);
+    for (const c of await self.clients.matchAll({ type: "window" })) c.postMessage("alerte");
+  })());
+});
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL(event.notification.data?.link ?? "/notifications", self.location.origin).href;
   event.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: "window" }))[0];
-    if (open) { await open.focus(); return open.navigate(url); }
+    if (open) { try { await open.focus(); return await open.navigate(url); } catch { /* page pas encore prise en main : on en ouvre une autre */ } }
     return self.clients.openWindow(url);
   })());
 });

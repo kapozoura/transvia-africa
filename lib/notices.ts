@@ -4,6 +4,7 @@ import { toEnAll } from "@/lib/en-pro";
 // Un nom, un motif ou un message écrit par une personne reste dans sa langue.
 // Titres entiers. {} remplace une partie variable.
 const TITLES: Record<string, string> = {
+  "Alerte d'essai": "Test alert",
   "Votre nom a été corrigé par l'équipe": "Your name was corrected by the team",
   "Réclamation sur un colis : donnez votre version": "Claim about a parcel: give your side",
   "Réponse à votre réclamation": "Reply to your claim",
@@ -196,6 +197,7 @@ const TITLES: Record<string, string> = {
 };
 // Morceaux de texte retrouvés dans le corps d'une notification ou dans une étape.
 const PARTS: Record<string, string> = {
+  "Les alertes Transvia arrivent bien sur cet appareil.": "Transvia alerts do reach this device.",
   "Réclamation colis": "Parcel claim",
   "Remboursé :": "Refunded:",
   "Vous pouvez ouvrir une réclamation": "You can open a claim",

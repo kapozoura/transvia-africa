@@ -1,3 +1,4 @@
+import NotificationPermission from "@/components/NotificationPermission";
 import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -41,7 +42,7 @@ export default async function FretDriverPage({ searchParams }: { searchParams: {
   const photos = new Map(await Promise.all(jobs.map(async (j) => [j.id, ((await supabase.rpc("fret_photo_list", { p_mission: j.id })).data ?? []) as Photo[]] as const)));
   return (
     <div className="space-y-5">
-      {driver && <AutoRefresh seconds={30} />}
+      {driver && <><AutoRefresh seconds={30} /><NotificationPermission compact /></>}
       <h1 className="text-2xl font-extrabold">{tr("Chauffeur Fret", "Freight driver")}</h1>
       <FretNav current={HERE} ok={searchParams.ok} error={searchParams.error} />
       {!driver && (
