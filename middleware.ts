@@ -9,7 +9,7 @@ const TEAM_PREFIXES = ["/admin"];
 // Finance et Fondateur sont séparés de l'Admin. La base refuse de toute façon ce qui n'est pas permis.
 const TEAM_PAGES: Record<string, (path: string) => boolean> = {
   fondateur: () => true,
-  admin: (p) => !/^\/admin\/(finance|fondateur|croissance|avantages|pays|sauvegarde)(\/|$)/.test(p),
+  admin: (p) => !/^\/admin\/(finance|fondateur|croissance|avantages|pays|sauvegarde|ouverture)(\/|$)/.test(p),
   finance: (p) => /^\/admin\/(pilotage|finance)(\/|$)/.test(p),
   croissance: (p) => /^\/admin\/(pilotage|croissance|avantages)(\/|$)/.test(p),
 };

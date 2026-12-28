@@ -47,6 +47,7 @@ export default async function FondateurPage({ searchParams }: { searchParams: { 
     <div className="space-y-5">
       <AdminNav current="/admin/fondateur" ok={searchParams.ok} error={searchParams.error ?? [team, fin, now, last, people].find((r) => r.error)?.error?.message} />
       <h1 className="text-2xl font-extrabold">Espace Fondateur</h1>
+      <Link href="/admin/ouverture" className="block rounded-xl bg-amber/20 p-4 text-sm font-semibold underline">Prêt à ouvrir : ce qui bloque encore l&apos;ouverture au public</Link>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{tiles.map(([l, v, n]) => <div key={l} className="rounded-xl bg-white p-3 shadow-sm"><p className="text-xs text-navy/70">{l}</p><p className="mt-1 text-lg font-extrabold">{v}</p><p className="text-xs text-navy/70">{n}</p></div>)}</div>
       {f && <p className={`rounded-xl p-4 text-sm font-semibold ${good ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{good ? "✓ Comptabilité juste : chaque franc est retrouvé." : "⚠ Écart dans la comptabilité."} <Link href="/admin/finance" className="underline">Voir la Finance</Link></p>}
       <section className="space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm">
