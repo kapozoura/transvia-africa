@@ -16,5 +16,7 @@ export const inZone = (zone: string, p: Point) => { const km = ZONES[zone] ? cro
 // Projection Web Mercator : position en pixels sur le monde entier au zoom z.
 export const toPx = (p: Point, z: number) => { const n = 256 * 2 ** z, s = Math.sin(rad(p.lat)); return { x: ((p.lon + 180) / 360) * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }; };
 export const toPoint = (x: number, y: number, z: number): Point => { const n = 256 * 2 ** z; return { lon: (x / n) * 360 - 180, lat: (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI }; };
+// Plus grand zoom où les deux points tiennent dans une petite carte, sur un téléphone étroit.
+export const fitZoom = (a: Point, b: Point) => { for (let z = 17; z > 11; z--) { const p = toPx(a, z), q = toPx(b, z); if (Math.abs(p.x - q.x) < 200 && Math.abs(p.y - q.y) < 150) return z; } return 11; };
 export const googleLink = (p: Point) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`;
 export const wazeLink = (p: Point) => `https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes`;

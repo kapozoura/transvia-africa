@@ -1,5 +1,6 @@
 import { getTr } from "@/lib/langue";
 import type { Metadata } from "next";
+import RideLive from "@/components/RideLive";
 import AutoRefresh from "@/components/AutoRefresh";
 import { EMERGENCY_LABELS, getPlaces } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
@@ -29,7 +30,8 @@ export default async function TrajetPage({ params }: { params: { token: string }
         <p className="text-sm">{t.service === "vtc" ? tr("Course du", "Ride on") : tr("Départ prévu", "Planned departure")} : {fmtDate(t.departs_at)}{(t.delay_min ?? 0) > 0 ? `${tr(", retard annoncé de", ", delay announced:")} ${t.delay_min} min` : ""}</p>
         {t.driver && <p className="text-sm">{tr("Chauffeur :", "Driver:")} <b>{t.driver}</b></p>}
         {t.vehicle && <p className="text-sm">{tr("Véhicule :", "Vehicle:")} <b>{t.vehicle}</b></p>}
-        <p className="text-xs text-navy/70">{tr("Mis à jour :", "Updated:")} {fmtDate(t.updated_at)}{tr(". Cette page montre les étapes du trajet, pas la position en direct.", ". This page shows the stages of the trip, not the live position.")}</p>
+        {t.service === "vtc" && t.status === "en_cours" && <RideLive token={params.token} stage="route" />}
+        <p className="text-xs text-navy/70">{tr("Mis à jour :", "Updated:")} {fmtDate(t.updated_at)}{t.service === "vtc" ? tr(". La carte apparaît pendant la course si le chauffeur montre sa position.", ". The map appears during the ride if the driver shows their position.") : tr(". Cette page montre les étapes du trajet, pas la position en direct.", ". This page shows the stages of the trip, not the live position.")}</p>
       </section>
       <p className="text-sm">{tr("Vous êtes inquiet ? Appelez d'abord votre proche. En cas de danger :", "Worried? Call your friend or relative first. In case of danger:")}</p>
       {places.map((p) => <p key={p.code} className="text-sm">{places.length > 1 && <b>{tx(p.country)} : </b>}{Object.keys(EMERGENCY_LABELS).filter((k) => p.numbers[k]).map((k, i) => <span key={k}>{i > 0 ? ", " : ""}<a href={`tel:${p.numbers[k]}`} className="font-bold underline">{tx(EMERGENCY_LABELS[k])} {p.numbers[k]}</a></span>)}</p>)}

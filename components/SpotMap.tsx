@@ -4,11 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTr } from "@/components/Langue";
 import { TILES, toPoint, toPx, type Point } from "@/lib/carte";
 
+export type Mark = { at: Point; kind: "voiture" | "lieu" };
 const MIN = 11, MAX = 18, H = 260;
 
 // Petite carte sans bibliothèque. Le repère reste au milieu et on déplace la carte dessous : plus simple au doigt qu'un repère à viser.
-// Sans onMove : carte à regarder, centrée sur le point.
-export default function SpotMap({ at, zoom = 15, onMove, label }: { at: Point; zoom?: number; onMove?: (p: Point) => void; label: string }) {
+// Sans onMove : carte à regarder, centrée sur le point. marks : repères posés à leur vraie place, au lieu du repère du milieu.
+export default function SpotMap({ at, zoom = 15, onMove, label, marks }: { at: Point; zoom?: number; onMove?: (p: Point) => void; label: string; marks?: Mark[] }) {
   const { tr } = useTr();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -21,6 +22,7 @@ export default function SpotMap({ at, zoom = 15, onMove, label }: { at: Point; z
   const fingers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef(0);
 
+  useEffect(() => { setZ(zoom); }, [zoom]);
   useEffect(() => { setCentre(at); }, [at.lat, at.lon]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = box.current;
@@ -69,7 +71,9 @@ export default function SpotMap({ at, zoom = 15, onMove, label }: { at: Point; z
         })}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {tiles.map(([x, y]) => <img key={`${z}/${x}/${y}`} src={TILES(z, x, y)} alt="" width={256} height={256} draggable={false} onError={() => setFailed(true)} onLoad={() => setFailed(false)} style={{ position: "absolute", left: Math.round(x * 256 - left), top: Math.round(y * 256 - top), width: 256, height: 256, maxWidth: "none" }} />)}
-        <svg aria-hidden width="36" height="46" viewBox="0 0 36 46" className="pointer-events-none absolute" style={{ left: "50%", top: H / 2, transform: "translate(-50%, -100%)" }}><path d="M18 45C18 45 34 28 34 17A16 16 0 1 0 2 17C2 28 18 45 18 45Z" fill="#12213B" stroke="#fff" strokeWidth="2" /><circle cx="18" cy="17" r="6" fill="#F6A61B" /></svg>
+        {(marks ?? [{ at: centre, kind: "lieu" as const }]).map((m) => { const o = toPx(m.at, z), pos = { left: o.x - left, top: o.y - top }; return m.kind === "voiture"
+          ? <svg key="v" aria-hidden width="40" height="40" viewBox="0 0 40 40" className="pointer-events-none absolute z-10" style={{ ...pos, transform: "translate(-50%, -50%)" }}><circle cx="20" cy="20" r="18" fill="#F6A61B" stroke="#12213B" strokeWidth="3" /><path d="M11 23v-4l3-6h12l3 6v4h-3v2h-3v-2h-6v2h-3v-2z" fill="#12213B" /></svg>
+          : <svg key="l" aria-hidden width="36" height="46" viewBox="0 0 36 46" className="pointer-events-none absolute" style={{ ...pos, transform: "translate(-50%, -100%)" }}><path d="M18 45C18 45 34 28 34 17A16 16 0 1 0 2 17C2 28 18 45 18 45Z" fill="#12213B" stroke="#fff" strokeWidth="2" /><circle cx="18" cy="17" r="6" fill="#F6A61B" /></svg>; })}
         <div className="absolute right-2 top-2 space-y-2">
           <button type="button" className={button} aria-label={tr("Agrandir la carte", "Zoom in")} onClick={() => step(1)}>+</button>
           <button type="button" className={button} aria-label={tr("Réduire la carte", "Zoom out")} onClick={() => step(-1)}>−</button>

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import RideChat, { type Talk } from "@/components/RideChat";
 import { TrustCard } from "@/components/Trust";
 import type { TrustDetail } from "@/lib/confiance";
+import DriverLive from "@/components/DriverLive";
 import SpotView from "@/components/SpotView";
 import type { Spot } from "@/lib/carte";
 import AutoRefresh from "@/components/AutoRefresh";
@@ -86,6 +87,7 @@ export default async function VtcDriverPage({ searchParams }: { searchParams: { 
           <p className="font-bold">{routeText(ride)} <span className="text-sm font-normal">· {fcfa(ride.price_fcfa)} ({ride.ref})</span></p>
           {ride.scheduled_at && <p className="text-sm">{tr("Attendu le", "Expected on")} <b>{fmtDate(ride.scheduled_at)}</b></p>}
           <Traveller id={ride.id} />
+          <DriverLive key={ride.id} ride={ride.id} />
           {ride.status !== "en_cours" && <SpotView spot={spot(ride, "depart")} />}
           <SpotView spot={spot(ride, "arrivee")} />
           <p className="text-sm font-semibold"><Link href="/securite" className="underline">{tr("Sécurité et SOS", "Safety and SOS")}</Link> · <Link href={`/signalements?service=vtc&id=${ride.id}`} className="underline">{tr("Signaler un problème", "Report a problem")}</Link></p>

@@ -48,7 +48,7 @@ export async function saveSpots(formData: FormData) {
   const wrong = await writeSpots(formData, str(formData, "ride"));
   revalidatePath("/vtc");
   if (wrong) done("/vtc", "error", wrong);
-  done("/vtc", "ok", "Lieu exact enregistré : le chauffeur de la course le verra.");
+  done("/vtc", "ok", SIDES.some((s) => hasSpot(formData, s)) ? "Lieu exact enregistré : le chauffeur de la course le verra." : "Lieu exact effacé.");
 }
 export async function cancelRide(formData: FormData) {
   const { data, error } = await createClient().rpc("vtc_cancel_ride", { p_ride: str(formData, "ride") });

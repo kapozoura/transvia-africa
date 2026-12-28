@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import RideChat, { type Talk } from "@/components/RideChat";
 import { TrustBadges } from "@/components/Trust";
 import type { Trust } from "@/lib/confiance";
+import RideLive from "@/components/RideLive";
 import SpotPick from "@/components/SpotPick";
 import type { Spot } from "@/lib/carte";
 import AutoRefresh from "@/components/AutoRefresh";
@@ -85,6 +86,7 @@ export default async function VtcPage({ searchParams }: { searchParams: Params }
             {r.scheduled_at && <p className="text-sm">{tr("Prise en charge :", "Pick-up:")} <b>{fmtDate(r.scheduled_at)}</b> {tr("(heure d'Abidjan)", "(Abidjan time)")}</p>}
             {r.passenger_name && <p className="text-sm">{tr("Pour", "For")} <b>{r.passenger_name}</b>{card?.phone ? `, ${card.phone}` : ""}</p>}
             {r.status !== "demande" && card && <p className="text-sm">{tr("Chauffeur :", "Driver:")} <b>{card.driver_name}</b>{card.driver_stars ? ` (${card.driver_stars} ★, ${card.driver_ratings} ${tr("avis)", "reviews)")}` : ""} · {card.vehicle}</p>}
+            {r.status !== "demande" && r.launched && (() => { const s = spots.find((x) => x.ride_id === r.id && x.side === (r.status === "en_cours" ? "arrivee" : "depart")); return <RideLive ride={r.id} stage={r.status === "en_cours" ? "route" : r.status === "arrivee" ? "arrive" : "approche"} goal={s?.lat != null && s.lon != null ? { lat: s.lat, lon: s.lon } : null} />; })()}
             {r.status !== "demande" && <TrustBadges t={trust} />}
             <RideChat t={talks.get(r.id)} />
             {pin && r.status !== "demande" && (
