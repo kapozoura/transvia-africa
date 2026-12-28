@@ -15,7 +15,7 @@ const TITLES: Record<string, string> = {
   "Un départ correspond à votre recherche": "A departure matches your search",
   "Un véhicule à louer correspond à votre recherche": "A vehicle to rent matches your search",
   "Votre conducteur est tout près": "Your driver is nearly there",
-  "Votre chauffeur est tout près": "Your driver is very close",
+  "Client d'essai : son code est {}": "Test customer: the code is {}", "Votre chauffeur est tout près": "Your driver is very close",
   "Point de départ précisé": "Pick-up point given",
   "Point d'arrivée précisé": "Drop-off point given",
   "Alerte d'essai": "Test alert",
@@ -211,6 +211,7 @@ const TITLES: Record<string, string> = {
 };
 // Morceaux de texte retrouvés dans le corps d'une notification ou dans une étape.
 const PARTS: Record<string, string> = {
+  "Ce client est fictif : le site vous donne son code": "This customer is fictitious: the site gives you the code",
   "ajoutés à votre Wallet": "added to your Wallet", "L'argent est de retour sur votre Wallet.": "The money is back in your Wallet.", "Ce numéro n'a pas de compte": "This number has no account", "Vérifiez le numéro": "Check the number",
   "Si ce n'est pas vous, changez votre mot de passe et écrivez-nous": "If this was not you, change your password and write to us",
   "Retrait rendu": "Withdrawal returned", "Recharge": "Top-up", "Retrait": "Withdrawal",

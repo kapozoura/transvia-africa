@@ -5,7 +5,7 @@ import SupportThread, { TICKET_COLUMNS, type Ticket } from "@/components/Support
 import { waLink } from "@/lib/phone";
 import { fmtDate } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
-import { fixError } from "../equipe-actions";
+import { fixError, setSim } from "../equipe-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Retours et pannes — Transvia Africa" };
@@ -13,19 +13,29 @@ type Board = {
   errors: { id: number; kind: string; page: string; message: string; device: string | null; hits: number; people: number; first_at: string; last_at: string; last_by: string | null; who: string | null }[];
   testers: { id: string; who: string; phone: string | null; since: string; seen: string | null; device: string | null; topped: boolean; bought: number; partner: boolean; bugs: number }[];
 };
+type Sim = { on: boolean; mode: string; at: string | null; done: number; error: string | null; accounts: number };
 const KIND: Record<string, string> = { page: "Page qui ne s'affiche pas", script: "Erreur dans la page", action: "Formulaire refusé pour un problème technique", lecture: "Information impossible à lire" };
 const RANK: Record<string, number> = { bloque: 0, genant: 1, idee: 2 };
 
 export default async function FeedbackPage({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const supabase = createClient();
-  const [board, open] = await Promise.all([supabase.rpc("err_board"), supabase.from("support_tickets").select(TICKET_COLUMNS).eq("category", "probleme").eq("status", "ouverte").order("created_at").limit(100)]);
+  const [board, sim, role, open] = await Promise.all([supabase.rpc("err_board"), supabase.rpc("sim_state"), supabase.rpc("pil_role"), supabase.from("support_tickets").select(TICKET_COLUMNS).eq("category", "probleme").eq("status", "ouverte").order("created_at").limit(100)]);
   const b = board.data as Board | null;
+  const s = sim.data as Sim | null;
+  const active = Boolean(s && s.on && s.mode === "essai" && s.accounts > 0);
   const tickets = ((open.data ?? []) as Ticket[]).sort((x, y) => (RANK[x.level ?? ""] ?? 1) - (RANK[y.level ?? ""] ?? 1));
   const card = "space-y-3 rounded-xl bg-white p-4 text-sm shadow-sm";
   return (
     <div className="space-y-5">
-      <AdminNav current="/admin/retours" ok={searchParams.ok} error={searchParams.error ?? board.error?.message ?? open.error?.message} />
+      <AdminNav current="/admin/retours" ok={searchParams.ok} error={searchParams.error ?? board.error?.message ?? sim.error?.message ?? open.error?.message} />
       <h1 className="text-2xl font-extrabold">Retours et pannes</h1>
+      {s && (
+        <section className={card}><h2 className="text-base font-bold">Partenaires d&apos;essai : {active ? "ils répondent tout seuls" : "ils ne répondent pas"}</h2>
+          <p className="text-navy/70">Quand un testeur commande une course, un colis, un camion, une voiture ou un covoiturage, un partenaire fictif accepte en une ou deux minutes, puis va jusqu&apos;au bout avec les vraies règles du site. Il ne prend jamais les demandes des autres comptes fictifs.</p>
+          {!active && <p className="font-semibold">{!s.on ? "Coupés par le Fondateur." : s.accounts === 0 ? "Les comptes fictifs sont effacés." : "Les paiements ne sont pas en mode essai."}</p>}
+          <p>{s.done} action(s) faites{s.at ? `, dernier passage le ${fmtDate(s.at)}` : ", pas encore de passage"}.{s.error && <span className="block break-words text-red-700">Dernier refus : {s.error}</span>}</p>
+          {role.data === "fondateur" && <form action={setSim}><button name="on" value={s.on ? "non" : "oui"} className="rounded border border-navy px-4 py-2 font-bold" type="submit">{s.on ? "Les couper" : "Les faire répondre"}</button></form>}
+        </section>)}
       <h2 className="font-bold">Problèmes signalés ({tickets.length})</h2>
       {tickets.length === 0 && <p className="text-sm">Rien à traiter.</p>}
       {tickets.map((t) => <SupportThread key={t.id} ticket={t} admin />)}
