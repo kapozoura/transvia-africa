@@ -54,10 +54,3 @@ export async function requestRole(formData: FormData) {
   done("/compte", "ok", "Demande envoyée : l'équipe Transvia va la valider.");
 }
 
-export async function topUp(formData: FormData) {
-  const amount = Number(formData.get("amount"));
-  const { error } = await createClient().rpc("wallet_topup_simulated", { p_amount: amount });
-  revalidatePath("/wallet");
-  if (error) done("/wallet", "error", frError(error));
-  done("/wallet", "ok", "Recharge simulée effectuée (aucun vrai paiement).");
-}

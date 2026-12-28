@@ -10,6 +10,7 @@ const TITLES: Record<string, string> = {
   "Point de rencontre placé sur la carte": "Meeting point placed on the map",
   "Votre coursier est tout près": "Your courier is very close",
   "Le coursier arrive chez le destinataire": "The courier is arriving at the recipient's",
+  "Recharge reçue": "Top-up received", "Retrait envoyé": "Withdrawal sent", "Retrait refusé": "Withdrawal refused", "Retrait vers un nouveau numéro": "Withdrawal to a new number",
   "Votre dossier partenaire vous attend": "Your partner application is waiting for you",
   "Un départ correspond à votre recherche": "A departure matches your search",
   "Un véhicule à louer correspond à votre recherche": "A vehicle to rent matches your search",
@@ -210,6 +211,9 @@ const TITLES: Record<string, string> = {
 };
 // Morceaux de texte retrouvés dans le corps d'une notification ou dans une étape.
 const PARTS: Record<string, string> = {
+  "ajoutés à votre Wallet": "added to your Wallet", "L'argent est de retour sur votre Wallet.": "The money is back in your Wallet.", "Ce numéro n'a pas de compte": "This number has no account", "Vérifiez le numéro": "Check the number",
+  "Si ce n'est pas vous, changez votre mot de passe et écrivez-nous": "If this was not you, change your password and write to us",
+  "Retrait rendu": "Withdrawal returned", "Recharge": "Top-up", "Retrait": "Withdrawal",
   "Les alertes Transvia arrivent bien sur cet appareil.": "Transvia alerts do reach this device.",
   "Réclamation colis": "Parcel claim",
   "Remboursé :": "Refunded:",

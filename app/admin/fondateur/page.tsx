@@ -41,7 +41,7 @@ export default async function FondateurPage({ searchParams }: { searchParams: { 
   const tiles: [string, string, string][] = [
     ["Volume payé ce mois", fcfa(sum(a, (r) => r.volume_fcfa)), `mois dernier entier : ${fcfa(sum(b, (r) => r.volume_fcfa))}`], ["Marge ce mois", fcfa(sum(a, (r) => r.margin_fcfa)), `mois dernier entier : ${fcfa(sum(b, (r) => r.margin_fcfa))}`],
     ["Opérations ce mois", num(sum(a, (r) => r.orders)), `mois dernier entier : ${num(sum(b, (r) => r.orders))}`], ["Comptes", num(p?.accounts ?? 0), `${num(p?.new_accounts ?? 0)} nouveau(x) ce mois`],
-    ["Résultat depuis le début", fcfa(f?.result_fcfa), "marge moins versements et avantages"], ["Argent des clients et partenaires", fcfa(Number(f?.wallets_fcfa ?? 0) + Number(f?.held_fcfa ?? 0)), `dont ${fcfa(f?.held_fcfa)} gardés`],
+    ["Résultat depuis le début", fcfa(f?.result_fcfa), "marge moins versements, avantages et frais"], ["Argent des clients et partenaires", fcfa(Number(f?.wallets_fcfa ?? 0) + Number(f?.held_fcfa ?? 0)), `dont ${fcfa(f?.held_fcfa)} gardés`],
   ];
   return (
     <div className="space-y-5">
