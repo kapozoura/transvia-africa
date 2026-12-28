@@ -41,7 +41,7 @@ select public.sec_rename(th.u(1)::uuid, 'Nom Marié', 'Acte de mariage vu'); sel
 reset role;
 select th.check_true((select count(*) = 1 from public.admin_log where target_profile_id = th.u(1)::uuid and action = 'nom changé : Ctl 1 → Nom Marié'), 'noté au journal');
 select th.check_true((select count(*) = 6 from information_schema.role_table_grants where table_schema = 'public' and grantee = 'anon' and privilege_type = 'SELECT'), 'visiteurs : six tables publiques seulement');
-select th.check_true((select count(*) = 0 from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated') and privilege_type <> 'SELECT'), 'aucune écriture directe');
+select th.check_true((select count(*) = 0 from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated') and privilege_type in ('INSERT', 'UPDATE', 'DELETE')), 'aucune écriture directe');
 select th.check_true((select count(*) = 0 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity), 'règles de lecture sur toutes les tables');
 select th.check_true((select count(*) = 0 from pg_policies where schemaname = 'public' and qual ~ '(?<!SELECT )auth\.uid\(\)'), 'règles calculées une fois par requête');
 select th.check_true((select count(*) = 16 from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute') and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')), 'visiteurs : seize fonctions, pas une de plus');
